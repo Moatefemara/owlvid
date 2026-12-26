@@ -1,0 +1,29 @@
+# مفاتيح التوقيع وبياناتها: ممنوع تدخل الريبو
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.pem
+*.key
+keystore.properties
+signing/
+.env
+.env.*
+
+# مخرجات البناء
+build/
+build-owl/
+.gradle/
+local.properties
+*.apk
+*.aab
+*.apks
+*.idsig
+*.dex
+
+# بيئة العمل
+.idea/
+*.iml
+.DS_Store
+__pycache__/
+*.pyc
