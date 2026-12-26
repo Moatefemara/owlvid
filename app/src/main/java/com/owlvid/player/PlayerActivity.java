@@ -199,6 +199,8 @@ public class PlayerActivity extends Activity implements PlaybackService.Controll
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
+        // الضغط على إشعار التشغيل أو كارت شاشة القفل بيرجّع للمشغّل من غير فيديو جديد: نكمّل اللي شغّال
+        if (intent.getData() == null && uri != null) return;
         setIntent(intent);
         savePosition();
         pendingSeek = -1;
@@ -277,7 +279,8 @@ public class PlayerActivity extends Activity implements PlaybackService.Controll
     @Override
     protected void onStop() {
         super.onStop();
-        boolean wasPip = inPip;
+        // لو الشاشة اتقفلت والصورة داخل الصورة مفتوحة، النافذة لسه موجودة والمستخدم مقفلهاش
+        boolean wasPip = inPip && screenOn();
         if (!wasPip && !isFinishing() && keepAlive() && mp != null && prepared) {
             // الصوت يكمّل في الخلفية، والخدمة ماسكة الإشعار وشاشة القفل
             savePosition();
@@ -287,12 +290,17 @@ public class PlayerActivity extends Activity implements PlaybackService.Controll
         }
         if (mp != null) {
             pendingSeek = currentPosition();
-            if (wasPip) playWhenReady = false;
+            if (inPip) playWhenReady = false;
         }
         savePosition();
         releasePlayer();
         h.removeCallbacks(ticker);
         if (wasPip) finishAndRemoveTask(); // المستخدم قفل نافذة الصورة داخل الصورة
+    }
+
+    private boolean screenOn() {
+        android.os.PowerManager pm = (android.os.PowerManager) getSystemService(POWER_SERVICE);
+        return pm == null || pm.isInteractive();
     }
 
     @Override
