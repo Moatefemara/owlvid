@@ -194,6 +194,8 @@ void WinMedia::taskbar(bool create)
     else d->bar->ThumbBarUpdateButtons(d->hwnd, 3, b);
 }
 
+bool WinMedia::hasControls() const { return d->controls && d->active; }
+
 void WinMedia::startControls()
 {
     d->tried = true;

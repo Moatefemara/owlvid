@@ -14,6 +14,8 @@ RequestExecutionLevel user
 SetCompressor /SOLID lzma
 SetCompressorDictSize 64
 BrandingText "by OWLEMAR"
+ShowInstDetails nevershow
+ShowUninstDetails nevershow
 ManifestDPIAware true
 ManifestSupportedOS all
 VIProductVersion "${VERSION}.0"
@@ -29,11 +31,6 @@ VIAddVersionKey /LANG=1025 "LegalCopyright" "© 2026 OWLEMAR"
 !define MUI_UNICON "..\res\owlvid.ico"
 !define MUI_WELCOMEFINISHPAGE_BITMAP "side.bmp"
 !define MUI_UNWELCOMEFINISHPAGE_BITMAP "side.bmp"
-!define MUI_HEADERIMAGE
-!define MUI_HEADERIMAGE_BITMAP "head.bmp"
-!define MUI_HEADERIMAGE_BITMAP_RTL "head.bmp"
-!define MUI_HEADERIMAGE_UNBITMAP "head.bmp"
-!define MUI_HEADERIMAGE_UNBITMAP_RTL "head.bmp"
 !define MUI_WELCOMEPAGE_TITLE "أهلًا بيك في مشغّل البومة"
 !define MUI_WELCOMEPAGE_TEXT "هيتسطّب على حسابك في الجهاز ده، وفيديوهاتك هتفضل في مكانها زي ما هي.$\r$\n$\r$\nاضغط «تثبيت» عشان تبدأ."
 !define MUI_INSTFILESPAGE_FINISHHEADER_TEXT "خلصنا"
@@ -46,10 +43,19 @@ VIAddVersionKey /LANG=1025 "LegalCopyright" "© 2026 OWLEMAR"
 !define MUI_FINISHPAGE_SHOWREADME_TEXT "حط أيقونة على سطح المكتب"
 !define MUI_FINISHPAGE_SHOWREADME_FUNCTION desktop
 !insertmacro MUI_PAGE_WELCOME
+!define MUI_PAGE_HEADER_TEXT "بيتثبّت دلوقتي"
+!define MUI_PAGE_HEADER_SUBTEXT "ثواني ويخلص."
 !insertmacro MUI_PAGE_INSTFILES
 !insertmacro MUI_PAGE_FINISH
-!define MUI_UNTEXT_CONFIRM_TITLE "شيل البرنامج"
+!define MUI_PAGE_HEADER_TEXT "شيل البرنامج"
+!define MUI_PAGE_HEADER_SUBTEXT "فيديوهاتك هتفضل في مكانها."
+!define MUI_UNCONFIRMPAGE_TEXT_TOP "هيتشال من الجهاز. اضغط «شيل البرنامج» عشان تكمّل."
+!define MUI_UNCONFIRMPAGE_TEXT_LOCATION "المكان:"
 !insertmacro MUI_UNPAGE_CONFIRM
+!define MUI_PAGE_HEADER_TEXT "بيتشال دلوقتي"
+!define MUI_PAGE_HEADER_SUBTEXT "ثواني ويخلص."
+!define MUI_UNINSTFILESPAGE_FINISHHEADER_TEXT "خلصنا"
+!define MUI_UNINSTFILESPAGE_FINISHHEADER_SUBTEXT "البرنامج اتشال."
 !insertmacro MUI_UNPAGE_INSTFILES
 !insertmacro MUI_LANGUAGE "Arabic"
 SetFont /LANG=1025 "Segoe UI" 9

@@ -145,9 +145,13 @@ ApplicationWindow {
     function start(files) {
         width = Math.min(Math.max(760, store.get("winW", 1180)), Screen.desktopAvailableWidth)
         height = Math.min(Math.max(500, store.get("winH", 760)), Screen.desktopAvailableHeight - 40)
-        var sx = store.get("winX", -99999), sy = store.get("winY", -99999)
-        if (sx > Screen.virtualX - 50 && sy >= Screen.virtualY && sx < Screen.virtualX + Screen.desktopAvailableWidth - 200 && sy < Screen.virtualY + Screen.desktopAvailableHeight - 200) { x = sx; y = sy }
-        else { x = Screen.virtualX + (Screen.desktopAvailableWidth - width) / 2; y = Screen.virtualY + Math.max(30, (Screen.desktopAvailableHeight - height) / 2) }
+        // الشباك يفتح في مكانه القديم، ولو جزء منه برّه الشاشة نرجّعه جوّاها كله
+        var sx = store.get("winX", -99999), sy = store.get("winY", -99999), cx = sx + width / 2, cy = sy + 60, home = null
+        for (var i = 0; i < Qt.application.screens.length; i++) { var s = Qt.application.screens[i]; if (cx >= s.virtualX && cx < s.virtualX + s.width && cy >= s.virtualY && cy < s.virtualY + s.height) home = s }
+        if (home) {
+            x = Math.max(home.virtualX, Math.min(sx, home.virtualX + home.desktopAvailableWidth - width))
+            y = Math.max(home.virtualY + 30, Math.min(sy, home.virtualY + home.desktopAvailableHeight - height))
+        } else { x = Screen.virtualX + (Screen.desktopAvailableWidth - width) / 2; y = Screen.virtualY + Math.max(30, (Screen.desktopAvailableHeight - height) / 2) }
         if (store.get("maximized", false)) showMaximized()
         else show()
         requestActivate()

@@ -11,6 +11,7 @@ public:
     WinMedia(struct HWND__ *h, QObject *parent);
     ~WinMedia() override;
     void update(const QString &title, bool active, bool playing, bool hasPrev, bool hasNext);
+    bool hasControls() const;
     bool nativeEventFilter(const QByteArray &type, void *message, qintptr *result) override;
 private:
     void taskbar(bool create);

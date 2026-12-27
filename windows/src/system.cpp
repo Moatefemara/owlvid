@@ -175,6 +175,10 @@ bool System::eventFilter(QObject *o, QEvent *e)
     QQuickItem *f = m_window->activeFocusItem();
     bool typing = f && (f->inherits("QQuickTextInput") || f->inherits("QQuickTextEdit"));
     if (typing && key != Qt::Key_Escape && !(mods & Qt::ControlModifier && (key == Qt::Key_O || key == Qt::Key_F))) return false;
+#ifdef Q_OS_WIN
+    // زراير الميديا اللي على الكيبورد ويندوز بيبعتها لينا بنفسه، ولو خدناها هنا كمان الضغطة هتتحسب مرتين
+    if (m_media && m_media->hasControls() && (key == Qt::Key_MediaPlay || key == Qt::Key_MediaPause || key == Qt::Key_MediaTogglePlayPause || key == Qt::Key_MediaNext || key == Qt::Key_MediaPrevious)) return false;
+#endif
     for (const Bind &b : kBinds)
         if (b.key == key && b.mods == mods) {
             if (e->type() == QEvent::KeyPress) emit this->key(QString::fromLatin1(b.action), b.value, k->isAutoRepeat());

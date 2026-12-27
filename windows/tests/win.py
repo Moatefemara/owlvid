@@ -90,7 +90,9 @@ def prepare():
     d = DM(); d.size = ctypes.sizeof(d); u.EnumDisplaySettingsW(None, -1, ctypes.byref(d)); d.w, d.h, d.fields = 1920, 1080, 0x180000
     say("display %s -> %dx%d" % (u.ChangeDisplaySettingsW(ctypes.byref(d), 0), u.GetSystemMetrics(0), u.GetSystemMetrics(1))); time.sleep(2)
     for d in ("Videos", "Downloads", "Music"): shutil.copytree(samples + "/" + d, HOME + "/" + d, dirs_exist_ok=True)
-    u.ShowWindow(k32.GetConsoleWindow(), 0); ps("(New-Object -ComObject Shell.Application).MinimizeAll()"); time.sleep(1); shot("00-desktop")
+    u.ShowWindow(k32.GetConsoleWindow(), 0); ps("(New-Object -ComObject Shell.Application).MinimizeAll()"); time.sleep(1)
+    for h, n in windows("SystemPropertiesAdvanced.exe") + windows("rundll32.exe") + windows("SystemSettingsAdminFlows.exe"): say("closing %s" % n); u.PostMessageW(h, 0x10, 0, 0)
+    d = u.FindWindowW(None, "System Properties"); d and u.PostMessageW(d, 0x10, 0, 0); time.sleep(.5); shot("00-desktop")
 
 def installer():
     subprocess.Popen([built + "\\OWLVID-Setup.exe"])
@@ -143,7 +145,7 @@ def desktop():
     m = js("player.muted"); key(0x4D); ok("M works while the keyboard is Arabic", lay == 0x401 and js("player.muted") != m, hex(lay)); key(0x4D)
     key(0x46); ok("F works while the keyboard is Arabic", jsu("visibility === 5", 4)); key(0x1B); jsu("visibility === 2", 4)
     u.PostMessageW(h(), 0x50, 0, u.LoadKeyboardLayoutW("00000409", 1)); time.sleep(.5)
-    key(0xB3); ok("the play key on the keyboard", jsu("player.paused", 4)); js("player.setPaused(false)")
+    js("player.setPaused(false)"); time.sleep(1.2); key(0xB3); time.sleep(1.5); ok("the play key on the keyboard pauses", js("player.paused")); key(0xB3); time.sleep(1.5); ok("and plays", not js("player.paused")); js("player.setPaused(false)")
     t = ps(SMTC % ""); ok("Windows media controls show the video", "الحلقة 1" in t and "Playing" in t, t[:300])
     ps(SMTC % "(W ($s.TryPauseAsync()) ([bool]))"); ok("pause from Windows media controls", jsu("player.paused", 5)); ps(SMTC % "(W ($s.TryPlayAsync()) ([bool]))"); ok("play from Windows media controls", jsu("!player.paused", 5))
     ps(SMTC % "(W ($s.TrySkipNextAsync()) ([bool]))"); ok("next from Windows media controls", jsu("player.name.indexOf('الحلقة 2') > 0", 6), js("player.name"))
@@ -154,10 +156,10 @@ def desktop():
     # زراير شريط المهام
     items = ps(r'''Add-Type -A UIAutomationClient,UIAutomationTypes;$r=[Windows.Automation.AutomationElement]::RootElement;$c=New-Object Windows.Automation.PropertyCondition([Windows.Automation.AutomationElement]::ClassNameProperty,'Shell_TrayWnd');$t=$r.FindFirst('Children',$c);$t.FindAll('Descendants',[Windows.Automation.Condition]::TrueCondition)|%{$_.Current.Name+'|'+[int]($_.Current.BoundingRectangle.X+$_.Current.BoundingRectangle.Width/2)+'|'+[int]($_.Current.BoundingRectangle.Y+$_.Current.BoundingRectangle.Height/2)}''')
     b = [l.rsplit("|", 2) for l in items.split("\n") if ("OWLVID" in l or "الحلقة" in l) and l.count("|") >= 2]
-    if b: move(int(b[0][1]), int(b[0][2])); time.sleep(2); shot("12-taskbar")
+    if b: [(move(int(b[0][1]) + i % 5, int(b[0][2]) - i % 3), u.mouse_event(1, 1, 0, 0, 0), time.sleep(.1)) for i in range(25)]; time.sleep(1.2); shot("12-taskbar")
     ok("on the taskbar", b, b[:2]); move(cx, cy)
     # رسالة الزرار نفسها اللي ويندوز بيبعتها
-    u.SendMessageW(h(), 0x111, (0x1800 << 16) | 101, 0); ok("the taskbar pause button", jsu("player.paused", 4)); js("player.setPaused(false)")
+    js("player.setPaused(false)"); jsu("!player.paused", 3); u.SendMessageW(h(), 0x111, (0x1800 << 16) | 101, 0); ok("the taskbar pause button", jsu("player.paused", 4)); js("player.setPaused(false)")
     # سحب ملف من مستكشف ويندوز
     js("closePlayer()"); u.MoveWindow(h(), 960, 40, 940, 900, True); subprocess.Popen(["explorer.exe", V + "رحلة أسوان"]); e = until(lambda: [x for x in windows("explorer.exe") if "رحلة" in x[1]], 20)
     if e: u.ShowWindow(e[0][0], 9); u.MoveWindow(e[0][0], 20, 40, 900, 700, True); time.sleep(2)
@@ -180,7 +182,7 @@ def desktop():
     js("player.seek(40)"); time.sleep(1); subprocess.run([TEST, "--quit"], timeout=20); ok("closes cleanly while playing", until(lambda: not running("OWLVID-test.exe"), 10))
     s = json.load(open(os.environ["APPDATA"] + "\\OWLVID\\owlvid.json", encoding="utf-8")); ok("remembers the place after closing", any("ليلة القمر" in x for x in json.dumps(s["positions"], ensure_ascii=False).split(",")) or len(s["positions"]) > 0, len(s["positions"]))
     # شاشة بتكبير 150٪
-    subprocess.Popen([TEST, E1], env={**os.environ, "QT_SCALE_FACTOR": "1.5"}); connect(); ok("opens straight into a video", jsu("inPlayer && player.position > .5", 15)); time.sleep(1); shot("17-scaled"); js("closePlayer()"); time.sleep(2); shot("18-scaled-library"); subprocess.run([TEST, "--quit"], timeout=20); until(lambda: not running("OWLVID-test.exe"), 10)
+    subprocess.Popen([TEST, E1], env={**os.environ, "QT_SCALE_FACTOR": "1.5"}); connect(); ok("opens straight into a video", jsu("inPlayer && player.position > .5", 15)); time.sleep(1); r = rect(h()); ok("the whole window is inside the screen", r[0] >= -12 and r[1] >= 0 and r[2] <= u.GetSystemMetrics(0) + 12 and r[3] <= u.GetSystemMetrics(1), r); shot("17-scaled"); js("closePlayer()"); time.sleep(2); shot("18-scaled-library"); subprocess.run([TEST, "--quit"], timeout=20); until(lambda: not running("OWLVID-test.exe"), 10)
 
 def removal():
     os.path.exists(TEST) and os.remove(TEST); subprocess.Popen([EXE]); until(lambda: windows("OWLVID.exe"), 20); time.sleep(2)
