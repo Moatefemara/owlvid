@@ -1,0 +1,16 @@
+PASS  installs  (1.2.2)
+PASS  library shows the folders
+PASS  playlist keeps its videos
+PASS  the down arrow moves a video down
+PASS  video plays  (state 3, sound on: True)
+PASS  sound goes on after leaving  (state 3, sound on: True)
+PASS  notification shows the video name
+PASS  tap returns to the player  (topResumedActivity=ActivityRecord{678b025 u0 com.owlvid.player/.PlayerActivity t10} ResumedActivity: ActivityRecord{678b025 u0 com.owlvid.player/.PlayerActivity)
+PASS  still playing after the tap  (state 3)
+PASS  sound goes on with the screen locked  (state 3)
+PASS  picture in picture opens
+PASS  locking during picture in picture keeps the app and the sound  (sound on: True)
+PASS  the small window is still there after unlocking
+PASS  MP3 is saved  (total 2256
+-rwxrwx--- 1 u0_a129 media_rw 2305879 2026-12-27 21:09 غروب على البحر.mp3)
+PASS  no crash
