@@ -32,8 +32,10 @@ VIAddVersionKey /LANG=1025 "LegalCopyright" "© 2026 OWLEMAR"
 !define MUI_HEADERIMAGE
 !define MUI_HEADERIMAGE_BITMAP "head.bmp"
 !define MUI_HEADERIMAGE_BITMAP_RTL "head.bmp"
+!define MUI_HEADERIMAGE_UNBITMAP "head.bmp"
+!define MUI_HEADERIMAGE_UNBITMAP_RTL "head.bmp"
 !define MUI_WELCOMEPAGE_TITLE "أهلًا بيك في مشغّل البومة"
-!define MUI_WELCOMEPAGE_TEXT "هيتسطّب على حسابك في الجهاز ده في أقل من دقيقة، وفيديوهاتك هتفضل في مكانها زي ما هي.$\r$\n$\r$\nاضغط «تثبيت» عشان تبدأ."
+!define MUI_WELCOMEPAGE_TEXT "هيتسطّب على حسابك في الجهاز ده، وفيديوهاتك هتفضل في مكانها زي ما هي.$\r$\n$\r$\nاضغط «تثبيت» عشان تبدأ."
 !define MUI_INSTFILESPAGE_FINISHHEADER_TEXT "خلصنا"
 !define MUI_INSTFILESPAGE_FINISHHEADER_SUBTEXT "البرنامج جاهز."
 !define MUI_FINISHPAGE_TITLE "البرنامج جاهز"
@@ -137,7 +139,7 @@ Section "Uninstall"
   RMDir /r "$LOCALAPPDATA\OWLVID\cache"
   RMDir "$LOCALAPPDATA\OWLVID"
   DeleteRegKey HKCU "${UN}"
-  MessageBox MB_YESNO|MB_ICONQUESTION|MB_DEFBUTTON2|MB_RTLREADING|MB_RIGHT "أمسح كمان قوايم التشغيل وأماكن المشاهدة المحفوظة؟$\r$\nفيديوهاتك نفسها مش هتتمسح." /SD IDNO IDNO +3
+  MessageBox MB_YESNO|MB_ICONQUESTION|MB_DEFBUTTON2|MB_RTLREADING|MB_RIGHT "‏أمسح كمان قوايم التشغيل وأماكن المشاهدة المحفوظة؟‏$\r$\n‏فيديوهاتك نفسها مش هتتمسح.‏" /SD IDNO IDNO +3
   Delete "$APPDATA\OWLVID\owlvid.json*"
   RMDir "$APPDATA\OWLVID"
 SectionEnd

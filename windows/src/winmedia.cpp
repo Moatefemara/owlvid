@@ -11,7 +11,8 @@
 #include <atomic>
 
 // تعريفات واجهة الميديا في ويندوز، مكتوبة هنا لأنها مش موجودة في أدوات البناء.
-namespace {
+// من غير namespace مجهول: وإلا المترجم يفتكر إن محدش بينفّذها فيبوّظ النداء عليها.
+namespace owlrt {
 typedef struct HSTRING__ *HStr;
 struct Token { __int64 value; };
 
@@ -107,6 +108,7 @@ private:
     QPointer<WinMedia> m_owner;
 };
 }
+using namespace owlrt;
 
 struct WinMedia::Private {
     HWND hwnd = nullptr;
