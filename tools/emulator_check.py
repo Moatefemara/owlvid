@@ -223,6 +223,12 @@ def library():
             tap_text("قايمة 1")
     tap_text("قوايم التشغيل"); tap_text("قايمة 1"); time.sleep(1); shot("03-playlist")
     check("playlist keeps its videos", bool(find(VIDEOS["moon"][1])))
+    before = [find(VIDEOS[k][1])[1] for k in ("sunset", "moon")]
+    b = find("لتحت", exact=True)
+    if b:
+        tap(b)
+    after = [find(VIDEOS[k][1])[1] for k in ("sunset", "moon")]
+    check("the down arrow moves a video down", bool(b) and before[0] < before[1] and after[0] > after[1])
     sh("input keyevent 4"); time.sleep(1)
     tap_text("المزيد", exact=True); tap_text("عن OWLVID"); shot("04-about"); sh("input keyevent 4")
 
@@ -243,6 +249,14 @@ def player():
     for _ in range(3):
         sh("input keyevent 20")
     sh("input keyevent 66"); time.sleep(2); shot("12-sound-picture"); sh("input keyevent 4"); sh("input keyevent 4")
+
+
+def player_menus():
+    open_player()
+    b = show_controls()
+    tap([k for k in b[0]["kids"] if k["cls"] == "ImageView"][-3]["b"]); time.sleep(1); shot("19-subtitles"); sh("input keyevent 4")
+    b = show_controls()
+    tap([k for k in b[2]["kids"][1]["kids"] if k["cls"] == "TextView"][0]["b"]); time.sleep(1); shot("20-speed"); sh("input keyevent 4")
 
 
 def notification():
@@ -289,7 +303,7 @@ def mp3():
     adb("pull", "/sdcard/Music/OWLVID", os.path.join(OUT, "mp3"))
 
 
-for s in (setup, library, player, notification, lock_screen, pip, mp3):
+for s in (setup, library, player, player_menus, notification, lock_screen, pip, mp3):
     step(s)
 log = sh("logcat -d -v time", timeout=120)
 crash = [l for l in log.split("\n") if "FATAL EXCEPTION" in l or ("AndroidRuntime" in l and PKG in l)]

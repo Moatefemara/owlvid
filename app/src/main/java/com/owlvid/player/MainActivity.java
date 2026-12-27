@@ -1010,7 +1010,8 @@ public class MainActivity extends Activity {
             del.setFocusable(false);
             arrows.addView(up, new LinearLayout.LayoutParams(dp(36), dp(36)));
             arrows.addView(down, new LinearLayout.LayoutParams(dp(36), dp(36)));
-            edit.addView(arrows);
+            // العرض لازم يتحدد: من غيره سهم «لتحت» كان بيتقص ومش بيبان
+            edit.addView(arrows, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
             edit.addView(del, new LinearLayout.LayoutParams(dp(36), dp(36)));
             up.setOnClickListener(new View.OnClickListener() {
                 @Override public void onClick(View x) { moveItem(index, -1); }
