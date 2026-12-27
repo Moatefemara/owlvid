@@ -50,6 +50,11 @@ VIAddVersionKey /LANG=1025 "LegalCopyright" "© 2026 OWLEMAR"
 !insertmacro MUI_UNPAGE_CONFIRM
 !insertmacro MUI_UNPAGE_INSTFILES
 !insertmacro MUI_LANGUAGE "Arabic"
+SetFont /LANG=1025 "Segoe UI" 9
+InstallButtonText "تثبيت"
+UninstallButtonText "شيل البرنامج"
+Caption "تثبيت OWLVID"
+UninstallCaption "شيل OWLVID"
 
 Function .onInit
   ${IfNot} ${RunningX64}

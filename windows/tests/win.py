@@ -2,7 +2,7 @@
 """OWLVID on a real Windows: installer, program, file types, keyboard, media controls, removal.
 win.py <folder with OWLVID-Setup.exe and OWLVID-test.exe> <sample videos home> <results folder>
 Meant for an empty test machine: it copies the samples to the user's own Videos, Downloads and Music."""
-import ctypes, json, os, re, shutil, socket, subprocess, sys, time, traceback, winreg
+import ctypes, json, os, re, shutil, socket, subprocess, sys, threading, time, traceback, winreg
 from ctypes import wintypes as wt
 from PIL import ImageGrab
 built, samples, out = (os.path.abspath(a) for a in sys.argv[1:4])
@@ -52,7 +52,11 @@ def windows(exe):
     u.EnumWindows(f, 0); return r
 def rect(h): r = wt.RECT(); u.GetWindowRect(h, ctypes.byref(r)); return r.left, r.top, r.right, r.bottom
 def running(exe): return exe.lower() in subprocess.run(["tasklist", "/FI", "IMAGENAME eq " + exe], capture_output=True, text=True).stdout.lower()
-def front(h): u.keybd_event(0x12, 0, 0, 0); u.keybd_event(0x12, 0, 2, 0); u.SetForegroundWindow(h); time.sleep(.4)
+def front(h):  # من غير زرار Alt، لأنه بيفتح قايمة الشباك
+    if u.GetForegroundWindow() != h:
+        me, other = k32.GetCurrentThreadId(), u.GetWindowThreadProcessId(u.GetForegroundWindow(), None)
+        u.AttachThreadInput(me, other, True); u.BringWindowToTop(h); u.SetForegroundWindow(h); u.AttachThreadInput(me, other, False)
+    time.sleep(.4)
 def reg(path, name=""):
     try:
         with winreg.OpenKey(winreg.HKEY_CURRENT_USER, path) as k: return winreg.QueryValueEx(k, name)[0]
@@ -82,7 +86,7 @@ TITLE = "OWLVID"
 def prepare():
     say(ps("(Get-CimInstance Win32_OperatingSystem).Caption + ' ' + [Environment]::OSVersion.Version; (Get-CimInstance Win32_VideoController).Name; (Get-CimInstance Win32_SoundDevice).Name"))
     class DM(ctypes.Structure):
-        _fields_ = [("a", ctypes.c_byte * 68), ("size", wt.WORD), ("extra", wt.WORD), ("fields", wt.DWORD), ("b", ctypes.c_byte * 92), ("w", wt.DWORD), ("h", wt.DWORD), ("c", ctypes.c_byte * 40)]
+        _fields_ = [("a", ctypes.c_byte * 68), ("size", wt.WORD), ("extra", wt.WORD), ("fields", wt.DWORD), ("b", ctypes.c_byte * 96), ("w", wt.DWORD), ("h", wt.DWORD), ("c", ctypes.c_byte * 40)]
     d = DM(); d.size = ctypes.sizeof(d); u.EnumDisplaySettingsW(None, -1, ctypes.byref(d)); d.w, d.h, d.fields = 1920, 1080, 0x180000
     say("display %s -> %dx%d" % (u.ChangeDisplaySettingsW(ctypes.byref(d), 0), u.GetSystemMetrics(0), u.GetSystemMetrics(1))); time.sleep(2)
     for d in ("Videos", "Downloads", "Music"): shutil.copytree(samples + "/" + d, HOME + "/" + d, dirs_exist_ok=True)
@@ -187,11 +191,16 @@ def removal():
     ok("and its registry entries", reg(UN, "DisplayName") is None and reg(r"Software\Classes\OWLVID.Video") is None and reg(r"Software\RegisteredApplications", "OWLVID") is None)
     ok("the videos stay", os.path.exists(E1) and os.path.exists(NILE))
 
+def too_long(name):
+    shot("stuck-" + name); say("FAIL %s got stuck" % name); say("WINDOWS: %d passed, %d failed" % (passed, failed + 1)); os._exit(1)
 try:
     for step in (prepare, installer, shipped, functions, desktop, removal):
         say("== " + step.__name__)
+        w = threading.Timer(300, too_long, [step.__name__]); w.daemon = True; w.start()
         try: step()
         except Exception: ok(step.__name__ + " ran to its end", False, traceback.format_exc()[-900:]); shot("stopped-" + step.__name__)
+        w.cancel()
+        if step is installer and not os.path.exists(EXE): break
     c = ps("Get-WinEvent -FilterHashtable @{LogName='Application';Id=1000,1002} -ErrorAction SilentlyContinue|?{$_.Message -match 'OWLVID'}|%{$_.Message.Substring(0,[Math]::Min(500,$_.Message.Length))}"); ok("Windows recorded no crash", not c, c[:900])
 finally:
     say("WINDOWS: %d passed, %d failed" % (passed, failed)); log.close()
