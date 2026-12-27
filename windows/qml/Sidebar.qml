@@ -1,0 +1,54 @@
+import QtQuick
+
+Rectangle {
+    id: s
+    color: T.side
+    width: 224
+    Rectangle { anchors { top: parent.top; bottom: parent.bottom; right: parent.right } width: 1; color: T.surface2 }
+
+    component Nav: Item {
+        id: n
+        property string label
+        property string icon
+        property string count
+        property bool sel: false
+        signal go()
+        width: s.width - 24
+        height: 42
+        Rectangle {
+            anchors.fill: parent
+            radius: 12
+            color: n.sel ? T.surface2 : nm.containsMouse ? T.surface : "transparent"
+            Behavior on color { ColorAnimation { duration: 110 } }
+        }
+        Icon { id: ic; name: n.icon; size: 20; color: n.sel ? T.text : T.grey; anchors { left: parent.left; leftMargin: 13; verticalCenter: parent.verticalCenter } }
+        Txt { text: n.label; color: n.sel ? T.text : T.text2; font.weight: n.sel ? Font.Medium : Font.Normal; anchors { left: ic.right; leftMargin: 12; verticalCenter: parent.verticalCenter } }
+        Txt { text: n.count; color: T.text3; font.pixelSize: 12; anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter } }
+        MouseArea { id: nm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: n.go() }
+    }
+
+    Row {
+        id: brand
+        anchors { left: parent.left; leftMargin: 18; top: parent.top; topMargin: 18 }
+        spacing: 11
+        LiveOwl { width: 46; height: 46; showPlay: true }
+        Txt { text: "OWLVID"; font.pixelSize: 21; font.weight: Font.Bold; font.letterSpacing: 1.4; anchors.verticalCenter: parent.verticalCenter }
+    }
+    Column {
+        anchors { top: brand.bottom; topMargin: 22; horizontalCenter: parent.horizontalCenter }
+        spacing: 3
+        Nav { label: "كل الفيديوهات"; icon: "grid"; count: library.total || ""; sel: win.page === "library" && library.section === "all"; onGo: win.open("all") }
+        Nav { label: "المجلدات"; icon: "folder"; count: library.folders.length || ""; sel: win.page === "folders" || win.page === "library" && library.section === "folder"; onGo: win.open("folders") }
+        Nav { label: "قوايم التشغيل"; icon: "list"; count: store.lists.length || ""; sel: win.page === "lists" || win.page === "library" && library.section === "list"; onGo: win.open("lists") }
+        Nav { label: "شوفتها قريب"; icon: "clock"; sel: win.page === "library" && library.section === "recent"; onGo: win.open("recent") }
+        Item { width: 1; height: 10 }
+        Nav { label: "الإعدادات"; icon: "tune"; sel: win.page === "settings"; onGo: win.open("settings") }
+        Nav { label: "الاختصارات"; icon: "keyboard"; onGo: win.help() }
+    }
+    Column {
+        anchors { bottom: parent.bottom; bottomMargin: 16; horizontalCenter: parent.horizontalCenter }
+        spacing: 12
+        Btn { width: s.width - 24; text: "افتح فيديو"; icon: "add"; primary: true; onClicked: win.pick() }
+        Txt { text: "by OWLEMAR"; color: T.text3; font.pixelSize: 11; font.letterSpacing: 1; anchors.horizontalCenter: parent.horizontalCenter }
+    }
+}

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="512" height="512">
+  <rect width="100" height="100" rx="18" fill="#121315"/>
+  <g transform="translate(15 13) scale(0.7)">
+    <polygon points="22,34 27,10 42,26" fill="#555A62"/>
+    <polygon points="78,34 73,10 58,26" fill="#555A62"/>
+    <ellipse cx="23" cy="68" rx="11" ry="20" fill="#3E4248"/>
+    <ellipse cx="77" cy="68" rx="11" ry="20" fill="#3E4248"/>
+    <ellipse cx="50" cy="57" rx="32" ry="37" fill="#555A62"/>
+    <circle cx="37" cy="46" r="17" fill="#6E737B"/>
+    <circle cx="63" cy="46" r="17" fill="#6E737B"/>
+    <circle cx="37" cy="46" r="11.5" fill="#E9EBEE"/>
+    <circle cx="63" cy="46" r="11.5" fill="#E9EBEE"/>
+    <circle cx="38" cy="47" r="6.2" fill="#0E0F11"/>
+    <circle cx="62" cy="47" r="6.2" fill="#0E0F11"/>
+    <circle cx="40.3" cy="44.2" r="2.1" fill="#E9EBEE"/>
+    <circle cx="64.3" cy="44.2" r="2.1" fill="#E9EBEE"/>
+    <polygon points="45,58 55,58 50,67" fill="#9AA0A6"/>
+    <polygon points="44,71 44,86 57.5,78.5" fill="#9AA0A6"/>
+  </g>
+</svg>

@@ -1,0 +1,28 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Contact: Yukihiro Nakadaira <yukihiro.nakadaira@gmail.com>
+Source: https://github.com/win-iconv/win-iconv
+
+Files: *
+Copyright: 2009-2016, Yukihiro Nakadaira <yukihiro.nakadaira@gmail.com> and other authors
+License: Public-Domain
+
+Files: FindWcecompat.cmake
+Copyright: 2010, Andreas Holzammer, <andy@kdab.com>
+License: BSD-2-clause
+
+Files: debian/*
+Copyright: 2016, Daniel Kahn Gillmor <dkg@fifthhorseman.net
+License: Public-Domain
+
+License: Public-Domain
+ readme.txt says "win_iconv is placed in the public domain."
+
+License: BSD-2-clause
+ Redistribution and use in source and binary forms, with or without
+ modification, are permitted provided that the following conditions
+ are met:
+ 1. Redistributions of source code must retain the above copyright
+    notice, this list of conditions and the following disclaimer.
+ 2. Redistributions in binary form must reproduce the above copyright
+    notice, this list of conditions and the following disclaimer in the
+    documentation and/or other materials provided with the distribution.

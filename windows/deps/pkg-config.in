@@ -1,0 +1,4 @@
+#!/bin/sh
+export PKG_CONFIG_LIBDIR=@ROOT@/win/lib/pkgconfig:/usr/x86_64-w64-mingw32/lib/pkgconfig
+export PKG_CONFIG_PATH=
+exec /usr/bin/pkg-config "$@"
