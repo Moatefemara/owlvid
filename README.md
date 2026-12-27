@@ -16,6 +16,24 @@
 
 OWLVID مشغّل فيديو خفيف بيشغّل الفيديوهات اللي على موبايلك من مكان واحد، بتصميم أسود ورمادي ورصاصي مستوحى من البومة. مكتوب بلغة Java على مكتبات أندرويد الأساسية. مفيهوش إعلانات ولا حسابات، ومش بيطلب إذن الإنترنت.
 
+## شكل التطبيق
+
+الصور من التطبيق نفسه وهو شغّال على أندرويد 14.
+
+</div>
+
+<div align="center">
+
+<img src="docs/screenshots/player.jpg" width="820" alt="المشغّل وأزرار التحكم">
+
+<img src="docs/screenshots/owl-eye.jpg" width="406" alt="عين البومة: تعتيم إضافي"> <img src="docs/screenshots/sound-picture.jpg" width="406" alt="إعدادات الصوت والصورة">
+
+<img src="docs/screenshots/library.jpg" width="200" alt="مكتبة الفيديوهات"> <img src="docs/screenshots/playlist.jpg" width="200" alt="قايمة تشغيل"> <img src="docs/screenshots/pip.jpg" width="200" alt="صورة داخل صورة"> <img src="docs/screenshots/mp3.jpg" width="200" alt="استخراج الصوت MP3">
+
+</div>
+
+<div dir="rtl">
+
 ## المميزات
 
 ### المكتبة
