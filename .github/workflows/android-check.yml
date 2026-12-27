@@ -25,14 +25,15 @@ jobs:
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME"
           SDK="$ANDROID_HOME/cmdline-tools/latest/bin"
           IMG="system-images;android-34;default;x86_64"
           "$SDK/sdkmanager" --install emulator platform-tools "$IMG" < /dev/null
           echo no | "$SDK/avdmanager" create avd -n owl -k "$IMG" -d pixel_6 --force
           nohup "$ANDROID_HOME/emulator/emulator" -avd owl -no-window -no-audio -no-boot-anim \
             -no-snapshot -gpu swiftshader_indirect -memory 4096 -cores 4 > emulator.log 2>&1 &
-          "$ANDROID_HOME/platform-tools/adb" wait-for-device
-          timeout 600 bash -c 'until [ "$($ANDROID_HOME/platform-tools/adb shell getprop sys.boot_completed 2>/dev/null | tr -d "\r")" = 1 ]; do sleep 3; done'
+          timeout 420 bash -c 'until [ "$($ANDROID_HOME/platform-tools/adb shell getprop sys.boot_completed 2>/dev/null | tr -d "\r")" = 1 ]; do sleep 3; done' || { "$ANDROID_HOME/platform-tools/adb" devices; ls -la "$ANDROID_AVD_HOME" /dev/kvm; tail -40 emulator.log; exit 1; }
+          "$ANDROID_HOME/platform-tools/adb" devices
 
       - name: Run the app
         run: |
