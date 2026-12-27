@@ -159,9 +159,9 @@ def show_controls():
     return bars()
 
 
-def held(name, x1, y1, x2, y2):
+def held(name, x1, y1, x2, y2, wait=2.6):
     p = subprocess.Popen(["adb", "shell", "input swipe %d %d %d %d 3500" % (x1, y1, x2, y2)])
-    time.sleep(2.6)
+    time.sleep(wait)
     shot(name)
     p.wait()
     time.sleep(1.5)
@@ -236,7 +236,7 @@ def player():
     held("06-brightness", int(w * .25), int(h * .7), int(w * .25), int(h * .4))
     held("07-volume", int(w * .75), int(h * .7), int(w * .75), int(h * .4))
     held("08-seek", int(w * .35), int(h * .5), int(w * .65), int(h * .5))
-    held("09-owl-eye", int(w * .25), int(h * .15), int(w * .25), int(h * .9))
+    held("09-owl-eye", int(w * .25), int(h * .12), int(w * .25), int(h * .98), 3.2)
     held("10-reset", int(w * .25), int(h * .9), int(w * .25), int(h * .15))
     b = show_controls(); more = [k for k in b[0]["kids"] if k["cls"] == "ImageView"][-4]
     tap(more["b"]); shot("11-more-menu")
@@ -251,12 +251,12 @@ def notification():
     a = media(); snd = sounding(); time.sleep(3); b = media()
     check("sound goes on after leaving", b[0] == 3 and snd, "state %s, sound on: %s" % (b[0], snd))
     sh("cmd statusbar expand-notifications"); time.sleep(3); shot("13-notification")
-    t = find(VIDEOS["sunset"][1], steady=True)
-    check("notification shows the video name", bool(t))
-    if t:
-        tap(t); time.sleep(4); shot("14-back-from-notification")
-        check("tap returns to the player", "PlayerActivity" in top(), top()[:160])
-        check("still playing after the tap", media()[0] == 3 and sounding(), "state %s" % media()[0])
+    check("notification shows the video name", VIDEOS["sunset"][1] in sh("dumpsys notification --noredact") + sh("dumpsys media_session"))
+    # the card's wave never stops moving, so uiautomator can't read it: tap its title where the picture shows it
+    w, h = size()
+    sh("input tap %d %d" % (int(w * .80), int(h * .305))); time.sleep(5); shot("14-back-from-notification")
+    check("tap returns to the player", "PlayerActivity" in top(), top()[:160])
+    check("still playing after the tap", media()[0] == 3 and sounding(), "state %s" % media()[0])
 
 
 def lock_screen():
