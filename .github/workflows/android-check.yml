@@ -1,0 +1,50 @@
+name: Android check
+# Installs the published APK on an Android emulator, walks through the main
+# screens and the background playback flows, and saves screenshots.
+on:
+  public:
+  workflow_dispatch:
+  push:
+    branches: [android-check]
+
+permissions:
+  contents: write
+
+jobs:
+  emulator:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { ref: downloads, path: downloads }
+      - uses: actions/checkout@v4
+        with: { ref: test-media, path: media }
+
+      - name: Start Android
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          SDK="$ANDROID_HOME/cmdline-tools/latest/bin"
+          IMG="system-images;android-34;default;x86_64"
+          "$SDK/sdkmanager" --install emulator platform-tools "$IMG" < /dev/null
+          echo no | "$SDK/avdmanager" create avd -n owl -k "$IMG" -d pixel_6 --force
+          nohup "$ANDROID_HOME/emulator/emulator" -avd owl -no-window -no-audio -no-boot-anim \
+            -no-snapshot -gpu swiftshader_indirect -memory 4096 -cores 4 > emulator.log 2>&1 &
+          "$ANDROID_HOME/platform-tools/adb" wait-for-device
+          timeout 600 bash -c 'until [ "$($ANDROID_HOME/platform-tools/adb shell getprop sys.boot_completed 2>/dev/null | tr -d "\r")" = 1 ]; do sleep 3; done'
+
+      - name: Run the app
+        run: |
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          python3 tools/emulator_check.py downloads/OWLVID.apk media out
+
+      - name: Save the pictures and the report
+        if: always()
+        run: |
+          mkdir -p out && tail -c 20000 emulator.log > out/emulator.log || true
+          cd out && git init -q -b emulator-results
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "Android check results"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" emulator-results
