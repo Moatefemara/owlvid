@@ -53,12 +53,15 @@ def nodes():
     return []
 
 
-def find(text, wait=12, exact=False):
-    end = time.time() + wait
+def find(text, wait=12, exact=False, last=False, steady=False):
+    end, seen = time.time() + wait, None
     while time.time() < end:
-        for t, d, p, b in nodes():
-            if (text in (t, d)) if exact else (text in t or text in d):
+        hits = [b for t, d, p, b in nodes() if ((text in (t, d)) if exact else (text in t or text in d))]
+        if hits:
+            b = hits[-1] if last else hits[0]
+            if not steady or b == seen:
                 return b
+            seen = b
         time.sleep(.7)
     return None
 
@@ -67,6 +70,10 @@ def tap(b, hold=False):
     x, y = (b[0] + b[2]) // 2, (b[1] + b[3]) // 2
     sh("input swipe %d %d %d %d 900" % (x, y, x, y) if hold else "input tap %d %d" % (x, y))
     time.sleep(1.3)
+
+
+def tap_video(key, hold=False):
+    return tap_text(VIDEOS[key][1], hold, last=True)  # the first hit can be the "continue" card
 
 
 def tap_text(text, hold=False, **k):
@@ -108,6 +115,8 @@ def bars():
         if not n:
             return None
         if n["cls"] == "FrameLayout" and [k["cls"] for k in n["kids"]] == ["LinearLayout"] * 3:
+            for k in n["kids"]:
+                k["vis"] = k["vis"] and n["vis"]
             return n["kids"]
         todo += n["kids"]
     return None
@@ -159,10 +168,11 @@ def held(name, x1, y1, x2, y2):
 
 
 def open_player():
+    sh("cmd statusbar collapse")
     sh("am force-stop " + PKG)
     sh("am start -W -n %s/.MainActivity" % PKG)
     tap_text("كل الفيديوهات")
-    tap_text(VIDEOS["sunset"][1])
+    tap_video("sunset")
     time.sleep(5)
 
 
@@ -206,7 +216,7 @@ def library():
     time.sleep(1); shot("01-library")
     tap_text("كل الفيديوهات"); time.sleep(3); shot("02-all-videos")
     for i, key in enumerate(("sunset", "moon", "morning")):
-        tap_text(VIDEOS[key][1], hold=True); tap_text("ضيف لقايمة تشغيل")
+        tap_video(key, hold=True); tap_text("ضيف لقايمة تشغيل")
         if i == 0:
             tap_text("قايمة جديدة"); tap_text("اعمل", exact=True)
         else:
@@ -241,7 +251,7 @@ def notification():
     a = media(); snd = sounding(); time.sleep(3); b = media()
     check("sound goes on after leaving", b[0] == 3 and snd, "state %s, sound on: %s" % (b[0], snd))
     sh("cmd statusbar expand-notifications"); time.sleep(3); shot("13-notification")
-    t = find(VIDEOS["sunset"][1])
+    t = find(VIDEOS["sunset"][1], steady=True)
     check("notification shows the video name", bool(t))
     if t:
         tap(t); time.sleep(4); shot("14-back-from-notification")
@@ -270,8 +280,9 @@ def pip():
 
 
 def mp3():
+    sh("cmd statusbar collapse")
     sh("am force-stop " + PKG); sh("am start -W -n %s/.MainActivity" % PKG)
-    tap_text("كل الفيديوهات"); tap_text(VIDEOS["sunset"][1], hold=True); tap_text("استخرج الصوت MP3")
+    tap_text("كل الفيديوهات"); tap_video("sunset", hold=True); tap_text("استخرج الصوت MP3")
     ok = find("الصوت جاهز", wait=240); shot("18-mp3")
     f = sh("ls -l /sdcard/Music/OWLVID/").strip()
     check("MP3 is saved", bool(ok) and ".mp3" in f, f[-120:])

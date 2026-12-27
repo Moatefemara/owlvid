@@ -12,7 +12,7 @@ import os, re, shutil, struct, subprocess, sys, zipfile
 import xml.etree.ElementTree as ET
 
 PKG = "com.owlvid.player"
-VERSION_CODE, VERSION_NAME = 4, "1.2.1"
+VERSION_CODE, VERSION_NAME = 5, "1.2.2"
 MIN_SDK, TARGET_SDK = 24, 34
 ANDROID_NS = "http://schemas.android.com/apk/res/android"
 

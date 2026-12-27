@@ -142,7 +142,7 @@ public class PlayerActivity extends Activity implements PlaybackService.Controll
     private TextView subtitleView;
     private OwlView loadingOwl;
     private FrameLayout controls;
-    private LinearLayout topBar, bottomBar;
+    private LinearLayout topBar, bottomBar, centerBar;
     private TextView titleView, clockView, posView, durView, speedChip, aspectChip;
     private SeekBar seekBar;
     private ImageView playBtn, prevBtn, nextBtn;
@@ -872,6 +872,9 @@ public class PlayerActivity extends Activity implements PlaybackService.Controll
                     }
                 }
                 controls.setPadding(l, t, r, b);
+                // مكان الكاميرا بيزق الأزرار لناحية: نرجّع أزرار النص لنص الشاشة بالظبط
+                centerBar.setTranslationX((r - l) / 2f);
+                centerBar.setTranslationY((b - t) / 2f);
                 return insets;
             }
         });
@@ -934,7 +937,7 @@ public class PlayerActivity extends Activity implements PlaybackService.Controll
         controls.addView(topBar, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP));
 
         // أزرار النص
-        LinearLayout center = new LinearLayout(this);
+        LinearLayout center = centerBar = new LinearLayout(this);
         center.setOrientation(LinearLayout.HORIZONTAL);
         center.setGravity(Gravity.CENTER);
         prevBtn = Ui.iconButton(this, GlyphDrawable.PREV, 52, 13, Color.WHITE);

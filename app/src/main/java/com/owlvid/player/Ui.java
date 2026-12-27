@@ -80,6 +80,11 @@ final class Ui {
         return t;
     }
 
+    /** الكلام يبدأ من ناحية بداية الواجهة (اليمين) حتى لو الاسم إنجليزي. */
+    static void alignStart(TextView t) {
+        t.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
+    }
+
     static ImageView iconButton(Context c, int glyph, int sizeDp, int padDp, int color) {
         ImageView b = new ImageView(c);
         b.setImageDrawable(new GlyphDrawable(glyph, color));
@@ -178,13 +183,15 @@ final class Ui {
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
         lp.topMargin = dp(a, 12);
         col.addView(name, lp);
-        col.addView(text(a, "الإصدار " + version(a), 13, TEXT_2, REGULAR));
+        TextView ver = text(a, "الإصدار " + version(a), 13, TEXT_2, REGULAR);
+        ver.setGravity(Gravity.CENTER);
+        col.addView(ver);
         TextView by = text(a, "تصميم وتطوير", 12.5f, TEXT_3, REGULAR);
         LinearLayout.LayoutParams lp2 = new LinearLayout.LayoutParams(-2, -2);
         lp2.topMargin = dp(a, 18);
         col.addView(by, lp2);
         TextView owner = text(a, OWNER, 17, SILVER, MEDIUM);
-        owner.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
+        owner.setGravity(Gravity.CENTER);
         col.addView(owner);
         TextView rights = text(a, COPYRIGHT + "\nجميع الحقوق محفوظة", 12, TEXT_3, REGULAR);
         rights.setGravity(Gravity.CENTER);

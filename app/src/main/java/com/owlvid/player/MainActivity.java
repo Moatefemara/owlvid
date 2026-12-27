@@ -129,7 +129,7 @@ public class MainActivity extends Activity {
         header = new LinearLayout(this);
         header.setOrientation(LinearLayout.HORIZONTAL);
         header.setGravity(Gravity.CENTER_VERTICAL);
-        header.setPadding(dp(14), dp(10), dp(8), dp(6));
+        header.setPaddingRelative(dp(14), dp(10), dp(8), dp(8));
 
         headerOwl = new OwlView(this);
         headerOwl.setShowPlay(false);
@@ -154,6 +154,8 @@ public class MainActivity extends Activity {
         title.setEllipsize(TextUtils.TruncateAt.END);
         subtitle = Ui.text(this, "", 12, Ui.TEXT_2, Ui.REGULAR);
         subtitle.setSingleLine(true);
+        Ui.alignStart(title);
+        Ui.alignStart(subtitle);
         titles.addView(title);
         titles.addView(subtitle);
         header.addView(titles, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
@@ -241,11 +243,12 @@ public class MainActivity extends Activity {
         continueCard.addView(playCircle, new LinearLayout.LayoutParams(dp(42), dp(42)));
         LinearLayout cc = new LinearLayout(this);
         cc.setOrientation(LinearLayout.VERTICAL);
-        cc.setPadding(dp(12), 0, dp(4), 0);
+        cc.setPaddingRelative(dp(12), 0, dp(4), 0);
         cc.addView(Ui.text(this, "كمّل المشاهدة", 12, Ui.TEXT_2, Ui.MEDIUM));
         continueName = Ui.text(this, "", 14, Ui.TEXT, Ui.MEDIUM);
         continueName.setSingleLine(true);
         continueName.setEllipsize(TextUtils.TruncateAt.END);
+        Ui.alignStart(continueName);
         cc.addView(continueName);
         FrameLayout track = new FrameLayout(this);
         track.setBackground(Ui.round(Ui.LEAD, dp(2)));
@@ -919,11 +922,13 @@ public class MainActivity extends Activity {
             view.addView(icon, new LinearLayout.LayoutParams(dp(52), dp(52)));
             LinearLayout col = new LinearLayout(MainActivity.this);
             col.setOrientation(LinearLayout.VERTICAL);
-            col.setPadding(dp(14), 0, 0, 0);
+            col.setPaddingRelative(dp(14), 0, 0, 0);
             name = Ui.text(MainActivity.this, "", 16, Ui.TEXT, Ui.MEDIUM);
             name.setSingleLine(true);
             name.setEllipsize(TextUtils.TruncateAt.END);
             meta = Ui.text(MainActivity.this, "", 12.5f, Ui.TEXT_2, Ui.REGULAR);
+            Ui.alignStart(name);
+            Ui.alignStart(meta);
             col.addView(name);
             col.addView(meta);
             view.addView(col, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
@@ -976,13 +981,15 @@ public class MainActivity extends Activity {
 
             LinearLayout col = new LinearLayout(MainActivity.this);
             col.setOrientation(LinearLayout.VERTICAL);
-            col.setPadding(dp(14), 0, 0, 0);
+            col.setPaddingRelative(dp(14), 0, 0, 0);
             name = Ui.text(MainActivity.this, "", 14.5f, Ui.TEXT, Ui.MEDIUM);
             name.setMaxLines(2);
             name.setEllipsize(TextUtils.TruncateAt.END);
             meta = Ui.text(MainActivity.this, "", 12, Ui.TEXT_2, Ui.REGULAR);
             LinearLayout.LayoutParams mlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             mlp.topMargin = dp(4);
+            Ui.alignStart(name);
+            Ui.alignStart(meta);
             col.addView(name);
             col.addView(meta, mlp);
             view.addView(col, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
