@@ -157,6 +157,8 @@ def desktop():
     items = ps(r'''Add-Type -A UIAutomationClient,UIAutomationTypes;$r=[Windows.Automation.AutomationElement]::RootElement;$c=New-Object Windows.Automation.PropertyCondition([Windows.Automation.AutomationElement]::ClassNameProperty,'Shell_TrayWnd');$t=$r.FindFirst('Children',$c);$t.FindAll('Descendants',[Windows.Automation.Condition]::TrueCondition)|%{$_.Current.Name+'|'+[int]($_.Current.BoundingRectangle.X+$_.Current.BoundingRectangle.Width/2)+'|'+[int]($_.Current.BoundingRectangle.Y+$_.Current.BoundingRectangle.Height/2)}''')
     b = [l.rsplit("|", 2) for l in items.split("\n") if ("OWLVID" in l or "الحلقة" in l) and l.count("|") >= 2]
     if b: [(move(int(b[0][1]) + i % 5, int(b[0][2]) - i % 3), u.mouse_event(1, 1, 0, 0, 0), time.sleep(.1)) for i in range(25)]; time.sleep(1.2); shot("12-taskbar")
+    if b:
+        js("player.setPaused(false)"); x = int(b[0][1]); [(move(x, int(b[0][2]) - 57 * i / 12), u.mouse_event(1, 0, 0, 0, 0), time.sleep(.05)) for i in range(13)]; time.sleep(.3); click(x, int(b[0][2]) - 57); ok("a click on the button in the taskbar picture pauses", jsu("player.paused", 4)); shot("12b-taskbar-paused")
     ok("on the taskbar", b, b[:2]); move(cx, cy)
     # رسالة الزرار نفسها اللي ويندوز بيبعتها
     js("player.setPaused(false)"); jsu("!player.paused", 3); u.SendMessageW(h(), 0x111, (0x1800 << 16) | 101, 0); ok("the taskbar pause button", jsu("player.paused", 4)); js("player.setPaused(false)")

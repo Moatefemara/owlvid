@@ -128,8 +128,11 @@ struct WinMedia::Private {
 static HICON icon(const char *name)
 {
     IconProvider p;
+    // شريط المهام ممكن يكون فاتح أو غامق حسب إعدادات ويندوز
+    DWORD light = 0, size = sizeof light;
+    RegGetValueW(HKEY_CURRENT_USER, L"Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize", L"SystemUsesLightTheme", RRF_RT_REG_DWORD, nullptr, &light, &size);
     int s = GetSystemMetrics(SM_CXSMICON);
-    return p.requestImage(QString::fromLatin1(name) + "/ECEDEF", nullptr, QSize(s, s)).toHICON();
+    return p.requestImage(QString::fromLatin1(name) + (light ? "/2A2C30" : "/ECEDEF"), nullptr, QSize(s, s)).toHICON();
 }
 
 WinMedia::WinMedia(HWND h, QObject *parent) : QObject(parent), d(new Private)
@@ -158,7 +161,7 @@ WinMedia::~WinMedia()
     delete d;
 }
 
-bool WinMedia::nativeEventFilter(const QByteArray &, void *message, qintptr *)
+bool WinMedia::nativeEventFilter(const QByteArray &, void *message, qintptr *result)
 {
     MSG *m = static_cast<MSG *>(message);
     if (m->message == d->created && m->hwnd == d->hwnd) {
@@ -172,6 +175,9 @@ bool WinMedia::nativeEventFilter(const QByteArray &, void *message, qintptr *)
         static const char *a[] = {"prev", "toggle", "next"};
         int id = LOWORD(m->wParam) - 100;
         if (id >= 0 && id < 3) emit pressed(QString::fromLatin1(a[id]));
+        // خلصت هنا، وإلا نفس الرسالة بتعدّي علينا مرتين والضغطة تلغي نفسها
+        if (result) *result = 0;
+        return true;
     }
     return false;
 }
