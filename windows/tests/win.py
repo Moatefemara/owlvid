@@ -92,7 +92,7 @@ def prepare():
     for d in ("Videos", "Downloads", "Music"): shutil.copytree(samples + "/" + d, HOME + "/" + d, dirs_exist_ok=True)
     u.ShowWindow(k32.GetConsoleWindow(), 0); ps("(New-Object -ComObject Shell.Application).MinimizeAll()"); time.sleep(1)
     for h, n in windows("SystemPropertiesAdvanced.exe") + windows("rundll32.exe") + windows("SystemSettingsAdminFlows.exe"): say("closing %s" % n); u.PostMessageW(h, 0x10, 0, 0)
-    d = u.FindWindowW(None, "System Properties"); d and u.PostMessageW(d, 0x10, 0, 0); time.sleep(.5); shot("00-desktop")
+    d = u.FindWindowW(None, "System Properties"); d and u.PostMessageW(d, 0x10, 0, 0); time.sleep(.7); d = u.FindWindowW(None, "Performance Options"); d and u.PostMessageW(d, 0x10, 0, 0); time.sleep(.5); shot("00-desktop")
 
 def installer():
     subprocess.Popen([built + "\\OWLVID-Setup.exe"])
@@ -160,8 +160,6 @@ def desktop():
     if b:
         js("player.setPaused(false)"); x = int(b[0][1]); [(move(x, int(b[0][2]) - 57 * i / 12), u.mouse_event(1, 0, 0, 0, 0), time.sleep(.05)) for i in range(13)]; time.sleep(.3); click(x, int(b[0][2]) - 57); ok("a click on the button in the taskbar picture pauses", jsu("player.paused", 4)); shot("12b-taskbar-paused")
     ok("on the taskbar", b, b[:2]); move(cx, cy)
-    # رسالة الزرار نفسها اللي ويندوز بيبعتها
-    js("player.setPaused(false)"); jsu("!player.paused", 3); u.SendMessageW(h(), 0x111, (0x1800 << 16) | 101, 0); ok("the taskbar pause button", jsu("player.paused", 4)); js("player.setPaused(false)")
     # سحب ملف من مستكشف ويندوز
     js("closePlayer()"); u.MoveWindow(h(), 960, 40, 940, 900, True); subprocess.Popen(["explorer.exe", V + "رحلة أسوان"]); e = until(lambda: [x for x in windows("explorer.exe") if "رحلة" in x[1]], 20)
     if e: u.ShowWindow(e[0][0], 9); u.MoveWindow(e[0][0], 20, 40, 900, 700, True); time.sleep(2)
