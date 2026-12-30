@@ -82,7 +82,7 @@ final class Series {
         Map<Media.Video, Episode> eps = new java.util.IdentityHashMap<>();
         for (Media.Video v : all) {
             Episode e = parse(v.name);
-            if (e == null) continue;
+            if (e == null || "OWLVID".equals(v.folder)) continue; // المقاطع المقصوصة مش حلقات
             String title = e.title.isEmpty() ? v.folder : e.title;
             String key = title.toLowerCase(Locale.ROOT).replaceAll("[^\\p{L}\\p{N}]+", "") + "|" + (e.title.isEmpty() ? v.folderId : "");
             Series s = map.get(key);

@@ -3,56 +3,62 @@
 #include <QPainter>
 #include <QPainterPath>
 #include <QSvgRenderer>
+#include <QtMath>
+#include <cmath>
 
-Owl::Owl(QQuickItem *parent) : QQuickPaintedItem(parent)
+// مقاسات الرسمة الأصلية
+static constexpr qreal W = 417, H = 402, MID = 201, EX = 165, EY = 201, SHUT = 18.8;
+
+Eye::Eye(QQuickItem *parent) : QQuickPaintedItem(parent)
 {
     setAntialiasing(true);
-    connect(this, &Owl::moved, this, [this] { update(); });
+    connect(this, &Eye::moved, this, [this] { update(); });
 }
 
-void Owl::paint(QPainter *p)
+void Eye::paint(QPainter *p)
 {
-    const QColor body("#555A62"), wing("#3E4248"), face("#6E737B"), eye("#E9EBEE"), pupil("#0E0F11"), beak("#9AA0A6");
-    p->setRenderHint(QPainter::Antialiasing);
-    qreal s = std::min(width(), height()) / 100;
-    p->translate((width() - 100 * s) / 2, (height() - 100 * s) / 2);
-    p->scale(s, s);
-    p->setPen(Qt::NoPen);
-    auto tri = [&](qreal a, qreal b, qreal c, qreal d, qreal e, qreal f) { p->drawPolygon(QPolygonF{{a, b}, {c, d}, {e, f}}); };
-    p->setBrush(body);
-    tri(22, 34, 27, 10, 42, 26);
-    tri(78, 34, 73, 10, 58, 26);
-    p->setBrush(wing);
-    p->drawEllipse(QRectF(12, 48, 22, 40));
-    p->drawEllipse(QRectF(66, 48, 22, 40));
-    p->setBrush(body);
-    p->drawEllipse(QRectF(18, 20, 64, 74));
-    p->setBrush(face);
-    p->drawEllipse(QPointF(37, 46), 17, 17);
-    p->drawEllipse(QPointF(63, 46), 17, 17);
-    for (int i = 0; i < 2; i++) {
-        qreal cx = i ? 63 : 37, cy = 46, px = (i ? 62 : 38) + m_lookX * 3.2, py = cy + 1 + m_lookY * 3;
-        p->setBrush(eye);
-        p->drawEllipse(QPointF(cx, cy), 11.5, 11.5);
-        if (m_blink < 0.95) {
-            p->setBrush(pupil);
-            p->drawEllipse(QPointF(px, py), 6.2, 6.2);
-            p->setBrush(eye);
-            p->drawEllipse(QPointF(px + 2.3, py - 2.8), 2.1, 2.1);
-        }
-        if (m_blink > 0) {
-            p->save();
-            QPainterPath clip;
-            clip.addEllipse(QPointF(cx, cy), 11.8, 11.8);
-            p->setClipPath(clip);
-            p->setBrush(face);
-            p->drawRect(QRectF(cx - 12, cy - 12, 24, 24 * m_blink));
-            p->restore();
-        }
+    enum { Up, Down, Post, Steel, Rim, Pupil };
+    static const char *names[] = {"up", "down", "post", "steel", "rim", "pupil"};
+    // القطع بتتصغّر مرة واحدة لكل مقاس، عشان الحركة تفضل خفيفة
+    static QHash<int, QList<QImage>> cache;
+    const qreal s = std::min(width() / W, height() / H), dpr = p->device()->devicePixelRatioF() * p->deviceTransform().m11();
+    const int px = std::max(8, int(std::ceil(W * s * std::max(1.0, dpr))));
+    if (!cache.contains(px)) {
+        QList<QImage> l;
+        for (const char *n : names) l << QImage(QStringLiteral(":/eye/%1.png").arg(n)).convertToFormat(QImage::Format_ARGB32_Premultiplied).scaledToWidth(px, Qt::SmoothTransformation);
+        if (cache.size() > 12) cache.clear();
+        cache[px] = l;
     }
-    p->setBrush(beak);
-    tri(45, 58, 55, 58, 50, 67);
-    if (m_showPlay) tri(44, 71, 44, 86, 57.5, 78.5);
+    const QList<QImage> &im = cache[px];
+    const QRectF box(0, 0, W, H);
+    auto turn = [&](int part, qreal deg, qreal cx, qreal cy) {
+        p->save();
+        p->translate(cx, cy);
+        p->rotate(deg);
+        p->translate(-cx, -cy);
+        p->drawImage(box, im[part]);
+        p->restore();
+    };
+    p->setRenderHints(QPainter::Antialiasing | QPainter::SmoothPixmapTransform);
+    p->translate((width() - W * s) / 2, (height() - H * s) / 2);
+    p->scale(s, s);
+    const qreal o = std::max(0.0, m_open), a = SHUT * (1 - o);
+    if (o > 0.02) {
+        const qreal gap = std::tan(qDegreesToRadians(SHUT - a)) * (W + 4) + 2;
+        QPainterPath in;
+        in.addPolygon(QPolygonF{{W, MID - 2}, {0, MID - gap}, {0, MID + gap}, {W, MID + 2}});
+        in.closeSubpath();
+        p->save();
+        p->setClipPath(in);
+        p->fillPath(in, QColor(8, 9, 10));
+        p->drawImage(box, im[Post]);
+        turn(Steel, m_spin, EX, EY);
+        p->drawImage(box, im[Rim]);
+        p->drawImage(box.translated(m_lookX * 34, m_lookY * 34), im[Pupil]);
+        p->restore();
+    }
+    turn(Down, a, W, MID);
+    turn(Up, -a, W, MID);
 }
 
 // f = مليان، s = خط. كل الأيقونات على مربع 24×24.
@@ -115,6 +121,14 @@ static const QHash<QString, const char *> &icons()
         {"hide", "<path class='s' d='M9.400 6.200A9 9 0 0 1 12 5.800c5.800 0 9.200 6.200 9.200 6.200a16 16 0 0 1-2.500 3.200M6 7.600A15.600 15.600 0 0 0 2.800 12S6.200 18.200 12 18.200a9 9 0 0 0 4.100-1M4 4l16 16'/>"},
         {"zoom", "<circle class='s' cx='10.600' cy='10.600' r='6.100'/><path class='s' d='M15.200 15.200L20 20M8.200 10.600H13M10.600 8.200V13'/>"},
         {"screen", "<rect class='s' x='3' y='4.600' width='18' height='12' rx='2'/><path class='s' d='M8.600 20h6.800M12 16.800V20'/>"},
+        {"mark", "<path class='f' d='M7.6 3.8h8.8a1.4 1.4 0 0 1 1.4 1.4v14.200a.7.7 0 0 1-1.100.6L12 16.600 7.300 20a.7.7 0 0 1-1.100-.6V5.200a1.400 1.400 0 0 1 1.400-1.400z'/>"},
+        {"cut", "<circle class='s' cx='6.400' cy='6.600' r='2.600'/><circle class='s' cx='6.400' cy='17.400' r='2.600'/><path class='s' d='M8.600 8.200L20 17.600M8.600 15.800L20 6.400'/>"},
+        {"timer", "<circle class='s' cx='12' cy='13.400' r='7.400'/><path class='s' d='M12 9.400v4.200l2.600 1.600M9.600 2.800h4.800M12 2.800V6'/>"},
+        {"voice", "<path class='f' d='M20.200 13.600a7 7 0 0 1-8.900-8.800 7.300 7.300 0 1 0 8.900 8.800z'/><path class='s' d='M15.400 5.400v3M18.200 3.800v6M21 5.400v3'/>"},
+        {"series", "<rect class='s' x='3' y='8.400' width='18' height='11.600' rx='2.400'/><path class='s' d='M5.600 5.400h12.800M8 2.600h8'/><path class='f' d='M10.400 11.400v5.600l4.800-2.800z'/>"},
+        {"edgea", "<path class='s' d='M7 4.600v14.800M7 4.600h4M7 19.400h4'/><path class='f' d='M12.400 8.200v7.600l6.200-3.800z'/>"},
+        {"edgeb", "<path class='s' d='M17 4.600v14.800M17 4.600h-4M17 19.400h-4'/><path class='f' d='M11.600 8.200v7.600L5.400 12z'/>"},
+        {"subs2", "<rect class='s' x='3' y='4' width='18' height='16' rx='2.600'/><path class='s' d='M7 8.200h10M7 15.800h10M9 12h6'/>"},
         {"warn", "<path class='s' d='M12 4.200l8.800 15.200H3.200z'/><path class='s' d='M12 10v4.200'/><circle class='f' cx='12' cy='16.800' r='1.100'/>"},
     };
     return m;

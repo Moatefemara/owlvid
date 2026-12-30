@@ -193,12 +193,25 @@ def removal():
     ok("and its registry entries", reg(UN, "DisplayName") is None and reg(r"Software\Classes\OWLVID.Video") is None and reg(r"Software\RegisteredApplications", "OWLVID") is None)
     ok("the videos stay", os.path.exists(E1) and os.path.exists(NILE))
 
+def upgrade():
+    old = built + "\\OWLVID-1.0.0.exe"
+    if not os.path.exists(old): return
+    D = os.environ["APPDATA"] + "\\OWLVID\\owlvid.json"; shutil.rmtree(os.path.dirname(D), ignore_errors=True)
+    subprocess.Popen([old, "/S"]).wait(120); ok("1.0.0 is on the machine", os.path.exists(EXE), reg(UN, "DisplayVersion"))
+    subprocess.Popen([EXE, NILE]); until(lambda: windows("OWLVID.exe"), 30); time.sleep(12); shot("30-old"); subprocess.run([EXE, "--quit"], timeout=20); until(lambda: not running("OWLVID.exe"), 12); time.sleep(1)
+    s = json.load(open(D, encoding="utf-8")); before = dict(s["positions"])
+    s["lists"] = [{"id": "l1", "name": "سهرة قديمة", "items": [NILE.replace("\\", "/"), MOON.replace("\\", "/")]}]; s["settings"]["volume"] = 64; json.dump(s, open(D, "w", encoding="utf-8"), ensure_ascii=False)
+    subprocess.Popen([EXE]); until(lambda: windows("OWLVID.exe"), 30); time.sleep(3)
+    subprocess.Popen([built + "\\OWLVID-Setup.exe", "/S"]).wait(120); ok("the new one installs over it while it is open", reg(UN, "DisplayVersion") not in (None, "1.0.0"), reg(UN, "DisplayVersion"))
+    subprocess.Popen([EXE]); ok("and opens", until(lambda: windows("OWLVID.exe"), 30)); time.sleep(8); shot("31-new"); subprocess.run([EXE, "--quit"], timeout=20); until(lambda: not running("OWLVID.exe"), 12); time.sleep(1)
+    n = json.load(open(D, encoding="utf-8")); ok("lists, places and settings are kept", before and all(k in n["positions"] for k in before) and n["lists"][0]["name"] == "سهرة قديمة" and len(n["lists"][0]["items"]) == 2 and n["settings"]["volume"] == 64, json.dumps(n, ensure_ascii=False)[:300])
+
 def too_long(name):
     shot("stuck-" + name); say("FAIL %s got stuck" % name); say("WINDOWS: %d passed, %d failed" % (passed, failed + 1)); os._exit(1)
 try:
-    for step in (prepare, installer, shipped, functions, desktop, removal):
+    for step in (prepare, installer, shipped, functions, desktop, removal, upgrade):
         say("== " + step.__name__)
-        w = threading.Timer(300, too_long, [step.__name__]); w.daemon = True; w.start()
+        w = threading.Timer(420, too_long, [step.__name__]); w.daemon = True; w.start()
         try: step()
         except Exception: ok(step.__name__ + " ran to its end", False, traceback.format_exc()[-900:]); shot("stopped-" + step.__name__)
         w.cancel()

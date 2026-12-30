@@ -3,10 +3,12 @@ import QtQuick.Controls
 
 Item {
     id: p
-    readonly property string mode: win.page // library | folders | lists
+    readonly property string mode: win.page // library | folders | series | lists
     readonly property bool inList: mode === "library" && library.section === "list" && !library.query
     readonly property bool inFolder: mode === "library" && library.section === "folder" && !library.query
-    readonly property string heading: library.query ? "نتيجة البحث" : mode === "folders" ? "المجلدات" : mode === "lists" ? "قوايم التشغيل"
+    readonly property bool inSeries: mode === "library" && library.section === "series" && !library.query
+    readonly property var show: inSeries ? library.series.filter(function(s) { return s.id === library.key })[0] : null
+    readonly property string heading: library.query ? "نتيجة البحث" : mode === "folders" ? "المجلدات" : mode === "lists" ? "قوايم التشغيل" : mode === "series" ? "المسلسلات" : inSeries ? (show ? show.name : "")
         : inFolder ? win.leaf(library.key) : inList ? store.listName(library.key) : library.section === "recent" ? "شوفتها قريب" : "كل الفيديوهات"
     readonly property int cols: Math.max(1, Math.floor((width - 40) / 222))
     readonly property real cell: Math.floor((width - 40) / cols)
@@ -19,7 +21,7 @@ Item {
         id: head
         anchors { left: parent.left; right: parent.right; top: parent.top; leftMargin: 28; rightMargin: 24; topMargin: 18 }
         height: 52
-        IconBtn { id: bk; visible: p.inFolder || p.inList; icon: "back"; tip: "رجوع"; rotation: 0; anchors { left: parent.left; leftMargin: -8; verticalCenter: parent.verticalCenter } onClicked: win.up() }
+        IconBtn { id: bk; visible: p.inFolder || p.inList || p.inSeries; icon: "back"; tip: "رجوع"; rotation: 0; anchors { left: parent.left; leftMargin: -8; verticalCenter: parent.verticalCenter } onClicked: win.up() }
         Column {
             anchors { left: bk.visible ? bk.right : parent.left; leftMargin: bk.visible ? 6 : 0; right: tools.left; rightMargin: 16; verticalCenter: parent.verticalCenter }
             Txt { text: p.heading; font.pixelSize: 23; font.weight: Font.DemiBold; width: parent.width; elide: Text.ElideRight }
@@ -28,7 +30,8 @@ Item {
                 width: parent.width
                 font.pixelSize: 13
                 text: library.scanning && library.total === 0 ? "بدوّر على فيديوهاتك…"
-                    : p.mode === "folders" ? "" : p.mode === "lists" ? ""
+                    : p.mode !== "library" ? ""
+                    : p.inSeries && p.show ? T.episodes(p.show.count) + (p.show.seen ? "  ·  شفت " + p.show.seen : "")
                     : T.videos(library.videos.count) + (library.viewDuration > 0 ? "  ·  " + win.span(library.viewDuration) : "")
                 visible: text !== ""
             }
@@ -37,6 +40,12 @@ Item {
             id: tools
             anchors { right: parent.right; verticalCenter: parent.verticalCenter }
             spacing: 6
+            Btn {
+                visible: p.inSeries && !!p.show
+                small: true; primary: true; icon: "play"; text: p.show ? p.show.label : ""
+                anchors.verticalCenter: parent.verticalCenter
+                onClicked: win.play(library.viewPaths(), p.show.index)
+            }
             Btn {
                 visible: (p.inList || p.inFolder) && library.videos.count > 0
                 small: true; icon: "play"; text: "شغّل الكل"
@@ -67,7 +76,7 @@ Item {
             }
             IconBtn {
                 id: sortBtn
-                visible: p.mode === "library" && (library.section !== "recent" || library.query)
+                visible: p.mode === "library" && !p.inSeries && (library.section !== "recent" || library.query)
                 icon: "sort"; tip: "الترتيب"
                 anchors.verticalCenter: parent.verticalCenter
                 onClicked: p.inList ? menu.at(sortBtn, [
@@ -83,42 +92,12 @@ Item {
     }
 
     // كمّل المشاهدة
-    Item {
+    ContinueStrip {
         id: cont
-        readonly property var last: store.last
-        readonly property bool shown: p.mode === "library" && library.section === "all" && !library.query && !!last.path
+        readonly property bool shown: p.mode === "library" && library.section === "all" && !library.query && items.length > 0
         anchors { left: parent.left; right: parent.right; top: head.bottom; leftMargin: 28; rightMargin: 28 }
-        height: shown ? 112 : 0
+        height: shown ? 190 : 0
         visible: shown
-        Rectangle {
-            anchors { fill: parent; topMargin: 10; bottomMargin: 4 }
-            radius: 18
-            color: cm.containsMouse ? T.surface2 : T.surface
-            border.color: T.lead
-            Behavior on color { ColorAnimation { duration: 120 } }
-            Thumb { id: cth; path: cont.last.path || ""; radius: 11; height: parent.height - 18; width: height * 16 / 9; anchors { left: parent.left; leftMargin: 9; verticalCenter: parent.verticalCenter } }
-            Column {
-                anchors { left: cth.right; right: cp.left; leftMargin: 16; rightMargin: 16; verticalCenter: parent.verticalCenter }
-                spacing: 2
-                Txt { anchors.left: parent.left; text: "كمّل المشاهدة"; color: T.text2; font.pixelSize: 12 }
-                Txt { text: cont.last.name || ""; font.pixelSize: 15; font.weight: Font.Medium; width: parent.width; elide: Text.ElideRight }
-                Item { width: 1; height: 5 }
-                Row {
-                    anchors.left: parent.left
-                    spacing: 12
-                    Rectangle {
-                        LayoutMirroring.enabled: false; LayoutMirroring.childrenInherit: true
-                        width: Math.min(320, cont.width * 0.3); height: 4; radius: 2; color: T.lead; anchors.verticalCenter: parent.verticalCenter
-                        Rectangle { height: 4; radius: 2; color: T.silver; width: parent.width * Math.min(1, (cont.last.pos || 0) / Math.max(1, cont.last.dur || 1)) }
-                    }
-                    Txt { text: "فاضل " + win.span((cont.last.dur || 0) - (cont.last.pos || 0)); color: T.text3; font.pixelSize: 12; anchors.verticalCenter: parent.verticalCenter }
-                }
-            }
-            Rectangle { id: cp; width: 46; height: 46; radius: 23; color: T.silver; anchors { right: parent.right; rightMargin: 20; verticalCenter: parent.verticalCenter } scale: cm.containsMouse ? 1.06 : 1
-                Behavior on scale { NumberAnimation { duration: 130 } }
-                Icon { anchors.centerIn: parent; name: "play"; size: 24; color: T.bg } }
-            MouseArea { id: cm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: win.playFile(cont.last.path) }
-        }
     }
 
     GridView {
@@ -165,16 +144,19 @@ Item {
                 onOpen: win.newList([])
             }
             Repeater {
-                model: p.mode === "folders" ? library.folders : p.mode === "lists" ? store.lists : []
+                model: p.mode === "folders" ? library.folders : p.mode === "lists" ? store.lists : p.mode === "series" ? library.series : []
                 GroupCard {
                     required property var modelData
-                    width: p.cell; height: Math.round((p.cell - 28) * 9 / 16 + 78)
+                    width: p.cell; height: Math.round((p.cell - 28) * 9 / 16 + (p.mode === "series" ? 120 : 78))
                     name: modelData.name
-                    note: T.videos(modelData.count) + (modelData.size ? "  ·  " + T.size(modelData.size) : "")
+                    note: p.mode === "series" ? T.episodes(modelData.count) + (modelData.seen ? "  ·  شفت " + modelData.seen : "") : T.videos(modelData.count) + (modelData.size ? "  ·  " + T.size(modelData.size) : "")
+                    action: p.mode === "series" ? modelData.label : ""
+                    done: p.mode === "series" ? modelData.seen / modelData.count : 0
+                    onGo: { library.show("series", modelData.id); win.play(library.viewPaths(), modelData.index) }
                     cover: modelData.cover || modelData.first || ""
-                    icon: p.mode === "lists" ? "list" : "folder"
-                    onOpen: { library.show(p.mode === "lists" ? "list" : "folder", modelData.id || modelData.path); win.page = "library"; p.toTop() }
-                    onMenu: function(x, y) { win.groupMenu(modelData, p.mode === "lists", x, y) }
+                    icon: p.mode === "lists" ? "list" : p.mode === "series" ? "series" : "folder"
+                    onOpen: { library.show(p.mode === "lists" ? "list" : p.mode === "series" ? "series" : "folder", modelData.id || modelData.path); win.page = "library"; p.toTop() }
+                    onMenu: function(x, y) { if (p.mode !== "series") win.groupMenu(modelData, p.mode === "lists", x, y) }
                 }
             }
         }
@@ -183,22 +165,22 @@ Item {
     // مفيش حاجة تتعرض
     Column {
         id: empty
-        visible: p.mode === "library" ? library.videos.count === 0 : p.mode === "folders" ? library.folders.length === 0 : false
+        visible: p.mode === "library" ? library.videos.count === 0 : p.mode === "folders" ? library.folders.length === 0 : p.mode === "series" ? library.series.length === 0 : false
         anchors.centerIn: parent
         anchors.verticalCenterOffset: 20
         spacing: 16
-        LiveOwl { width: 150; height: 150; anchors.horizontalCenter: parent.horizontalCenter }
+        LiveEye { width: 168; anchors.horizontalCenter: parent.horizontalCenter }
         Txt {
             anchors.horizontalCenter: parent.horizontalCenter
             horizontalAlignment: Text.AlignHCenter
             color: T.text2
             font.pixelSize: 15
             lineHeight: 1.25
-            text: library.scanning ? "بدوّر على فيديوهاتك…" : library.query ? "مفيش فيديو بالاسم ده"
+            text: library.scanning ? "بدوّر على فيديوهاتك…" : p.mode === "series" ? "لسه مفيش مسلسلات\nأول ما يكون عندك حلقتين من نفس المسلسل هيتجمّعوا هنا لوحدهم" : library.query ? "مفيش فيديو بالاسم ده"
                 : p.inList ? "القايمة فاضية\nكليك يمين على أي فيديو عشان تضيفه هنا، أو اسحبه وسيبه هنا"
                 : library.section === "recent" ? "لسه مشوفتش حاجة هنا\nأي فيديو تشغّله هتلاقيه في المكان ده"
                 : "مفيش فيديوهات في الفولدرات دي لسه\nزوّد فولدر، أو اسحب أي فيديو وسيبه هنا"
         }
-        Btn { visible: !library.scanning && !library.query && library.section !== "recent" && !p.inList; anchors.horizontalCenter: parent.horizontalCenter; text: "زوّد فولدر"; icon: "folder"; primary: true; onClicked: win.addFolder() }
+        Btn { visible: !library.scanning && !library.query && library.section !== "recent" && !p.inList && p.mode !== "series"; anchors.horizontalCenter: parent.horizontalCenter; text: "زوّد فولدر"; icon: "folder"; primary: true; onClicked: win.addFolder() }
     }
 }

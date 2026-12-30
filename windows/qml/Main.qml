@@ -14,7 +14,7 @@ ApplicationWindow {
     font.family: T.font
 
     readonly property var engine: player
-    property string page: "library" // library | folders | lists | settings
+    property string page: "library" // library | folders | series | lists | settings
     property bool inPlayer: false
     property bool isMini: false
     property bool onTop: false
@@ -64,7 +64,7 @@ ApplicationWindow {
         else page = where
         lib.clearSearch()
     }
-    function up() { page = library.section === "list" ? "lists" : "folders" }
+    function up() { page = library.section === "list" ? "lists" : library.section === "series" ? "series" : "folders" }
     function help() { helpBox.open() }
     function showPlayer() { if (isMini) mini(false); inPlayer = true; pl.poke() }
     function closePlayer() { if (isMini) mini(false); if (visibility === Window.FullScreen) full(false); player.stop(); inPlayer = false }
@@ -155,9 +155,14 @@ ApplicationWindow {
         if (store.get("maximized", false)) showMaximized()
         else show()
         requestActivate()
-        if (files.length) openPaths(files, false)
+        if (files.length) { intro.on = false; openPaths(files, false) } else intro.start()
     }
     onClosing: function(e) {
+        if (cutter.busy) {
+            e.accepted = false
+            dialog.confirm("تقفل والمقطع لسه بيتحفظ؟", "المقطع اللي بيتحفظ دلوقتي مش هيكمل.", "اقفل", function() { cutter.cancel(); win.quit() })
+            return
+        }
         if (extractor.busy) {
             e.accepted = false
             dialog.confirm("تقفل واستخراج الصوت شغّال؟", "ملف الصوت اللي بيتعمل دلوقتي مش هيكمل.", "اقفل", function() { extractor.cancel(); win.quit() })
@@ -170,6 +175,7 @@ ApplicationWindow {
         var hidden = visibility === Window.Minimized || visibility === Window.Hidden
         if (hidden && !inTray && player.active && !player.paused && !store.get("bgAudio", true)) { player.setPaused(true); resumeOnShow = true }
         if (!hidden && resumeOnShow) { resumeOnShow = false; player.setPaused(false) }
+        if (hidden && player.upNext) player.goNext()
         player.setHidden(hidden)
         awakeness()
     }
@@ -189,6 +195,7 @@ ApplicationWindow {
         case "escape":
             if (menu.opened) menu.close()
             else if (pl.panel) pl.panel = ""
+            else if (pl.clipBar.on) pl.clipBar.stop()
             else if (visibility === Window.FullScreen) full(false)
             else if (isMini) mini(false)
             else if (!inPlayer) lib.clearSearch()
@@ -198,7 +205,7 @@ ApplicationWindow {
             if (inPlayer) {
                 if (visibility === Window.FullScreen) full(false)
                 if (player.error || player.ended) closePlayer(); else inPlayer = false
-            } else if (page === "library" && (library.section === "folder" || library.section === "list")) up()
+            } else if (page === "library" && (library.section === "folder" || library.section === "list" || library.section === "series")) up()
             return
         }
         if (!player.active) return
@@ -230,8 +237,17 @@ ApplicationWindow {
         case "nextsub": cycle(player.subTracks, true); break
         case "nextaudio": cycle(player.audioTracks, false); break
         case "shot": if (repeated || !player.hasVideo) return; var f = player.screenshot(); f ? toast("الصورة اتحفظت في فولدر الصور", "camera", "افتح مكانها", function() { sys.reveal(f) }) : toast("مقدرتش أحفظ الصورة", "warn"); break
+        case "mark": if (repeated) return; var put = player.toggleMark(); hud("mark", put ? "علامة عند " + T.time(player.position) : "العلامة اتشالت"); break
+        case "clip": if (repeated || player.duration < 1) return; if (!inPlayer) showPlayer(); if (pl.clipBar.on) pl.clipBar.stop(); else { pl.panel = ""; pl.clipBar.start() } break
+        case "nightsound": if (repeated) return; var nt = !player.av.night; player.setAv("night", nt); hud("voice", nt ? "صوت الليل شغّال: الكلام أعلى والدوشة أهدى" : "صوت الليل اتقفل"); break
+        case "sleep": if (repeated) return; var st = [0, 15, 30, 60, -1], at = player.sleepLeft === 0 ? 0 : player.sleepLeft < 0 ? 4 : player.sleepLeft <= 900 ? 1 : player.sleepLeft <= 1800 ? 2 : 3; sleepIn(st[(at + 1) % 5]); break
         case "lock": pl.locked = !pl.locked; if (pl.locked) { pl.panel = ""; hud("lock", "الأزرار والكيبورد اتقفلوا") } else hud("unlock", "اتفتح القفل"); break
         }
+    }
+    function sleepIn(m) { player.sleepIn(m); hud("timer", m > 0 ? "هيقف بعد " + span(m * 60) : m < 0 ? "هيقف مع آخر الفيديو" : "مؤقت النوم اتلغى") }
+    function sleepItems() {
+        return [{title: "مؤقت النوم"}].concat([10, 20, 30, 45, 60, 90].map(function(m) { return {t: "بعد " + span(m * 60), act: function() { sleepIn(m) }} }),
+            [{t: "مع آخر الفيديو ده", on: player.sleepLeft < 0, act: function() { sleepIn(-1) }}], player.sleepLeft !== 0 ? [{sep: true}, {t: "الغي المؤقت", icon: "close", act: function() { sleepIn(0) }}] : [])
     }
     function cycle(tracks, sub) {
         if (!tracks.length || (!sub && tracks.length < 2)) { hud(sub ? "subs" : "music", sub ? "مفيش ترجمة للفيديو ده" : "الفيديو ده فيه صوت واحد بس"); return }
@@ -262,6 +278,12 @@ ApplicationWindow {
             {t: repeatNames[player.repeat], icon: player.repeat === 2 ? "repeat1" : "repeat", note: "R", act: function() { act("repeat", 0) }},
             {t: player.loopA < 0 ? "كرّر مقطع من هنا" : player.loopB < 0 ? "آخر المقطع هنا" : "الغي تكرار المقطع", icon: "loop", note: "B", act: function() { act("loop", 0) }},
             {sep: true},
+            {t: "حط علامة هنا", icon: "mark", note: "Z", act: function() { act("mark", 0) }},
+            {t: "العلامات والفصول", icon: "list", act: function() { showPlayer(); pl.panel = "marks" }},
+            {t: "قص مقطع واحفظه", icon: "cut", note: "X", act: function() { act("clip", 0) }},
+            {t: "صوت الليل", icon: "voice", note: "Y", on: !!player.av.night, act: function() { act("nightsound", 0) }},
+            {t: "مؤقت النوم", icon: "timer", note: "W", act: function() { menu.show(sleepItems(), g.x, g.y, 210) }},
+            {sep: true},
             {t: "خد صورة من الفيديو", icon: "camera", note: "S", off: !player.hasVideo, act: function() { act("shot", 0) }},
             {t: "استخرج الصوت", icon: "music", act: function() { extract(player.path) }},
             {t: "ضيف لقايمة تشغيل", icon: "list", act: function() { listMenu([player.path], g.x, g.y) }},
@@ -276,6 +298,7 @@ ApplicationWindow {
             {t: "شغّل", icon: "play", act: function() { inList ? play(library.viewPaths(), index) : playFile(path) }}]
         if (player.active) l.push({t: "ضيفه للقايمة الشغّالة", icon: "queue", act: function() { player.enqueue([path]); toast("اتضاف لآخر القايمة", "queue") }})
         l.push({t: "ضيف لقايمة تشغيل", icon: "list", act: function() { listMenu([path], x, y) }})
+        l.push(store.seen(path) ? {t: "علّم إنك لسه مشوفتوش", icon: "hide", act: function() { store.setSeen(path, false) }} : {t: "علّم إنك شفته", icon: "check", act: function() { store.setSeen(path, true) }})
         if (inList) l.push({t: "شيله من القايمة", icon: "close", act: function() { store.removeFromList(library.key, index) }})
         l.push({sep: true}, {t: "استخرج الصوت", icon: "music", act: function() { extract(path) }},
             {t: "افتح مكان الملف", icon: "folder", act: function() { sys.reveal(path) }},
@@ -353,7 +376,7 @@ ApplicationWindow {
         width: bare ? 84 : Math.max(level >= 0 ? 190 : 0, hrow.width + 40)
         height: bare ? 84 : level >= 0 ? 62 : 46
         radius: bare ? 42 : 18
-        color: "#D9101113"
+        color: "#D90C0D0E"
         Row {
             id: hrow
             LayoutMirroring.enabled: true
@@ -377,7 +400,8 @@ ApplicationWindow {
         z: 7
         visible: !win.isMini
         spacing: 8
-        anchors { left: parent.left; bottom: parent.bottom; leftMargin: !win.inPlayer && player.active ? 356 : 20; bottomMargin: win.inPlayer ? 122 : 20 }
+        anchors { left: parent.left; bottom: parent.bottom; leftMargin: !win.inPlayer && player.active ? 356 : 20; bottomMargin: !win.inPlayer ? 20 : player.upNext ? 232 : pl.clipBar.on ? 186 : 122 }
+        Behavior on anchors.bottomMargin { NumberAnimation { duration: 180 } }
         Repeater {
             model: ListModel { id: model }
             Rectangle {
@@ -387,7 +411,7 @@ ApplicationWindow {
                 required property string action
                 required property int uid
                 required property int index
-                width: tr.width + 32; height: 46; radius: 14; color: "#F524262A"; border.color: T.leadLight
+                width: tr.width + 32; height: 46; radius: 14; color: "#F51F2225"; border.color: T.leadLight
                 Row {
                     id: tr
                     LayoutMirroring.enabled: true
@@ -403,8 +427,18 @@ ApplicationWindow {
             }
         }
         Rectangle {
+            visible: cutter.busy
+            width: 330; height: 66; radius: 14; color: "#F51F2225"; border.color: T.leadLight
+            LayoutMirroring.enabled: true
+            LayoutMirroring.childrenInherit: true
+            Icon { id: ci; name: "cut"; size: 20; color: T.silver; anchors { left: parent.left; leftMargin: 16; top: parent.top; topMargin: 14 } }
+            Txt { text: "بحفظ المقطع"; font.pixelSize: 14; anchors { left: ci.right; leftMargin: 10; verticalCenter: ci.verticalCenter } }
+            IconBtn { size: 30; iconSize: 14; icon: "close"; dim: true; tip: "الغي"; anchors { right: parent.right; rightMargin: 9; verticalCenter: ci.verticalCenter } onClicked: cutter.cancel() }
+            Rectangle { LayoutMirroring.enabled: false; LayoutMirroring.childrenInherit: true; anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 16; bottomMargin: 14 } height: 4; radius: 2; color: T.lead; Rectangle { height: 4; radius: 2; color: T.silver; width: parent.width * cutter.progress } }
+        }
+        Rectangle {
             visible: extractor.busy
-            width: 330; height: 66; radius: 14; color: "#F524262A"; border.color: T.leadLight
+            width: 330; height: 66; radius: 14; color: "#F51F2225"; border.color: T.leadLight
             LayoutMirroring.enabled: true
             LayoutMirroring.childrenInherit: true
             Icon { id: xi; name: "music"; size: 20; color: T.silver; anchors { left: parent.left; leftMargin: 16; top: parent.top; topMargin: 14 } }
@@ -434,7 +468,7 @@ ApplicationWindow {
             color: "#CC0B0B0C"
             Rectangle { anchors { fill: parent; margins: 18 } color: "transparent"; radius: 22; border.width: 2; border.color: T.grey }
             Column { anchors.centerIn: parent; spacing: 16
-                LiveOwl { width: 130; height: 130; anchors.horizontalCenter: parent.horizontalCenter; pointer: Qt.point(drop.drag.x, drop.drag.y) }
+                LiveEye { width: 150; anchors.horizontalCenter: parent.horizontalCenter; pointer: Qt.point(drop.drag.x, drop.drag.y) }
                 Txt { anchors.horizontalCenter: parent.horizontalCenter; font.pixelSize: 19; font.weight: Font.Medium; text: !win.inPlayer && win.page === "library" && library.section === "list" ? "سيبه هنا عشان يتضاف للقايمة" : "سيبه هنا وأنا أشغّله" }
             }
         }
@@ -463,6 +497,7 @@ ApplicationWindow {
     Connections {
         target: player
         function onStateChanged() { win.awakeness(); win.updateMedia() }
+        function onSlept() { win.hud("timer", "مؤقت النوم وقف الفيديو") }
         function onFileChanged() { win.updateMedia(); if (!player.active) { win.dim = 0; if (win.inTray) win.comeBack() } }
         function onQueueChanged() { win.updateMedia() }
         function onResumed(from) { pl.flashResume(from) }
@@ -477,4 +512,12 @@ ApplicationWindow {
             else win.toast("الصوت اتحفظ في فولدر الموسيقى", "music", "افتح مكانه", function() { sys.reveal(file) })
         }
     }
+    Connections {
+        target: cutter
+        function onFinished(file, error) {
+            if (error) win.toast(error, "warn")
+            else win.toast(/\.mp3$/.test(file) ? "صوت المقطع اتحفظ في فولدر الموسيقى" : "المقطع اتحفظ في فولدر الفيديوهات", "cut", "افتح مكانه", function() { sys.reveal(file) })
+        }
+    }
+    Intro { id: intro; anchors.fill: parent; z: 9 }
 }

@@ -12,7 +12,7 @@ Popup {
     modal: false
     focus: false
     closePolicy: Popup.CloseOnPressOutside | Popup.CloseOnEscape
-    background: Rectangle { color: "#F5191A1D"; radius: 14; border.color: T.lead }
+    background: Rectangle { color: "#F517191B"; radius: 14; border.color: T.lead }
     enter: Transition { ParallelAnimation { NumberAnimation { property: "opacity"; from: 0; to: 1; duration: 110 } NumberAnimation { property: "scale"; from: 0.96; to: 1; duration: 110; easing.type: Easing.OutCubic } } }
     exit: Transition { NumberAnimation { property: "opacity"; to: 0; duration: 90 } }
 

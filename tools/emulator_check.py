@@ -341,7 +341,8 @@ def tracks():
     play("الحلقة 1.", 5); pause()
     press("الترجمة", exact=True); time.sleep(1); shot("41-subtitles")
     check("the file's own subtitles are listed", bool(find("عربي", wait=3)) and bool(find("إنجليزي", wait=3)))
-    press("إنجليزي", last=True); time.sleep(1); back(); resume(); time.sleep(3); shot("42-two-subtitles"); pause()
+    w, h = size(); sh("input swipe %d %d %d %d 400" % (w * .86, h * .72, w * .86, h * .3)); time.sleep(1)
+    press("إنجليزي", last=True); time.sleep(1); back() if find("من غير ترجمة", wait=1) else None; resume(); time.sleep(3); shot("42-two-subtitles"); pause()
     press("المزيد", exact=True); press("لغة الصوت", exact=True); time.sleep(1); shot("43-audio-tracks"); back()
     press("المزيد", exact=True); press("الصوت والصورة", exact=True); time.sleep(1); shot("44-av"); back()
     press("سرعة التشغيل", exact=True); time.sleep(1); shot("45-speed"); back()
@@ -362,7 +363,7 @@ def sleep_timer():
 
 def next_episode():
     play("الحلقة 1.", 4)  # alone: nothing comes after it
-    home("المسلسلات"); press("شغّل", wait=5) if find("شغّل", wait=2) else press("كمّل", wait=5)
+    home("المسلسلات"); press("شغّل الحلقة", wait=5) if find("شغّل الحلقة", wait=2) else press("كمّل الحلقة", wait=5)
     w, h = size(); pause(); bar = seek_bar()
     if not check("the time bar", bool(bar)): return
     t = [t for t, d, p, b in nodes() if re.fullmatch(r"\d\d:\d\d", t)]

@@ -8,6 +8,9 @@ Item {
     property string cover
     property string icon: "folder"
     property bool add: false
+    property string action: ""
+    property real done: 0 // جزء المسلسل اللي اتشاف
+    signal go()
     signal open()
     signal menu(real x, real y)
     Rectangle {
@@ -28,10 +31,12 @@ Item {
             Thumb { anchors.fill: parent; anchors.topMargin: 8; path: c.cover; zoom: m.containsMouse ? 1.045 : 1 }
             Rectangle {
                 anchors { right: parent.right; bottom: parent.bottom; margins: 8 }
-                width: 34; height: 34; radius: 10; color: "#E0101113"
+                width: 34; height: 34; radius: 10; color: "#E00C0D0E"
                 Icon { anchors.centerIn: parent; name: c.icon; size: 19; color: T.silver }
             }
         }
+        Rectangle { visible: c.done > 0; LayoutMirroring.enabled: false; LayoutMirroring.childrenInherit: true; anchors { left: pic.left; right: pic.right; bottom: pic.bottom; margins: 8; bottomMargin: 5 } height: 3; radius: 2; color: "#66FFFFFF"
+            Rectangle { height: 3; radius: 2; color: T.text; width: parent.width * c.done } }
         Column {
             visible: c.add
             anchors.centerIn: parent
@@ -61,5 +66,6 @@ Item {
                 else c.open()
             }
         }
+        Btn { visible: c.action !== ""; small: true; icon: "play"; text: c.action; anchors { left: nm.left; top: nm.bottom; topMargin: 25 } onClicked: c.go() }
     }
 }

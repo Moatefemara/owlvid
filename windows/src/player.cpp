@@ -76,6 +76,7 @@ Player::Player(Store *store, QObject *parent) : QObject(parent), m_store(store)
     mpv_observe_property(m_mpv, 0, "eof-reached", MPV_FORMAT_FLAG);
     mpv_observe_property(m_mpv, 0, "speed", MPV_FORMAT_DOUBLE);
     mpv_observe_property(m_mpv, 0, "track-list", MPV_FORMAT_NODE);
+    mpv_observe_property(m_mpv, 0, "chapter-list", MPV_FORMAT_NODE);
     mpv_observe_property(m_mpv, 0, "dwidth", MPV_FORMAT_INT64);
     mpv_observe_property(m_mpv, 0, "dheight", MPV_FORMAT_INT64);
     mpv_observe_property(m_mpv, 0, "video-params/rotate", MPV_FORMAT_INT64);
@@ -96,6 +97,9 @@ Player::Player(Store *store, QObject *parent) : QObject(parent), m_store(store)
     m_audioTimer.setSingleShot(true);
     m_audioTimer.setInterval(90);
     connect(&m_audioTimer, &QTimer::timeout, this, &Player::applyAudio);
+    m_clock.start();
+    m_sleepTimer.setInterval(500);
+    connect(&m_sleepTimer, &QTimer::timeout, this, &Player::sleepTick);
 }
 
 Player::~Player() { shutdown(); }
@@ -190,6 +194,8 @@ void Player::onProperty(mpv_event_property *p)
         emit speedChanged();
     } else if (n == "track-list" && p->format == MPV_FORMAT_NODE) {
         readTracks(static_cast<mpv_node *>(p->data));
+    } else if (n == "chapter-list" && p->format == MPV_FORMAT_NODE) {
+        readChapters(static_cast<mpv_node *>(p->data));
     } else if (n == "dwidth" && p->format == MPV_FORMAT_INT64) {
         m_videoSize.setWidth(int(*static_cast<int64_t *>(p->data)));
         emit stateChanged();
@@ -240,7 +246,7 @@ void Player::readTracks(const mpv_node *n)
             if (label.isEmpty()) label = (type == "sub" ? QStringLiteral("ترجمة ") : QStringLiteral("صوت ")) + QString::number(out.size() + 1);
             if (type == "audio" && extra.isEmpty())
                 if (int ch = m["demux-channel-count"].toInt()) extra = ch == 1 ? QStringLiteral("مونو") : ch == 2 ? QStringLiteral("ستيريو") : ch == 6 ? "5.1" : ch == 8 ? "7.1" : QString::number(ch);
-            out << QVariantMap{{"id", m["id"]}, {"label", label}, {"extra", extra}, {"selected", m["selected"].toBool()}, {"external", m["external"].toBool()}};
+            out << QVariantMap{{"id", m["id"]}, {"label", label}, {"extra", extra}, {"selected", m["selected"].toBool() && m["main-selection"].toInt() == 0}, {"second", m["selected"].toBool() && m["main-selection"].toInt() == 1}, {"external", m["external"].toBool()}};
         }
     if (!m_expectSub.isEmpty() && subs.size() > m_subs.size()) {
         emit subtitleLoaded(QFileInfo(m_expectSub).fileName());
@@ -251,6 +257,91 @@ void Player::readTracks(const mpv_node *n)
     m_hasVideo = video;
     emit tracksChanged();
     emit stateChanged();
+}
+
+// ---------- الفصول والعلامات ----------
+
+void Player::readChapters(const mpv_node *n)
+{
+    m_chapters.clear();
+    if (n->format == MPV_FORMAT_NODE_ARRAY)
+        for (int i = 0; i < n->u.list->num; i++) {
+            const mpv_node &c = n->u.list->values[i];
+            if (c.format != MPV_FORMAT_NODE_MAP) continue;
+            double t = 0;
+            QString name;
+            for (int k = 0; k < c.u.list->num; k++) {
+                const mpv_node &v = c.u.list->values[k];
+                if (!qstrcmp(c.u.list->keys[k], "time") && v.format == MPV_FORMAT_DOUBLE) t = v.u.double_;
+                if (!qstrcmp(c.u.list->keys[k], "title") && v.format == MPV_FORMAT_STRING) name = QString::fromUtf8(v.u.string);
+            }
+            m_chapters << QVariantMap{{"t", t}, {"n", name.isEmpty() ? QStringLiteral("فصل ") + QString::number(i + 1) : name}};
+        }
+    emit marksChanged();
+}
+
+void Player::saveMarks()
+{
+    std::sort(m_marks.begin(), m_marks.end(), [](const QVariant &a, const QVariant &b) { return a.toMap()["t"].toDouble() < b.toMap()["t"].toDouble(); });
+    m_store->setMarks(m_path, m_marks);
+    emit marksChanged();
+}
+
+bool Player::toggleMark()
+{
+    if (!active()) return false;
+    for (int i = 0; i < m_marks.size(); i++)
+        if (std::abs(m_marks[i].toMap()["t"].toDouble() - m_position) < 1.5) { m_marks.removeAt(i); saveMarks(); return false; }
+    m_marks << QVariantMap{{"t", std::round(m_position * 1000) / 1000}, {"n", ""}};
+    saveMarks();
+    return true;
+}
+
+void Player::renameMark(double at, const QString &name)
+{
+    for (QVariant &m : m_marks) {
+        QVariantMap o = m.toMap();
+        if (std::abs(o["t"].toDouble() - at) < 0.01) { o["n"] = name; m = o; }
+    }
+    saveMarks();
+}
+
+void Player::removeMark(double at)
+{
+    for (int i = int(m_marks.size()) - 1; i >= 0; i--) if (std::abs(m_marks[i].toMap()["t"].toDouble() - at) < 0.01) m_marks.removeAt(i);
+    saveMarks();
+}
+
+// ---------- مؤقت النوم ----------
+
+void Player::sleepIn(int minutes)
+{
+    m_sleepEnd = minutes < 0;
+    m_sleepAt = minutes > 0 ? m_clock.elapsed() + minutes * 60000LL : 0;
+    if (m_sleepGain != 1) { m_sleepGain = 1; setProp("volume", m_volume); }
+    if (m_sleepAt) m_sleepTimer.start(); else m_sleepTimer.stop();
+    emit sleepChanged();
+}
+
+void Player::sleepTick()
+{
+    double left = sleepLeft();
+    emit sleepChanged();
+    if (left <= 0) { sleepDone(); return; }
+    // آخر نص دقيقة الصوت بيوطى واحدة واحدة
+    if (left < 30) { m_sleepGain = std::max(0.05, left / 30); setProp("volume", double(m_volume * m_sleepGain)); }
+}
+
+void Player::sleepDone()
+{
+    m_sleepTimer.stop();
+    m_sleepAt = 0;
+    m_sleepEnd = false;
+    setPaused(true);
+    m_sleepGain = 1;
+    setProp("volume", m_volume);
+    emit sleepChanged();
+    emit slept();
 }
 
 // ---------- التشغيل والقايمة ----------
@@ -304,6 +395,10 @@ void Player::load(bool fromStart)
     m_subs.clear();
     m_audios.clear();
     m_expectSub.clear();
+    m_upNext.clear();
+    m_chapters.clear();
+    m_marks = m_store->marks(m_path);
+    emit marksChanged();
     emit fileChanged();
     emit stateChanged();
     emit positionChanged();
@@ -317,6 +412,10 @@ void Player::load(bool fromStart)
     setProp("ab-loop-b", QStringLiteral("no"));
     setProp("sub-delay", 0.0);
     m_subDelay = 0;
+    setProp("audio-delay", 0.0);
+    m_audioDelay = 0;
+    setProp("secondary-sid", QStringLiteral("no"));
+    setProp("secondary-sub-visibility", true);
     m_subVisible = true;
     setProp("sub-visibility", true);
     emit subChanged();
@@ -365,13 +464,13 @@ void Player::onEnded()
         return;
     }
     m_store->savePosition(m_path, m_duration, m_duration);
+    if (m_sleepEnd) { m_ended = true; emit stateChanged(); sleepDone(); return; }
     bool more = m_index + 1 < m_queue.size();
     if (m_store->get("autoNext", true).toBool() && more) {
-        QString n = QFileInfo(m_queue[m_index + 1]).completeBaseName();
-        m_index++;
-        emit queueChanged();
-        load(true);
-        emit autoNext(n);
+        m_upNext = QFileInfo(m_queue[m_index + 1]).completeBaseName();
+        m_ended = true;
+        if (!m_askNext) goNext();
+        else emit stateChanged(); // الشاشة هتعرض كارت بالعد، وبعده goNext
         return;
     }
     if (m_repeat == 1) {
@@ -383,12 +482,34 @@ void Player::onEnded()
     emit stateChanged();
 }
 
+void Player::goNext()
+{
+    if (m_upNext.isEmpty() || m_index + 1 >= m_queue.size()) return;
+    QString n = m_upNext;
+    m_index++;
+    emit queueChanged();
+    load(true);
+    emit autoNext(n);
+}
+
+void Player::stayHere()
+{
+    if (m_upNext.isEmpty()) return;
+    m_upNext.clear();
+    emit stateChanged();
+}
+
 void Player::stop()
 {
     savePosition();
     command({"stop"});
     m_pendingLoad = false;
     m_path.clear();
+    m_upNext.clear();
+    m_marks.clear();
+    m_chapters.clear();
+    if (m_sleepAt || m_sleepEnd) sleepIn(0);
+    emit marksChanged();
     m_queue.clear();
     m_order.clear();
     m_index = -1;
@@ -423,6 +544,7 @@ void Player::seek(double sec, bool exact)
 {
     if (!active()) return;
     if (m_duration > 0) sec = std::clamp(sec, 0.0, std::max(0.0, m_duration - 0.05));
+    if (!m_upNext.isEmpty()) stayHere();
     command({"seek", QString::number(sec, 'f', 3), exact ? "absolute+exact" : "absolute+keyframes"});
     m_position = sec;
     emit positionChanged();
@@ -501,6 +623,8 @@ void Player::applyAudio()
 {
     // المعادل ثم البيس ثم التوازن ثم التعلية، وفي الآخر حد أمان يمنع التشويش
     QStringList f;
+    // صوت الليل: يقرّب الصوت العالي من الواطي، ويطلّع الكلام
+    if (m_av["night"].toBool()) f << "bass=g=-5:f=110" << "equalizer=f=2600:t=o:w=2:g=4" << "acompressor=threshold=0.05:ratio=7:attack=12:release=350:makeup=5";
     QVariantList eq = m_av["eq"].toList();
     for (int i = 0; i < eq.size() && i < 10; i++)
         if (double g = eq[i].toDouble(); std::abs(g) > 0.05)
@@ -510,7 +634,7 @@ void Player::applyAudio()
     if (bal) f << QString("aformat=channel_layouts=stereo,pan=stereo|c0=%1*c0|c1=%2*c1")
                       .arg(bal > 0 ? 1 - bal / 100.0 : 1.0, 0, 'f', 2).arg(bal < 0 ? 1 + bal / 100.0 : 1.0, 0, 'f', 2);
     if (boost) f << QString("volume=%1dB").arg(boost * 0.15, 0, 'f', 1);
-    if (!f.isEmpty() && (boost || bass || !eq.isEmpty())) f << "alimiter=limit=0.95:level=false";
+    if (!f.isEmpty() && (boost || bass || !eq.isEmpty() || m_av["night"].toBool())) f << "alimiter=limit=0.95:level=false";
     QString af = f.isEmpty() ? QString() : "lavfi=[" + f.join(',') + "]";
     if (af == m_af) return;
     m_af = af;
@@ -532,7 +656,7 @@ void Player::setAv(const QString &key, const QVariant &value)
     if (v.userType() == qMetaTypeId<QJSValue>()) v = v.value<QJSValue>().toVariant();
     m_av[key] = v;
     m_store->set("av", m_av);
-    if (key == "eq" || key == "bass" || key == "balance" || key == "boost") { if (!m_audioTimer.isActive()) m_audioTimer.start(); }
+    if (key == "eq" || key == "bass" || key == "balance" || key == "boost" || key == "night") { if (!m_audioTimer.isActive()) m_audioTimer.start(); }
     else applyPicture();
     emit avChanged();
 }
@@ -554,6 +678,14 @@ void Player::selectSub(int id)
     if (id > 0 && !m_subVisible) setSubVisible(true);
 }
 
+void Player::selectSecondSub(int id)
+{
+    setProp("secondary-sid", id > 0 ? QString::number(id) : QStringLiteral("no"));
+    if (id > 0 && !m_subVisible) setSubVisible(true);
+}
+
+void Player::setAudioDelay(double d) { m_audioDelay = std::round(std::clamp(d, -10.0, 10.0) * 10) / 10; setProp("audio-delay", m_audioDelay); emit subChanged(); }
+
 void Player::selectAudio(int id) { setProp("aid", QString::number(id)); }
 
 bool Player::addSubtitle(const QString &file)
@@ -571,7 +703,7 @@ bool Player::addSubtitle(const QString &file)
     return true;
 }
 
-void Player::setSubVisible(bool v) { m_subVisible = v; setProp("sub-visibility", v); emit subChanged(); }
+void Player::setSubVisible(bool v) { m_subVisible = v; setProp("sub-visibility", v); setProp("secondary-sub-visibility", v); emit subChanged(); }
 void Player::setSubDelay(double d) { m_subDelay = std::round(d * 10) / 10; setProp("sub-delay", m_subDelay); emit subChanged(); }
 
 void Player::setSubSize(int s)
@@ -659,6 +791,13 @@ void Player::markLoop()
     if (m_loopA < 0) m_loopA = m_position;
     else if (m_loopB < 0 && m_position > m_loopA + 0.3) m_loopB = m_position;
     else m_loopA = m_loopB = -1;
+    setLoop(m_loopA, m_loopB);
+}
+
+void Player::setLoop(double a, double b)
+{
+    m_loopA = a;
+    m_loopB = b;
     setProp("ab-loop-a", m_loopA < 0 ? QStringLiteral("no") : QString::number(m_loopA, 'f', 3));
     setProp("ab-loop-b", m_loopB < 0 ? QStringLiteral("no") : QString::number(m_loopB, 'f', 3));
     emit loopChanged();

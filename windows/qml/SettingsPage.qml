@@ -59,9 +59,9 @@ Flickable {
         Box {
             title: "التشغيل"; icon: "play"
             Toggle { label: "كمّل كل فيديو من آخر مكان وقفت عنده"; on: f.val("resume", true); onToggled: function(v) { store.set("resume", v) } }
-            Toggle { label: "شغّل اللي بعده لوحده لما الفيديو يخلص"; on: f.val("autoNext", true); onToggled: function(v) { store.set("autoNext", v) } }
+            Toggle { label: "شغّل اللي بعده لوحده لما الفيديو يخلص"; note: "بعد عدّ خمس ثواني تقدر توقفه فيها"; on: f.val("autoNext", true); onToggled: function(v) { store.set("autoNext", v) } }
             Toggle { label: "كمّل الصوت لما أصغّر الشباك"; note: "لو مقفولة، الفيديو بيقف مؤقتًا لحد ما ترجعله"; on: f.val("bgAudio", true); onToggled: function(v) { store.set("bgAudio", v) } }
-            Toggle { label: "استخدم كارت الشاشة في التشغيل"; note: "بيخلّي فيديوهات 4K أخف على الجهاز. اقفلها لو الصورة فيها مشكلة"; on: f.val("hardware", true); onToggled: function(v) { player.useHardware(v) } }
+            Toggle { label: "استخدم كارت الشاشة في التشغيل"; note: "بيخلّي الفيديوهات الكبيرة أخف على الجهاز. اقفلها لو الصورة فيها مشكلة"; on: f.val("hardware", true); onToggled: function(v) { player.useHardware(v) } }
         }
         Box {
             visible: sys.windows
@@ -76,13 +76,14 @@ Flickable {
                 id: ab
                 anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: 24 }
                 spacing: 3
-                LiveOwl { width: 92; height: 92; anchors.horizontalCenter: parent.horizontalCenter }
+                LiveEye { width: 132; anchors.horizontalCenter: parent.horizontalCenter }
+                Item { width: 1; height: 12 }
+                Image { source: "qrc:/wordmark.png"; width: 158; fillMode: Image.PreserveAspectFit; mipmap: true; anchors.horizontalCenter: parent.horizontalCenter }
                 Item { width: 1; height: 4 }
-                Txt { text: "OWLVID"; font.pixelSize: 22; font.weight: Font.Bold; font.letterSpacing: 1.6; anchors.horizontalCenter: parent.horizontalCenter }
                 Txt { text: "الإصدار " + sys.version; color: T.text3; font.pixelSize: 13; anchors.horizontalCenter: parent.horizontalCenter }
                 Item { width: 1; height: 8 }
                 Txt { text: "Mohamed Atef Emara"; font.pixelSize: 15; font.weight: Font.Medium; color: T.silver; anchors.horizontalCenter: parent.horizontalCenter }
-                Txt { text: "by OWLEMAR"; color: T.text2; font.pixelSize: 13; font.letterSpacing: 0.8; anchors.horizontalCenter: parent.horizontalCenter }
+                Image { source: "qrc:/by.png"; width: 168; fillMode: Image.PreserveAspectFit; mipmap: true; anchors.horizontalCenter: parent.horizontalCenter }
                 Txt { text: "© 2026 OWLEMAR"; color: T.text3; font.pixelSize: 12; anchors.horizontalCenter: parent.horizontalCenter }
                 Item { width: 1; height: 10 }
                 Txt { text: "محرّك التشغيل"; color: T.text3; font.pixelSize: 12; anchors.horizontalCenter: parent.horizontalCenter }

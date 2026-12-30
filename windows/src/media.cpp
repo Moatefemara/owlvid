@@ -13,6 +13,7 @@ extern "C" {
 #include <libswresample/swresample.h>
 #include <libswscale/swscale.h>
 }
+#include "cut.h"
 
 static QByteArray url(const QString &path) { return "file:" + path.toUtf8(); }
 
@@ -213,7 +214,7 @@ QImage thumbnail(const QString &path, int maxW, int maxH, Probe *info)
 }
 
 QString extractMp3(const QString &in, const QString &out, const std::atomic_bool &cancel,
-                   const std::function<void(double)> &progress)
+                   const std::function<void(double)> &progress, double from, double to)
 {
     AVFormatContext *src = openInput(in), *dst = nullptr;
     if (!src) return QStringLiteral("مش قادر أفتح الفيديو ده");
@@ -300,16 +301,25 @@ QString extractMp3(const QString &in, const QString &out, const std::atomic_bool
         header = true;
 
         double total = src->duration > 0 ? src->duration / double(AV_TIME_BASE) : 0, shown = -1;
-        bool ok = true;
-        while (ok && !cancel && av_read_frame(src, pkt) >= 0) {
+        bool ok = true, past = false;
+        // جزء بس من الصوت: نبدأ من قبله بشوية، ونرمي اللي برّه الحدود
+        const double base = src->start_time != AV_NOPTS_VALUE ? src->start_time / double(AV_TIME_BASE) : 0;
+        if (from > 0) av_seek_frame(src, -1, int64_t((base + std::max(0.0, from - 1)) * AV_TIME_BASE), AVSEEK_FLAG_BACKWARD);
+        auto wanted = [&](AVFrame *f) {
+            if (to <= 0 || f->best_effort_timestamp == AV_NOPTS_VALUE) return true;
+            double t = f->best_effort_timestamp * av_q2d(is->time_base) - base;
+            if (t >= to) past = true;
+            return !past && t >= from - 0.012;
+        };
+        while (ok && !cancel && !past && av_read_frame(src, pkt) >= 0) {
             if (pkt->stream_index == a) {
                 if (total > 0 && pkt->pts != AV_NOPTS_VALUE) {
-                    double f = std::min(1.0, pkt->pts * av_q2d(is->time_base) / total);
+                    double t = pkt->pts * av_q2d(is->time_base) - base, f = std::clamp(to > 0 ? (t - from) / (to - from) : t / total, 0.0, 1.0);
                     if (f - shown > 0.005) progress(shown = f);
                 }
                 if (avcodec_send_packet(dec, pkt) >= 0)
                     while (ok && avcodec_receive_frame(dec, fr) == 0) {
-                        ok = convert(fr) && drain(false);
+                        if (wanted(fr)) ok = convert(fr) && drain(false);
                         av_frame_unref(fr);
                     }
             }
@@ -319,7 +329,7 @@ QString extractMp3(const QString &in, const QString &out, const std::atomic_bool
         if (ok) {
             avcodec_send_packet(dec, nullptr);
             while (ok && avcodec_receive_frame(dec, fr) == 0) {
-                ok = convert(fr) && drain(false);
+                if (wanted(fr)) ok = convert(fr) && drain(false);
                 av_frame_unref(fr);
             }
             ok = ok && convert(nullptr) && drain(true) && writeOut(nullptr);
@@ -345,4 +355,31 @@ QString extractMp3(const QString &in, const QString &out, const std::atomic_bool
     av_packet_free(&op);
     if (cancel || !err.isEmpty()) QFile::remove(out);
     return err;
+}
+
+QString clipKind(const QString &in)
+{
+    AVFormatContext *src = openInput(in);
+    if (!src) return QStringLiteral("mp4");
+    QString k = QString::fromLatin1(owl_cut_kind(src));
+    avformat_close_input(&src);
+    return k;
+}
+
+QString saveClip(const QString &in, const QString &out, double from, double to, const std::atomic_bool &cancel,
+                 const std::function<void(double)> &progress)
+{
+    AVFormatContext *src = openInput(in);
+    if (!src) return QStringLiteral("مش قادر أفتح الفيديو ده");
+    struct State { const std::atomic_bool *cancel; const std::function<void(double)> *progress; volatile int stop; } st{&cancel, &progress, 0};
+    int r = owl_cut(src, nullptr, url(out).constData(), out.endsWith(".mkv") ? "mkv" : "mp4", from, to, &st.stop, [](void *u, double f) {
+        auto *s = static_cast<State *>(u);
+        if (*s->cancel) s->stop = 1;
+        (*s->progress)(f);
+    }, &st);
+    avformat_close_input(&src);
+    if (r == OWL_CUT_OK) return {};
+    QFile::remove(out);
+    return r == OWL_CUT_EMPTY ? QStringLiteral("المكان ده مفيهوش صورة ولا صوت")
+         : r == OWL_CUT_WRITE ? QStringLiteral("المقطع متكتبش، اتأكد إن فيه مساحة فاضية") : QStringLiteral("مقدرتش أقص الفيديو ده");
 }

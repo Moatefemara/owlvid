@@ -51,6 +51,25 @@ def general():
     open(os.path.join(HERE, 'owlvid_mono.svg'), 'w').write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 402">{mono("#0E0F10").inner()}</svg>')
     save(png(BACK + '<rect width="512" height="512" rx="112" fill="url(#tile)"/>' + centred(mark(0), 512, 364), 512, 512, 512), 'design/owlvid_icon_512.png', optimize=True)
 
+def tile(q, r=.21):
+    """the mark on its dark tile, as Windows shows it: bigger and simpler the smaller it gets"""
+    z = LEVEL(q * .8); w = {0: 72, 1: 74, 2: 78, 3: 74}[z]; m = 1 if q <= 48 else 2
+    return png(BACK + f'<rect x="{m}" y="{m}" width="{100-2*m}" height="{100-2*m}" rx="{100*r}" fill="url(#tile)" stroke="#3A3E44" stroke-width="{1.2 if q>40 else 2.4}"/>' + centred(mark(z), 100, w, 1.5), 100, 100, q)
+
+def windows():
+    W = 'windows/res/'
+    for q in (16, 20, 24, 32, 40, 48, 64, 256): save(tile(q), W + f'icon/{q}.png', optimize=True)
+    big = [tile(q) for q in (256, 128, 96, 64, 48, 40, 32, 24, 20, 16)]
+    big[0].save(os.path.join(ROOT, W + 'owlvid.ico'), sizes=[i.size for i in big], append_images=big[1:])
+    for p in ('up', 'down', 'post', 'steel', 'rim', 'pupil'):
+        save(png(part(p).inner(), 417, 402, 560), W + f'eye/{p}.png', optimize=True)
+    save(png(wordv(0, 0, 429), 429, 88.4, 640), W + 'wordmark.png', optimize=True)
+    by = Image.open(os.path.join(HERE, 'by_owlemar.png')); by = by.crop(by.getbbox()); save(by, W + 'by.png', optimize=True)
+    # the installer's pictures, twice the size it shows them at
+    save(png(BACK + '<rect width="300" height="114" fill="#0E0F10"/>' + place(mark(1), 196, 14, 90) + wordv(26, 44, 134), 300, 114, 300).convert('RGB'), 'windows/installer/head.bmp')
+    side = png(BACK + '<rect width="328" height="628" fill="url(#tile)"/>' + place(mark(0), 44, 150, 252) + wordv(78, 424, 172), 328, 628, 328)
+    b = by.resize((150, round(150 * by.height / by.width)), Image.LANCZOS); side.alpha_composite(b, (89, 552)); save(side.convert('RGB'), 'windows/installer/side.bmp')
+
 if __name__ == '__main__':
-    what = sys.argv[1:] or ['android', 'general']
+    what = sys.argv[1:] or ['android', 'general', 'windows']
     for w in what: globals()[w]()

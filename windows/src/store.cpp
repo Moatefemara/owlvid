@@ -32,6 +32,7 @@ Store::Store(QObject *parent) : QObject(parent)
         m_settings = o["settings"].toObject();
         m_positions = o["positions"].toObject();
         m_lists = o["lists"].toArray();
+        m_marks = o["marks"].toObject();
     }
     m_timer.setSingleShot(true);
     m_timer.setInterval(700);
@@ -52,7 +53,7 @@ void Store::flush()
     m_dirty = false;
     QSaveFile f(dir() + "/owlvid.json");
     if (!f.open(QIODevice::WriteOnly)) return;
-    f.write(QJsonDocument(QJsonObject{{"settings", m_settings}, {"positions", m_positions}, {"lists", m_lists}}).toJson(QJsonDocument::Compact));
+    f.write(QJsonDocument(QJsonObject{{"settings", m_settings}, {"positions", m_positions}, {"lists", m_lists}, {"marks", m_marks}}).toJson(QJsonDocument::Compact));
     f.commit();
 }
 
@@ -84,8 +85,9 @@ void Store::savePosition(const QString &path, double pos, double dur)
 {
     if (path.isEmpty()) return;
     bool finished = dur > 0 && pos > dur - 4;
+    bool seen = m_positions[path].toObject()["s"].toBool() || finished || (dur > 60 && pos > dur * 0.92);
     if (finished || pos < 3) pos = 0;
-    m_positions[path] = QJsonObject{{"p", pos}, {"d", dur}, {"t", double(QDateTime::currentSecsSinceEpoch())}};
+    m_positions[path] = QJsonObject{{"p", pos}, {"d", dur}, {"t", double(QDateTime::currentSecsSinceEpoch())}, {"s", seen}};
     if (m_positions.size() > 3000) {
         QString oldest;
         double t = 1e18;
@@ -95,6 +97,28 @@ void Store::savePosition(const QString &path, double pos, double dur)
     }
     touch();
     emit lastChanged();
+}
+
+bool Store::seen(const QString &path) const { return m_positions[path].toObject()["s"].toBool(); }
+
+void Store::setSeen(const QString &path, bool on)
+{
+    QJsonObject o = m_positions[path].toObject();
+    if (on) o["p"] = 0;
+    o["s"] = on;
+    if (!o.contains("t")) o["t"] = double(QDateTime::currentSecsSinceEpoch());
+    m_positions[path] = o;
+    touch();
+    emit lastChanged();
+}
+
+QVariantList Store::marks(const QString &path) const { return m_marks[path].toArray().toVariantList(); }
+
+void Store::setMarks(const QString &path, const QVariantList &marks)
+{
+    if (marks.isEmpty()) m_marks.remove(path);
+    else m_marks[path] = QJsonArray::fromVariantList(marks);
+    touch();
 }
 
 void Store::forget(const QString &path)
@@ -114,12 +138,25 @@ void Store::clearHistory()
 QStringList Store::recent() const
 {
     QList<QPair<double, QString>> all;
-    for (auto it = m_positions.begin(); it != m_positions.end(); ++it) all.append({it->toObject()["t"].toDouble(), it.key()});
+    for (auto it = m_positions.begin(); it != m_positions.end(); ++it) if (it->toObject().contains("d")) all.append({it->toObject()["t"].toDouble(), it.key()});
     std::sort(all.begin(), all.end(), [](auto &a, auto &b) { return a.first > b.first; });
     QStringList out;
     for (auto &p : all) {
         out << p.second;
         if (out.size() >= 100) break;
+    }
+    return out;
+}
+
+// كل اللي لسه مخلصش، آخر واحد اتفتح في الأول
+QVariantList Store::unfinished() const
+{
+    QVariantList out;
+    for (const QString &p : recent()) {
+        QJsonObject o = m_positions[p].toObject();
+        if (o["p"].toDouble() <= 0 || !QFileInfo::exists(p)) continue;
+        out << QVariantMap{{"path", p}, {"name", QFileInfo(p).completeBaseName()}, {"pos", o["p"].toDouble()}, {"dur", o["d"].toDouble()}};
+        if (out.size() >= 12) break;
     }
     return out;
 }

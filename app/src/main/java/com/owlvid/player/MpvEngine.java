@@ -137,6 +137,8 @@ final class MpvEngine extends Engine implements Native.Events {
             if (opened) Native.set("vid", "auto");
         } else {
             Native.set("android-surface-size", w + "x" + h);
+            // والفيديو واقف مفيش كادر جديد ييجي لوحده، فبنطلب رسمة على المقاس الجديد
+            for (int ms : new int[]{40, 160, 420}) MAIN.postDelayed(() -> { if (attached && opened && paused) Native.run(false, "show-text", " ", "1"); }, ms);
         }
     }
 

@@ -8,7 +8,7 @@
 <file alias="qml/IconBtn.qml">../qml/IconBtn.qml</file>
 <file alias="qml/Info.qml">../qml/Info.qml</file>
 <file alias="qml/LibraryPage.qml">../qml/LibraryPage.qml</file>
-<file alias="qml/LiveOwl.qml">../qml/LiveOwl.qml</file>
+<file alias="qml/LiveEye.qml">../qml/LiveEye.qml</file>
 <file alias="qml/Main.qml">../qml/Main.qml</file>
 <file alias="qml/OMenu.qml">../qml/OMenu.qml</file>
 <file alias="qml/Panel.qml">../qml/Panel.qml</file>
@@ -26,4 +26,23 @@
 <file alias="qml/WheelScroll.qml">../qml/WheelScroll.qml</file>
 <file alias="qml/qmldir">../qml/qmldir</file>
 <file alias="qml/rounded.frag.qsb">../qml/rounded.frag.qsb</file>
-<file>owlvid.png</file></qresource></RCC>
+<file>icon/16.png</file>
+<file>icon/20.png</file>
+<file>icon/24.png</file>
+<file>icon/32.png</file>
+<file>icon/40.png</file>
+<file>icon/48.png</file>
+<file>icon/64.png</file>
+<file>icon/256.png</file>
+<file>wordmark.png</file>
+<file>by.png</file>
+<file>eye/up.png</file>
+<file>eye/down.png</file>
+<file>eye/post.png</file>
+<file>eye/steel.png</file>
+<file>eye/rim.png</file>
+<file>eye/pupil.png</file>
+<file alias="qml/ClipBar.qml">../qml/ClipBar.qml</file>
+<file alias="qml/Intro.qml">../qml/Intro.qml</file>
+<file alias="qml/ContinueStrip.qml">../qml/ContinueStrip.qml</file>
+</qresource></RCC>

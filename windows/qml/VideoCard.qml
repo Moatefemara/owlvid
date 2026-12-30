@@ -11,6 +11,8 @@ Item {
     required property string quality
     required property double progress
     required property bool missing
+    required property bool seen
+    required property string label
     property bool editing: false
     signal open()
     signal menu(real x, real y)
@@ -28,12 +30,12 @@ Item {
             anchors { left: parent.left; right: parent.right; top: parent.top; margins: 8 }
             height: width * 9 / 16
             path: c.missing ? "" : c.path
-            opacity: c.missing ? 0.4 : 1
+            opacity: c.missing ? 0.4 : c.seen && c.progress === 0 && !m.containsMouse ? 0.6 : 1
             zoom: m.containsMouse ? 1.045 : 1
             Rectangle {
                 anchors.centerIn: parent
                 width: 48; height: 48; radius: 24
-                color: "#D9101113"
+                color: "#D90C0D0E"
                 opacity: m.containsMouse && !c.missing ? 1 : 0
                 scale: m.containsMouse ? 1 : 0.85
                 Behavior on opacity { NumberAnimation { duration: 130 } }
@@ -55,6 +57,7 @@ Item {
                     }
                 }
             }
+            Rectangle { visible: c.seen && c.progress === 0 && !c.missing && !(c.editing && m.containsMouse); width: 24; height: 24; radius: 12; color: T.silver; anchors { right: parent.right; top: parent.top; margins: 8 } Icon { anchors.centerIn: parent; name: "check"; size: 16; color: T.bg } }
             Rectangle {
                 LayoutMirroring.enabled: false
                 LayoutMirroring.childrenInherit: true
@@ -67,7 +70,7 @@ Item {
         Txt {
             id: nm
             anchors { left: parent.left; right: dots.left; top: th.bottom; leftMargin: 11; rightMargin: 4; topMargin: 8 }
-            text: c.name
+            text: c.label
             font.pixelSize: 14
             font.weight: Font.Medium
             wrapMode: Text.Wrap
@@ -104,9 +107,9 @@ Item {
             visible: c.editing && (m.containsMouse || up.hovered || down.hovered || del.hovered)
             anchors { right: th.right; top: th.top; margins: 6 }
             spacing: 4
-            Rectangle { width: 32; height: 32; radius: 16; color: "#D9101113"; IconBtn { id: up; size: 32; iconSize: 17; icon: "up"; tip: "طلّعه لفوق"; onClicked: c.move(c.index - 1) } }
-            Rectangle { width: 32; height: 32; radius: 16; color: "#D9101113"; IconBtn { id: down; size: 32; iconSize: 17; icon: "down"; tip: "نزّله لتحت"; onClicked: c.move(c.index + 1) } }
-            Rectangle { width: 32; height: 32; radius: 16; color: "#D9101113"; IconBtn { id: del; size: 32; iconSize: 17; icon: "close"; tip: "شيله من القايمة"; onClicked: c.drop() } }
+            Rectangle { width: 32; height: 32; radius: 16; color: "#D90C0D0E"; IconBtn { id: up; size: 32; iconSize: 17; icon: "up"; tip: "طلّعه لفوق"; onClicked: c.move(c.index - 1) } }
+            Rectangle { width: 32; height: 32; radius: 16; color: "#D90C0D0E"; IconBtn { id: down; size: 32; iconSize: 17; icon: "down"; tip: "نزّله لتحت"; onClicked: c.move(c.index + 1) } }
+            Rectangle { width: 32; height: 32; radius: 16; color: "#D90C0D0E"; IconBtn { id: del; size: 32; iconSize: 17; icon: "close"; tip: "شيله من القايمة"; onClicked: c.drop() } }
         }
     }
 }

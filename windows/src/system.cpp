@@ -118,7 +118,7 @@ void System::attach(QQuickWindow *w)
     HWND h = reinterpret_cast<HWND>(w->winId());
     BOOL dark = TRUE;
     if (FAILED(DwmSetWindowAttribute(h, 20, &dark, sizeof dark))) DwmSetWindowAttribute(h, 19, &dark, sizeof dark);
-    COLORREF bar = RGB(0x12, 0x13, 0x15), text = RGB(0xEC, 0xED, 0xEF);
+    COLORREF bar = RGB(0x0E, 0x0F, 0x10), text = RGB(0xF2, 0xF3, 0xF4);
     DwmSetWindowAttribute(h, 35, &bar, sizeof bar);
     DwmSetWindowAttribute(h, 36, &text, sizeof text);
     m_media = new WinMedia(h, this);
@@ -140,7 +140,7 @@ static const Bind kBinds[] = {
     {Qt::Key_Period, 0, "step", 1}, {Qt::Key_Comma, 0, "step", -1}, {Qt::Key_Home, 0, "percent", 0}, {Qt::Key_End, 0, "percent", 99.5},
     {Qt::Key_S, 0, "shot", 0}, {Qt::Key_V, 0, "subs", 0}, {Qt::Key_H, 0, "subdelay", 0.1}, {Qt::Key_G, 0, "subdelay", -0.1}, {Qt::Key_C, 0, "nextsub", 0}, {Qt::Key_U, 0, "nextaudio", 0},
     {Qt::Key_I, 0, "mini", 0}, {Qt::Key_T, 0, "ontop", 0}, {Qt::Key_A, 0, "aspect", 0}, {Qt::Key_R, 0, "repeat", 0}, {Qt::Key_B, 0, "loop", 0},
-    {Qt::Key_D, 0, "night", 0}, {Qt::Key_Q, 0, "queue", 0}, {Qt::Key_E, 0, "tune", 0}, {Qt::Key_L, Qt::ControlModifier, "lock", 0},
+    {Qt::Key_D, 0, "night", 0}, {Qt::Key_Z, 0, "mark", 0}, {Qt::Key_X, 0, "clip", 0}, {Qt::Key_Y, 0, "nightsound", 0}, {Qt::Key_W, 0, "sleep", 0}, {Qt::Key_Q, 0, "queue", 0}, {Qt::Key_E, 0, "tune", 0}, {Qt::Key_L, Qt::ControlModifier, "lock", 0},
     {Qt::Key_Plus, Qt::ControlModifier, "zoom", 1.15}, {Qt::Key_Equal, Qt::ControlModifier, "zoom", 1.15}, {Qt::Key_Minus, Qt::ControlModifier, "zoom", 1 / 1.15}, {Qt::Key_0, Qt::ControlModifier, "zoom", 0},
     {Qt::Key_O, Qt::ControlModifier, "open", 0}, {Qt::Key_F, Qt::ControlModifier, "search", 0}, {Qt::Key_F1, 0, "help", 0}, {Qt::Key_F5, 0, "rescan", 0},
 };
@@ -325,7 +325,7 @@ void System::setTray(bool on)
         m_trayNext = m_menu->addAction(QStringLiteral("التالي"));
         m_trayPrev = m_menu->addAction(QStringLiteral("السابق"));
         m_menu->addSeparator();
-        QAction *show = m_menu->addAction(QStringLiteral("افتح OWLVID"));
+        QAction *show = m_menu->addAction(QStringLiteral("افتح البرنامج"));
         QAction *quit = m_menu->addAction(QStringLiteral("اقفل البرنامج"));
         connect(m_trayPlay, &QAction::triggered, this, [this] { emit mediaButton("toggle"); });
         connect(m_trayNext, &QAction::triggered, this, [this] { emit mediaButton("next"); });

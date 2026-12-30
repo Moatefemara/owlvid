@@ -81,7 +81,9 @@ int main(int argc, char **argv)
     QFont font("IBM Plex Sans Arabic");
     font.setPixelSize(14);
     app.setFont(font);
-    app.setWindowIcon(QIcon(":/owlvid.png"));
+    QIcon icon;
+    for (int px : {16, 20, 24, 32, 40, 48, 64, 256}) icon.addFile(QStringLiteral(":/icon/%1.png").arg(px), QSize(px, px));
+    app.setWindowIcon(icon);
     QQuickStyle::setStyle("Basic");
 
     int code = 0;
@@ -91,10 +93,11 @@ int main(int argc, char **argv)
         system.listen();
         Library library(&store);
         Extractor extractor;
+        Cutter cutter;
         Player player(&store);
         {
             Preview preview;
-            qmlRegisterType<Owl>("Owlvid", 1, 0, "Owl");
+            qmlRegisterType<Eye>("Owlvid", 1, 0, "Eye");
             qmlRegisterType<VideoItem>("Owlvid", 1, 0, "VideoItem");
             QQmlApplicationEngine engine;
             engine.addImageProvider("icon", new IconProvider);
@@ -107,6 +110,7 @@ int main(int argc, char **argv)
             c->setContextProperty("player", &player);
             c->setContextProperty("preview", &preview);
             c->setContextProperty("extractor", &extractor);
+            c->setContextProperty("cutter", &cutter);
             engine.load(QUrl("qrc:/qml/Main.qml"));
             if (engine.rootObjects().isEmpty()) return 1;
             auto *w = qobject_cast<QQuickWindow *>(engine.rootObjects().constFirst());

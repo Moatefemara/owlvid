@@ -38,6 +38,7 @@ playing = "player.active && !player.loading && !player.error && player.position 
 
 say("version " + js("sys.version")); say("windows " + str(js("sys.windows")))
 # المكتبة
+shot("opening")
 ok("library finds the videos", until("!library.scanning && library.total === 18", 30), js("library.total"))
 ok("a code file ending in .ts is not taken as a video", js("library.viewPaths().filter(function(p){return p.indexOf('code.ts')>=0}).length") == 0)
 ok("lengths are read", until("library.viewDuration > 900", 40), js("library.viewDuration"))
@@ -62,7 +63,7 @@ js("act('nextaudio',0)"); ok("switch sound", until("player.audioTracks[1].select
 js("act('nextsub',0)"); ok("next subtitle turns it off", until("!player.subTracks.some(function(t){return t.selected})")); js("player.selectSub(1)")
 js("player.addSubtitle(%s)" % q(F + "ليلة القمر.srt")); ok("add a subtitle file", until("player.subTracks.length === 3"))
 js("pl.panel='subs'"); shot("subtitle-panel"); js("pl.panel=''")
-ok("the queue is the folder, in order", js("player.queue.map(nameOf).join('|')") == "المسلسل - الحلقة 1|المسلسل - الحلقة 2|المسلسل - الحلقة 3|المسلسل - الحلقة 10|ليلة القمر", js("player.queue.length"))
+ok("the queue is the series, in order", js("player.queue.map(nameOf).join('|')") == "المسلسل - الحلقة 1|المسلسل - الحلقة 2|المسلسل - الحلقة 3|المسلسل - الحلقة 10", js("player.queue.length"))
 # التحكم
 js("act('percent', 50)"); ok("jump to the middle", until("Math.abs(player.position - 48) < 2"), js("player.position"))
 js("act('seek', 10)"); ok("10 seconds forward", until("player.position > 56 && player.position < 62"), js("player.position"))
@@ -86,10 +87,33 @@ js("act('shot',0)"); time.sleep(.8); d = home + "/Pictures/OWLVID"; ok("snapshot
 js("act('back',0)"); time.sleep(.5); ok("goes on in the corner of the library", js("!inPlayer && player.active")); shot("docked"); js("showPlayer()")
 # آخر مكان، والتالي لوحده
 js("player.seek(33)"); time.sleep(.8); js("closePlayer()"); time.sleep(.3); shot("continue"); play(F + "المسلسل - الحلقة 1.mkv"); ok("continues where it stopped", until("player.position > 32.5 && player.position < 37"), js("player.position")); shot("resume")
-js("player.seek(player.duration-1.2)"); ok("next one starts by itself", until("player.name.indexOf('الحلقة 2')>0 && player.position>0.3", 12), js("player.name"))
+js("player.seek(player.duration-1.2)"); ok("a card says what comes next", until("player.upNext.indexOf('الحلقة 2')>0", 8), js("player.upNext")); shot("next-card")
+ok("next one starts by itself after the count", until("player.name.indexOf('الحلقة 2')>0 && player.position>0.3", 14), js("player.name"))
+js("player.seek(player.duration-1.2)"); until("player.upNext!==''", 8); js("player.stayHere()"); time.sleep(5.6); ok("'stay here' stops the count", js("player.name.indexOf('الحلقة 2')>0 && player.upNext===''")); js("player.seek(3)"); js("player.setPaused(false)")
 js("player.repeat=2; player.seek(player.duration-1)"); time.sleep(2.6); ok("repeat one", js("player.name.indexOf('الحلقة 2')>0 && player.position<20"), js("player.position")); js("player.repeat=0")
 ok("the finished one starts over next time", js("store.last.name") != "المسلسل - الحلقة 1")
-js("player.shuffle=true"); ok("shuffle keeps every item", js("player.queue.length") == 5); js("player.shuffle=false"); ok("and gives the order back", js("nameOf(player.queue[3])") == "المسلسل - الحلقة 10")
+js("player.shuffle=true"); ok("shuffle keeps every item", js("player.queue.length") == 4); js("player.shuffle=false"); ok("and gives the order back", js("nameOf(player.queue[3])") == "المسلسل - الحلقة 10")
+# الجديد في الإصدار 2
+play(F + "المسلسل - الحلقة 1.mkv"); until(playing)
+js("player.selectSecondSub(player.subTracks.filter(function(t){return !t.selected})[0].id)"); ok("two subtitles together", until("player.subTracks.some(function(t){return t.second}) && player.subTracks.some(function(t){return t.selected})")); js("player.seek(12)"); time.sleep(1.6); shot("two-subtitles"); js("pl.panel='subs'"); shot("two-subtitles-panel"); js("pl.panel=''; player.selectSecondSub(0)")
+js("player.audioDelay=0.3"); ok("sound timing", abs(js("player.audioDelay") - .3) < .01); js("player.audioDelay=0")
+js("player.seek(20)"); time.sleep(.6); js("act('mark',0)"); js("player.seek(40)"); time.sleep(.6); js("act('mark',0)"); ok("two marks", js("player.marks.length") == 2, js("JSON.stringify(player.marks)")); js("player.renameMark(player.marks[0].t,'أول مشهد')")
+js("pl.panel='marks'"); shot("marks"); js("pl.panel=''"); js("closePlayer()"); play(F + "المسلسل - الحلقة 1.mkv"); until(playing); ok("marks are kept", js("player.marks.length") == 2 and js("player.marks[0].n") == "أول مشهد")
+js("player.seek(player.marks[1].t)"); time.sleep(.5); js("act('mark',0)"); ok("a mark can be taken off", js("player.marks.length") == 1)
+js("player.seek(30)"); time.sleep(.5); js("act('clip',0)"); ok("clip tools open", js("pl.clipBar.on")); js("pl.clipBar.put(true,30.4); pl.clipBar.put(false,36.9)"); time.sleep(.4); shot("clip"); js("pl.clipBar.loop()"); time.sleep(1); ok("the clip repeats", js("player.loopA>30 && player.loopB>36")); js("pl.clipBar.loop()")
+js("pl.clipBar.save(false)"); ok("the clip is saved", until("!cutter.busy", 30)); time.sleep(.5); shot("clip-saved")
+def outputs(d): return [d + "/" + x for x in os.listdir(d)] if os.path.isdir(d) else []
+c = [x for x in outputs(home + "/Videos/OWLVID")]; ok("in the videos folder", len(c) == 1 and os.path.getsize(c[0]) > 60000, c)
+if c: play(c[0]); ok("the clip plays, right length", until(playing + " && player.duration>6.3 && player.duration<8.6"), js("player.duration")); shot("clip-playing")
+play(F + "المسلسل - الحلقة 1.mkv"); until(playing); js("act('clip',0); pl.clipBar.put(true,10); pl.clipBar.put(false,15); pl.clipBar.save(true)"); ok("the clip's sound is saved", until("!cutter.busy", 30)); c = [x for x in outputs(home + "/Music/OWLVID") if "مقطع من" in x]
+if c: play(c[0]); ok("right length too", until("player.active && !player.loading && Math.abs(player.duration-5)<0.2"), js("player.duration"))
+else: ok("clip sound file", False, outputs(home + "/Music/OWLVID"))
+play(F + "المسلسل - الحلقة 1.mkv"); until(playing); js("act('nightsound',0)"); time.sleep(1); p = js("player.position"); time.sleep(1.2); ok("plays on with night sound", js("player.position") > p + .6 and js("player.av.night")); shot("night-sound"); js("act('nightsound',0)")
+js("act('sleep',0)"); ok("sleep timer counts", until("player.sleepLeft > 890 && player.sleepLeft < 900", 4), js("player.sleepLeft")); shot("sleep"); js("sleepIn(-1)"); js("player.seek(player.duration-1)"); ok("sleep at the end stops there", until("player.ended && player.paused && player.upNext===''", 8), js("player.name")); js("closePlayer()")
+play(F + "ليلة القمر.mp4"); until(playing); js("player.seek(45)"); time.sleep(1.5); js("closePlayer()")
+ok("one series, four episodes", js("library.series.length") == 1 and js("library.series[0].count") == 4, js("JSON.stringify(library.series)")); js("open('series')"); shot("series")
+js("library.show('series',library.series[0].id); page='library'"); ok("episodes in order", js("library.viewPaths().map(nameOf).join('|')").endswith("الحلقة 10")); shot("episodes"); ok("finished ones are marked", js("library.series[0].seen") >= 1, js("library.series[0].seen"))
+js("store.setSeen(%s,true)" % q(A + "غروب على النيل.mp4")); ok("mark as seen by hand", js("store.seen(%s)" % q(A + "غروب على النيل.mp4"))); js("store.setSeen(%s,false); open('all')" % q(A + "غروب على النيل.mp4")); ok("the continue strip", js("store.unfinished.length") >= 1, js("store.unfinished.length")); shot("strip")
 # القوايم
 js("closePlayer()"); lid = js("store.newList('سهرة الخميس', [%s,%s])" % (q(A + "غروب على النيل.mp4"), q(F + "ليلة القمر.mp4")))
 js("store.addToList(%s,[%s])" % (q(lid), q(home + "/Downloads/مطر الشتا.mp4"))); ok("list has three", js("store.lists[0].count") == 3)

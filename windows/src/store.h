@@ -11,6 +11,7 @@ class Store : public QObject {
     Q_OBJECT
     Q_PROPERTY(QVariantList lists READ lists NOTIFY listsChanged)
     Q_PROPERTY(QVariantMap last READ last NOTIFY lastChanged)
+    Q_PROPERTY(QVariantList unfinished READ unfinished NOTIFY lastChanged)
 public:
     explicit Store(QObject *parent = nullptr);
     ~Store() override;
@@ -22,10 +23,15 @@ public:
     double position(const QString &path) const;
     double progress(const QString &path) const;
     void savePosition(const QString &path, double pos, double dur);
+    Q_INVOKABLE bool seen(const QString &path) const;
+    Q_INVOKABLE void setSeen(const QString &path, bool on);
+    Q_INVOKABLE QVariantList marks(const QString &path) const;
+    void setMarks(const QString &path, const QVariantList &marks);
     Q_INVOKABLE void forget(const QString &path);
     Q_INVOKABLE void clearHistory();
     QStringList recent() const;
     QVariantMap last() const;
+    QVariantList unfinished() const;
 
     QVariantList lists() const;
     Q_INVOKABLE QString newList(const QString &name, const QStringList &paths = {});
@@ -48,7 +54,7 @@ signals:
 private:
     int indexOfList(const QString &id) const;
     void touch();
-    QJsonObject m_settings, m_positions;
+    QJsonObject m_settings, m_positions, m_marks;
     QJsonArray m_lists;
     QTimer m_timer;
     bool m_dirty = false;

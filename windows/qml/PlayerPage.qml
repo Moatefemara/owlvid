@@ -8,9 +8,12 @@ Item {
     property bool locked: false
     property alias panel: side.kind
     property bool held: false
+    property real boost: 2
+    property alias clipBar: clipBar
+    Binding { target: player; property: "askNext"; value: p.mode === "full" && win.awake }
     property bool awake: true
     readonly property bool idle: !player.paused && !player.ended && !player.error && player.hasVideo
-    readonly property bool controls: mode === "full" && !locked && (awake || !idle || seek.busy || menu.opened || side.shown)
+    readonly property bool controls: mode === "full" && !locked && (awake || !idle || seek.busy || menu.opened || side.shown || clipBar.on) && !next.shown
     LayoutMirroring.enabled: false
     LayoutMirroring.childrenInherit: true
     clip: true
@@ -19,7 +22,7 @@ Item {
     onLiftChanged: player.liftSubs(lift)
     function poke() { awake = true; hide.restart() }
     function flashResume(sec) { chip.sec = sec; chip.on = true; chipT.restart() }
-    onModeChanged: { side.kind = ""; locked = false; poke() }
+    onModeChanged: { side.kind = ""; locked = false; clipBar.stop(); if (mode !== "full" && player.upNext) player.goNext(); poke() }
 
     Timer { id: hide; interval: 2600; onTriggered: if (!barHover.hovered && !topHover.hovered) p.awake = false; else restart() }
 
@@ -32,20 +35,20 @@ Item {
         visible: player.active && !player.hasVideo && !player.loading && !player.error && p.mode === "full"
         anchors.centerIn: parent
         spacing: 18
-        LiveOwl { width: 190; height: 190; anchors.horizontalCenter: parent.horizontalCenter }
+        LiveEye { width: 210; anchors.horizontalCenter: parent.horizontalCenter }
         Txt { text: player.name; font.pixelSize: 19; font.weight: Font.Medium; anchors.horizontalCenter: parent.horizontalCenter; width: Math.min(implicitWidth, p.width - 80); elide: Text.ElideRight }
     }
-    LiveOwl { visible: player.active && !player.hasVideo && p.mode !== "full"; anchors.centerIn: parent; width: 80; height: 80 }
+    LiveEye { visible: player.active && !player.hasVideo && p.mode !== "full"; anchors.centerIn: parent; width: 96 }
     Rectangle { anchors.fill: parent; color: "black"; opacity: win.dim; visible: win.dim > 0 }
 
-    // تحميل
-    Item {
+    // تحميل: العين صاحية لحد ما الصورة تيجي
+    LiveEye {
         anchors.centerIn: parent
-        width: 54; height: 54
-        opacity: player.loading && slow.done ? 1 : 0
+        width: 110
+        opacity: player.loading && slow.done && p.mode === "full" ? 1 : 0
+        visible: opacity > 0
+        Behavior on opacity { NumberAnimation { duration: 180 } }
         Timer { id: slow; property bool done: false; interval: 450; running: player.loading; onTriggered: done = true; onRunningChanged: if (running) done = false }
-        Repeater { model: 8; Rectangle { required property int index; width: 6; height: 6; radius: 3; color: "white"; opacity: 0.15 + index * 0.11; x: 24 + Math.cos(index * Math.PI / 4) * 22; y: 24 + Math.sin(index * Math.PI / 4) * 22 } }
-        RotationAnimator on rotation { running: player.loading; from: 0; to: 360; duration: 900; loops: Animation.Infinite }
     }
 
     // الماوس على الصورة
@@ -64,7 +67,11 @@ Item {
             var dx = e.x - start.x, dy = e.y - start.y
             if (!moved && Math.abs(dx) + Math.abs(dy) < 9) return
             hold.stop()
-            if (p.held) return
+            if (p.held) { // وإنت ضاغط: يمين أسرع، وشمال أبطأ
+                var want = Math.max(0.25, Math.min(4, Math.round((2 + dx / 90) * 4) / 4))
+                if (want !== p.boost) { p.boost = want; player.speed = want }
+                return
+            }
             if (player.zoom > 1 && p.mode === "full") { moved = true; player.pan(dx / width, dy / height); start = Qt.point(e.x, e.y) }
             else if (!moved && win.visibility !== Window.FullScreen && win.visibility !== Window.Maximized) { moved = true; win.startSystemMove() }
             else moved = true
@@ -91,14 +98,14 @@ Item {
             else win.act("volume", w.angleDelta.y > 0 ? 5 : -5)
         }
         Timer { id: single; interval: 210; onTriggered: win.act("toggle", 0) }
-        Timer { id: hold; interval: 480; onTriggered: if (!player.paused) { p.held = true; player.holdSpeed(true) } }
+        Timer { id: hold; interval: 480; onTriggered: if (!player.paused) { p.boost = 2; p.held = true; player.holdSpeed(true) } }
     }
 
     Rectangle {
         visible: p.held
         anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: 26 }
         width: hr.width + 28; height: 34; radius: 17; color: T.silver
-        Row { id: hr; anchors.centerIn: parent; spacing: 7; Icon { name: "speed"; size: 18; color: T.bg; anchors.verticalCenter: parent.verticalCenter } Txt { text: "سرعة مضاعفة"; color: T.bg; font.weight: Font.Medium; font.pixelSize: 13; anchors.verticalCenter: parent.verticalCenter } }
+        Row { id: hr; anchors.centerIn: parent; spacing: 7; Icon { name: "speed"; size: 18; color: T.bg; anchors.verticalCenter: parent.verticalCenter } Txt { text: T.speed(p.boost); color: T.bg; font.weight: Font.Medium; font.pixelSize: 13; anchors.verticalCenter: parent.verticalCenter } }
     }
 
     // فوق
@@ -125,6 +132,16 @@ Item {
             IconBtn { overVideo: true; size: 42; icon: "lock"; tip: "اقفل الأزرار والكيبورد"; onClicked: win.act("lock", 0) }
             IconBtn { overVideo: true; size: 42; icon: "pin"; on: win.onTop; tip: win.onTop ? "مبقاش فوق كل الشبابيك" : "خليه فوق كل الشبابيك"; onClicked: win.act("ontop", 0) }
             IconBtn { overVideo: true; size: 42; icon: "headphones"; tip: "صوت بس في الخلفية"; onClicked: win.goBackground() }
+            Rectangle {
+                id: slp
+                visible: player.sleepLeft !== 0
+                width: slr.width + 22; height: 30; radius: 15
+                anchors.verticalCenter: parent.verticalCenter
+                color: T.silver
+                Row { id: slr; anchors.centerIn: parent; spacing: 6; Icon { name: "timer"; size: 16; color: T.bg; anchors.verticalCenter: parent.verticalCenter } Txt { text: player.sleepLeft < 0 ? "آخر الفيديو" : T.time(player.sleepLeft); color: T.bg; font.pixelSize: 13; font.weight: Font.Medium; anchors.verticalCenter: parent.verticalCenter } }
+                MouseArea { id: slm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: menu.at(slp, win.sleepItems(), 210) }
+                Tip { on: slm.containsMouse; text: "مؤقت النوم" }
+            }
         }
     }
 
@@ -139,7 +156,7 @@ Item {
         Rectangle { anchors.fill: parent; anchors.topMargin: -40; gradient: Gradient { GradientStop { position: 0; color: "#00000000" } GradientStop { position: 0.55; color: "#A0000000" } GradientStop { position: 1; color: "#E0000000" } } }
         MouseArea { anchors.fill: parent; anchors.topMargin: 24; hoverEnabled: true; onPositionChanged: p.poke(); onWheel: function(w) { win.act("volume", w.angleDelta.y > 0 ? 5 : -5) } }
         HoverHandler { id: barHover }
-        SeekBar { id: seek; anchors { left: parent.left; right: parent.right; top: parent.top; leftMargin: 22; rightMargin: 22; topMargin: 10 } }
+        SeekBar { id: seek; range: clipBar; anchors { left: parent.left; right: parent.right; top: parent.top; leftMargin: 22; rightMargin: 22; topMargin: 10 } }
         Row {
             anchors { left: parent.left; leftMargin: 14; bottom: parent.bottom; bottomMargin: 10 }
             spacing: 2
@@ -184,6 +201,8 @@ Item {
                 MouseArea { id: spm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: menu.at(spd, win.speedItems(), 170); onWheel: function(w) { win.act("speed", w.angleDelta.y > 0 ? 1 : -1) } }
                 Tip { on: spm.containsMouse; text: "سرعة التشغيل" }
             }
+            IconBtn { id: mkb; visible: bottomBar.width > 840; overVideo: true; size: 42; icon: "mark"; on: side.kind === "marks"; tip: "حط علامة هنا، وكليك يمين يفتح العلامات"; onClicked: win.act("mark", 0); TapHandler { acceptedButtons: Qt.RightButton; onTapped: side.kind = side.kind === "marks" ? "" : "marks" } }
+            IconBtn { visible: bottomBar.width > 840; overVideo: true; size: 42; icon: "cut"; on: clipBar.on; tip: "قص مقطع"; onClicked: win.act("clip", 0) }
             IconBtn { visible: bottomBar.width > 480; overVideo: true; size: 42; icon: "subs"; on: side.kind === "subs"; tip: "الترجمة"; onClicked: side.kind = side.kind === "subs" ? "" : "subs" }
             IconBtn { id: aub; visible: player.audioTracks.length > 1; overVideo: true; size: 42; icon: "music"; tip: "لغة الصوت"; onClicked: menu.at(aub, win.audioItems(), 220) }
             IconBtn { id: asb; visible: bottomBar.width > 640; overVideo: true; size: 42; icon: "aspect"; on: player.aspect !== 0; tip: "أبعاد الصورة"; onClicked: menu.at(asb, win.aspectItems(), 190) }
@@ -194,17 +213,54 @@ Item {
         }
     }
 
+    ClipBar {
+        id: clipBar
+        visible: opacity > 0 && p.mode === "full"
+        opacity: on ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: 170 } }
+        width: Math.min(700, topBar.width - 40)
+        x: (topBar.width - width) / 2
+        y: p.height - 186 + (on ? 0 : 18)
+        Behavior on y { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+    }
+
+    // اللي بعده: كارت بعدّ خمس ثواني
+    Rectangle {
+        id: next
+        readonly property bool shown: player.upNext !== "" && p.mode === "full"
+        visible: opacity > 0
+        opacity: shown ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: 200 } }
+        anchors { right: parent.right; bottom: parent.bottom; rightMargin: 34; bottomMargin: shown ? 38 : 14 }
+        Behavior on anchors.bottomMargin { NumberAnimation { duration: 320; easing.type: Easing.OutBack } }
+        width: 400; height: 176; radius: 22
+        color: "#F2121415"; border.color: T.leadLight
+        LayoutMirroring.enabled: true
+        LayoutMirroring.childrenInherit: true
+        MouseArea { anchors.fill: parent; hoverEnabled: true }
+        property string path: shown && player.index + 1 < player.queue.length ? player.queue[player.index + 1] : ""
+        Thumb { id: nth; path: next.path; radius: 12; width: 144; height: 81; anchors { left: parent.left; top: parent.top; margins: 18 } }
+        Txt { id: nl; text: "اللي بعده"; color: T.text2; font.pixelSize: 13; anchors { left: nth.right; leftMargin: 14; top: nth.top; topMargin: 4 } }
+        Txt { text: player.upNext; font.pixelSize: 15; font.weight: Font.Medium; wrapMode: Text.Wrap; maximumLineCount: 2; elide: Text.ElideRight; anchors { left: nl.left; right: parent.right; rightMargin: 16; top: nl.bottom; topMargin: 3 } }
+        Rectangle { LayoutMirroring.enabled: false; LayoutMirroring.childrenInherit: true; anchors { left: parent.left; right: parent.right; margins: 18; top: nth.bottom; topMargin: 11 } height: 4; radius: 2; color: T.lead
+            Rectangle { id: nbar; height: 4; radius: 2; color: T.text; width: 0 } }
+        NumberAnimation { target: nbar; property: "width"; from: 0; to: next.width - 36; duration: 5000; running: next.shown; onFinished: if (next.shown) player.goNext() }
+        Row { anchors { left: parent.left; bottom: parent.bottom; margins: 16; bottomMargin: 14 } spacing: 9
+            Btn { small: true; primary: true; icon: "play"; text: "شغّله دلوقتي"; onClicked: player.goNext() }
+            Btn { small: true; text: "خليني هنا"; onClicked: { player.stayHere(); p.poke() } } }
+    }
+
     // كمّلت من مكان ما وقفت
     Rectangle {
         id: chip
         property real sec: 0
         property bool on: false
         visible: opacity > 0 && p.mode === "full"
-        opacity: on ? 1 : 0
+        opacity: on && !clipBar.on && !next.shown ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: 180 } }
         anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 122 }
         width: cr.width + 34; height: 40; radius: 20
-        color: cma.containsMouse ? "#F02C2F34" : "#E61B1C1F"; border.color: T.leadLight
+        color: cma.containsMouse ? "#F0282C30" : "#E617191B"; border.color: T.leadLight
         Row {
             id: cr
             LayoutMirroring.enabled: true
@@ -224,7 +280,7 @@ Item {
         visible: player.error !== "" && p.mode === "full"
         anchors.centerIn: parent
         spacing: 16
-        LiveOwl { width: 130; height: 130; anchors.horizontalCenter: parent.horizontalCenter }
+        LiveEye { width: 150; wide: 0.34; anchors.horizontalCenter: parent.horizontalCenter }
         Txt { text: player.error; horizontalAlignment: Text.AlignHCenter; color: T.text2; font.pixelSize: 16; lineHeight: 1.25; anchors.horizontalCenter: parent.horizontalCenter }
         Row {
             anchors.horizontalCenter: parent.horizontalCenter
@@ -243,7 +299,7 @@ Item {
         Rectangle {
             width: 56; height: 56; radius: 28
             anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 40 }
-            color: lm.containsMouse ? T.silver : "#D9101113"
+            color: lm.containsMouse ? T.silver : "#D90C0D0E"
             opacity: p.awake ? 1 : 0
             Behavior on opacity { NumberAnimation { duration: 170 } }
             Icon { anchors.centerIn: parent; name: "lock"; size: 26; color: lm.containsMouse ? T.bg : T.text }

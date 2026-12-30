@@ -31,14 +31,15 @@ Rectangle {
         id: brand
         anchors { left: parent.left; leftMargin: 18; top: parent.top; topMargin: 18 }
         spacing: 11
-        LiveOwl { width: 46; height: 46; showPlay: true }
-        Txt { text: "OWLVID"; font.pixelSize: 21; font.weight: Font.Bold; font.letterSpacing: 1.4; anchors.verticalCenter: parent.verticalCenter }
+        LiveEye { id: brandEye; width: 50; HoverHandler { onHoveredChanged: if (hovered) brandEye.push() } TapHandler { onTapped: { brandEye.push(); win.open("settings") } } }
+        Image { source: "qrc:/wordmark.png"; width: 112; fillMode: Image.PreserveAspectFit; mipmap: true; anchors.verticalCenter: parent.verticalCenter }
     }
     Column {
         anchors { top: brand.bottom; topMargin: 22; horizontalCenter: parent.horizontalCenter }
         spacing: 3
         Nav { label: "كل الفيديوهات"; icon: "grid"; count: library.total || ""; sel: win.page === "library" && library.section === "all"; onGo: win.open("all") }
         Nav { label: "المجلدات"; icon: "folder"; count: library.folders.length || ""; sel: win.page === "folders" || win.page === "library" && library.section === "folder"; onGo: win.open("folders") }
+        Nav { label: "المسلسلات"; icon: "series"; count: library.series.length || ""; sel: win.page === "series" || win.page === "library" && library.section === "series"; onGo: win.open("series") }
         Nav { label: "قوايم التشغيل"; icon: "list"; count: store.lists.length || ""; sel: win.page === "lists" || win.page === "library" && library.section === "list"; onGo: win.open("lists") }
         Nav { label: "شوفتها قريب"; icon: "clock"; sel: win.page === "library" && library.section === "recent"; onGo: win.open("recent") }
         Item { width: 1; height: 10 }
@@ -49,6 +50,6 @@ Rectangle {
         anchors { bottom: parent.bottom; bottomMargin: 16; horizontalCenter: parent.horizontalCenter }
         spacing: 12
         Btn { width: s.width - 24; text: "افتح فيديو"; icon: "add"; primary: true; onClicked: win.pick() }
-        Txt { text: "by OWLEMAR"; color: T.text3; font.pixelSize: 11; font.letterSpacing: 1; anchors.horizontalCenter: parent.horizontalCenter }
+        Image { source: "qrc:/by.png"; width: 132; fillMode: Image.PreserveAspectFit; mipmap: true; opacity: 0.8; anchors.horizontalCenter: parent.horizontalCenter }
     }
 }

@@ -1,5 +1,6 @@
 #include "library.h"
 #include "media.h"
+#include "series.h"
 #include "store.h"
 #include <QCollator>
 #include <QCryptographicHash>
@@ -10,6 +11,7 @@
 #include <QJsonDocument>
 #include <QMutexLocker>
 #include <QRandomGenerator>
+#include <QRegularExpression>
 #include <QSaveFile>
 #include <QStandardPaths>
 #include <algorithm>
@@ -65,7 +67,7 @@ static Video fromInfo(const QFileInfo &i)
 
 QHash<int, QByteArray> VideoModel::roleNames() const
 {
-    return {{Path, "path"}, {Name, "name"}, {Folder, "folder"}, {Size, "size"}, {Duration, "duration"}, {Quality, "quality"}, {Progress, "progress"}, {Missing, "missing"}, {Mtime, "mtime"}};
+    return {{Path, "path"}, {Name, "name"}, {Folder, "folder"}, {Size, "size"}, {Duration, "duration"}, {Quality, "quality"}, {Progress, "progress"}, {Missing, "missing"}, {Mtime, "mtime"}, {Seen, "seen"}, {Label, "label"}};
 }
 
 static QString quality(int w, int h)
@@ -94,6 +96,8 @@ QVariant VideoModel::data(const QModelIndex &i, int role) const
     case Progress: return store ? store->progress(v.path) : 0;
     case Missing: return v.size < 0;
     case Mtime: return double(v.mtime);
+    case Seen: return store && store->seen(v.path);
+    case Label: { if (episodes) if (Episode e = parseEpisode(v.name); e.ok) return e.label(); return v.name; }
     }
     return {};
 }
@@ -125,7 +129,7 @@ void VideoModel::refresh(const Video &v)
 
 void VideoModel::refreshProgress()
 {
-    if (!m_rows.isEmpty()) emit dataChanged(index(0), index(int(m_rows.size()) - 1), {Progress});
+    if (!m_rows.isEmpty()) emit dataChanged(index(0), index(int(m_rows.size()) - 1), {Progress, Seen});
 }
 
 QStringList VideoModel::paths() const
@@ -160,6 +164,7 @@ Library::Library(Store *store, QObject *parent) : QObject(parent), m_store(store
     connect(store, &Store::lastChanged, this, [this] {
         if (m_section == "recent") m_viewTimer.start();
         else m_view.refreshProgress();
+        if (!m_folderTimer.isActive()) m_folderTimer.start(); // «شفت كام حلقة» بتتغيّر
     });
     rebuildFolders();
     rebuildView();
@@ -329,7 +334,59 @@ void Library::rebuildFolders()
     std::sort(list.begin(), list.end(), [](auto &a, auto &b) { return a.first > b.first; });
     m_folders.clear();
     for (auto &p : list) m_folders << p.second;
+    rebuildSeries();
     emit changed();
+}
+
+// ---------- المسلسلات ----------
+
+void Library::rebuildSeries()
+{
+    static const QRegularExpression junk("[^\\p{L}\\p{N}]+", QRegularExpression::UseUnicodePropertiesOption);
+    QHash<QString, Show> map;
+    QHash<QString, Episode> eps;
+    for (const Video &v : std::as_const(m_all)) {
+        Episode e = parseEpisode(v.name);
+        if (!e.ok || QFileInfo(v.folder).fileName() == QLatin1String("OWLVID")) continue; // المقاطع المقصوصة مش حلقات
+        QString title = e.title.isEmpty() ? QFileInfo(v.folder).fileName() : e.title;
+        QString key = title.toLower().remove(junk) + (e.title.isEmpty() ? "|" + v.folder : QString());
+        Show &s = map[key];
+        s.key = key;
+        s.title = title;
+        s.episodes << v.path;
+        s.latest = std::max(s.latest, v.mtime);
+        eps[v.path] = e;
+    }
+    m_series.clear();
+    for (Show &s : map) {
+        QSet<int> numbers;
+        for (const QString &p : s.episodes) numbers.insert(eps[p].season * 10000 + eps[p].number);
+        if (numbers.size() < 2) continue;
+        std::sort(s.episodes.begin(), s.episodes.end(), [&](const QString &a, const QString &b) {
+            const Episode &x = eps[a], &y = eps[b];
+            return x.season != y.season ? x.season < y.season : x.number != y.number ? x.number < y.number : a < b;
+        });
+        m_series << s;
+    }
+    std::sort(m_series.begin(), m_series.end(), [](const Show &a, const Show &b) { return a.latest != b.latest ? a.latest > b.latest : a.title < b.title; });
+}
+
+QVariantList Library::series() const
+{
+    QVariantList out;
+    for (const Show &s : m_series) {
+        int seen = 0, last = -1, at = -1;
+        for (int i = 0; i < s.episodes.size(); i++) {
+            if (m_store->position(s.episodes[i]) > 0 && at < 0) at = i;
+            if (m_store->seen(s.episodes[i])) { seen++; last = i; }
+        }
+        bool going = at >= 0;
+        if (!going) at = last + 1 < s.episodes.size() ? last + 1 : 0;
+        const QString &next = s.episodes[at];
+        out << QVariantMap{{"id", s.key}, {"name", s.title}, {"count", int(s.episodes.size())}, {"seen", seen}, {"cover", next}, {"next", next}, {"index", at},
+                           {"label", (going ? QStringLiteral("كمّل ") : QStringLiteral("شغّل ")) + parseEpisode(QFileInfo(next).completeBaseName()).label()}};
+    }
+    return out;
 }
 
 void Library::sortRows(QList<Video> &rows) const
@@ -383,6 +440,9 @@ void Library::rebuildView()
             if (std::all_of(words.begin(), words.end(), [&](const QString &w) { return n.contains(w); })) rows << v;
         }
         sortRows(rows);
+    } else if (m_section == "series") {
+        for (const Show &x : std::as_const(m_series))
+            if (x.key == m_key) for (const QString &p : x.episodes) rows << lookup(p);
     } else if (m_section == "list" || m_section == "recent") {
         QStringList paths = m_section == "list" ? m_store->listItems(m_key) : m_store->recent();
         QStringList probe;
@@ -401,6 +461,7 @@ void Library::rebuildView()
             if (m_section != "folder" || v.folder == m_key) rows << v;
         sortRows(rows);
     }
+    m_view.episodes = m_section == "series" && !searching;
     m_viewDuration = m_viewSize = 0;
     for (const Video &v : rows) { m_viewDuration += v.duration; m_viewSize += std::max<qint64>(0, v.size); }
     m_view.reset(rows);
@@ -431,6 +492,7 @@ void Library::setQuery(const QString &q)
 
 QStringList Library::siblings(const QString &path) const
 {
+    for (const Show &s : m_series) if (s.episodes.contains(path)) return s.episodes;
     QDir d(QFileInfo(path).absolutePath());
     bool audio = isAudio(path);
     QStringList out;
@@ -672,6 +734,38 @@ void Extractor::next()
         QMetaObject::invokeMethod(this, [this, out, err, cancelled] {
             if (!cancelled) emit finished(err.isEmpty() ? out : QString(), err);
             next();
+        }, Qt::QueuedConnection);
+    });
+}
+
+// ---------- حفظ مقطع ----------
+
+Cutter::~Cutter()
+{
+    m_cancel = true;
+    m_pool.waitForDone();
+}
+
+void Cutter::start(const QString &in, double from, double to, bool soundOnly)
+{
+    if (m_busy) return;
+    m_busy = true;
+    m_cancel = false;
+    m_progress = 0;
+    emit changed();
+    QString dir = QStandardPaths::writableLocation(soundOnly ? QStandardPaths::MusicLocation : QStandardPaths::MoviesLocation) + "/OWLVID";
+    QDir().mkpath(dir);
+    QString base = dir + QStringLiteral("/مقطع من ") + QFileInfo(in).completeBaseName().left(80);
+    m_pool.start([this, in, base, from, to, soundOnly] {
+        QString ext = soundOnly ? QStringLiteral("mp3") : clipKind(in), out = base + "." + ext;
+        for (int i = 2; QFileInfo::exists(out); i++) out = base + " (" + QString::number(i) + ")." + ext;
+        auto step = [this](double p) { QMetaObject::invokeMethod(this, [this, p] { m_progress = p; emit changed(); }, Qt::QueuedConnection); };
+        QString err = soundOnly ? extractMp3(in, out, m_cancel, step, from, to) : saveClip(in, out, from, to, m_cancel, step);
+        bool cancelled = m_cancel;
+        QMetaObject::invokeMethod(this, [this, out, err, cancelled] {
+            m_busy = false;
+            emit changed();
+            if (!cancelled) emit finished(err.isEmpty() ? out : QString(), err);
         }, Qt::QueuedConnection);
     });
 }

@@ -1,5 +1,6 @@
 // المشغّل: بيلف محرّك mpv ويقدّمه للواجهة.
 #pragma once
+#include <QElapsedTimer>
 #include <QObject>
 #include <QPointer>
 #include <QQuickFramebufferObject>
@@ -45,6 +46,11 @@ class Player : public QObject {
     Q_PROPERTY(double loopA READ loopA NOTIFY loopChanged)
     Q_PROPERTY(double loopB READ loopB NOTIFY loopChanged)
     Q_PROPERTY(bool audioOnly READ audioOnly WRITE setAudioOnly NOTIFY stateChanged)
+    Q_PROPERTY(double audioDelay READ audioDelay WRITE setAudioDelay NOTIFY subChanged)
+    Q_PROPERTY(QVariantList marks READ marks NOTIFY marksChanged)
+    Q_PROPERTY(QVariantList chapters READ chapters NOTIFY marksChanged)
+    Q_PROPERTY(QString upNext READ upNext NOTIFY stateChanged)
+    Q_PROPERTY(double sleepLeft READ sleepLeft NOTIFY sleepChanged)
     Q_PROPERTY(QSize videoSize READ videoSize NOTIFY stateChanged)
 
 public:
@@ -88,6 +94,13 @@ public:
     bool audioOnly() const { return m_audioOnly; }
     QSize videoSize() const { return m_sideways ? m_videoSize.transposed() : m_videoSize; }
 
+    double audioDelay() const { return m_audioDelay; }
+    QVariantList marks() const { return m_marks; }
+    QVariantList chapters() const { return m_chapters; }
+    QString upNext() const { return m_upNext; }
+    double sleepLeft() const { return m_sleepEnd ? -1 : m_sleepAt > 0 ? std::max(0.0, (m_sleepAt - m_clock.elapsed()) / 1000.0) : 0; }
+
+    void setAudioDelay(double d);
     void setVolume(int v);
     void setMuted(bool m);
     void setSpeed(double s);
@@ -116,6 +129,7 @@ public:
     Q_INVOKABLE void step(int dir);
     Q_INVOKABLE void holdSpeed(bool on);
     Q_INVOKABLE void selectSub(int id);
+    Q_INVOKABLE void selectSecondSub(int id);
     Q_INVOKABLE void selectAudio(int id);
     Q_INVOKABLE bool addSubtitle(const QString &file);
     Q_INVOKABLE void setAv(const QString &key, const QVariant &value);
@@ -124,6 +138,17 @@ public:
     Q_INVOKABLE void pan(double dx, double dy);
     Q_INVOKABLE void resetView();
     Q_INVOKABLE void markLoop();
+    Q_INVOKABLE void setLoop(double a, double b);
+    // العلامات: بترجّع true لو اتحطت، و false لو اللي في نفس المكان اتشالت
+    Q_INVOKABLE bool toggleMark();
+    Q_INVOKABLE void renameMark(double at, const QString &name);
+    Q_INVOKABLE void removeMark(double at);
+    // اللي بعده: بيتعرض كارت قبلها، ودول زرارينه
+    Q_INVOKABLE void goNext();
+    Q_INVOKABLE void stayHere();
+    // مؤقت النوم بالدقايق. -1 مع آخر الفيديو، و 0 إلغاء
+    Q_INVOKABLE void sleepIn(int minutes);
+    Q_PROPERTY(bool askNext MEMBER m_askNext)
     Q_INVOKABLE QString screenshot();
     Q_INVOKABLE void setHidden(bool hidden);
     Q_INVOKABLE void useHardware(bool on);
@@ -148,6 +173,9 @@ signals:
     void autoNext(const QString &name);
     void subtitleLoaded(const QString &name);
     void subtitleFailed();
+    void marksChanged();
+    void sleepChanged();
+    void slept();
 
 private:
     void onEvents();
@@ -161,6 +189,10 @@ private:
     void readTracks(const mpv_node *n);
     void savePosition();
     void onEnded();
+    void readChapters(const mpv_node *n);
+    void saveMarks();
+    void sleepTick();
+    void sleepDone();
 
     mpv_handle *m_mpv = nullptr;
     Store *m_store;
@@ -180,6 +212,13 @@ private:
     QSize m_videoSize;
     QString m_af;
     QString m_expectSub;
+    double m_audioDelay = 0, m_sleepGain = 1;
+    QVariantList m_marks, m_chapters;
+    QString m_upNext;
+    bool m_askNext = false, m_sleepEnd = false;
+    qint64 m_sleepAt = 0;
+    QElapsedTimer m_clock;
+    QTimer m_sleepTimer;
 };
 
 class VideoItem : public QQuickFramebufferObject {

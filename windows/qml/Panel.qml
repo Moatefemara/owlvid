@@ -10,7 +10,7 @@ Rectangle {
     signal close()
     onKindChanged: if (kind) last = kind
     width: 348
-    color: "#F2141517"
+    color: "#F2121415"
     x: shown ? parent.width - width : parent.width + 4
     visible: x < parent.width
     Behavior on x { NumberAnimation { duration: 210; easing.type: Easing.OutCubic } }
@@ -23,7 +23,7 @@ Rectangle {
         id: hd
         anchors { left: parent.left; right: parent.right; top: parent.top; leftMargin: 20; rightMargin: 12; topMargin: 12 }
         height: 44
-        Txt { anchors { left: parent.left; verticalCenter: parent.verticalCenter } font.pixelSize: 17; font.weight: Font.DemiBold; text: p.last === "queue" ? "بيتعرض دلوقتي" : p.last === "tune" ? "الصوت والصورة" : "الترجمة" }
+        Txt { anchors { left: parent.left; verticalCenter: parent.verticalCenter } font.pixelSize: 17; font.weight: Font.DemiBold; text: p.last === "queue" ? "بيتعرض دلوقتي" : p.last === "tune" ? "الصوت والصورة" : p.last === "marks" ? "العلامات والفصول" : "الترجمة" }
         Row {
             anchors { right: parent.right; verticalCenter: parent.verticalCenter }
             IconBtn { visible: p.last === "queue"; size: 36; iconSize: 19; icon: "shuffle"; on: player.shuffle; dim: !player.shuffle; tip: player.shuffle ? "رجّع الترتيب" : "لخبط الترتيب"; onClicked: player.shuffle = !player.shuffle }
@@ -75,6 +75,7 @@ Rectangle {
             x: 20
             width: parent.width - 40
             spacing: 10
+            Toggle { label: "صوت الليل"; note: "بيعلّي الكلام ويهدّي الدوشة"; on: !!player.av.night; onToggled: function(v) { player.setAv("night", v) } }
             Txt { anchors.left: parent.left; text: "المعادل"; color: T.text2; font.weight: Font.Medium; font.pixelSize: 13 }
             Flow {
                 width: parent.width
@@ -119,6 +120,20 @@ Rectangle {
             }
             Slide { label: "تعلية الصوت"; value: player.av.boost || 0; shown: Math.round(value) + "%"; onMoved: function(v) { player.setAv("boost", v) } }
             Slide { label: "تقوية البيس"; value: player.av.bass || 0; shown: Math.round(value) + "%"; onMoved: function(v) { player.setAv("bass", v) } }
+            Item {
+                width: parent.width; height: 40
+                Txt { text: "توقيت الصوت"; anchors { left: parent.left; verticalCenter: parent.verticalCenter } font.pixelSize: 14 }
+                Row {
+                    LayoutMirroring.enabled: false
+                    LayoutMirroring.childrenInherit: true
+                    spacing: 2
+                    anchors { left: parent.left; verticalCenter: parent.verticalCenter; leftMargin: -8 }
+                    IconBtn { size: 34; iconSize: 17; icon: "minus"; tip: "الصوت ييجي بدري"; onClicked: player.audioDelay = player.audioDelay - 0.1 }
+                    Txt { width: 62; horizontalAlignment: Text.AlignHCenter; text: (player.audioDelay > 0 ? "+" : "") + player.audioDelay.toFixed(1) + " ث"; anchors.verticalCenter: parent.verticalCenter; font.pixelSize: 14
+                        MouseArea { anchors.fill: parent; onDoubleClicked: player.audioDelay = 0 } }
+                    IconBtn { size: 34; iconSize: 17; icon: "add"; tip: "الصوت ييجي متأخر"; onClicked: player.audioDelay = player.audioDelay + 0.1 }
+                }
+            }
             Slide { label: "توازن السماعات"; from: -100; value: player.av.balance || 0; shown: value === 0 ? "في النص" : (value < 0 ? "شمال " : "يمين ") + Math.abs(Math.round(value)) + "%"; onMoved: function(v) { player.setAv("balance", v) } }
             Rectangle { width: parent.width; height: 1; color: T.surface2 }
             Txt { anchors.left: parent.left; text: "الصورة"; color: T.text2; font.weight: Font.Medium; font.pixelSize: 13 }
@@ -161,6 +176,23 @@ Rectangle {
                     }
                 }
             }
+            Txt { visible: player.subTracks.length > 1; anchors.left: parent.left; text: "ترجمة تانية معاها، فوق"; color: T.text2; font.weight: Font.Medium; font.pixelSize: 13; topPadding: 4 }
+            Flow {
+                visible: player.subTracks.length > 1
+                width: parent.width
+                spacing: 6
+                Repeater {
+                    model: [{id: 0, label: "من غير", second: !player.subTracks.some(function(t) { return t.second })}].concat(player.subTracks.filter(function(t) { return !t.selected }))
+                    Rectangle {
+                        id: s2
+                        required property var modelData
+                        width: Math.min(s2t.implicitWidth + 24, sc.width); height: 30; radius: 15
+                        color: modelData.second ? T.silver : s2m.containsMouse ? T.hover : T.surface2
+                        Txt { id: s2t; anchors.centerIn: parent; width: Math.min(implicitWidth, sc.width - 24); elide: Text.ElideMiddle; text: s2.modelData.label; font.pixelSize: 13; color: s2.modelData.second ? T.bg : T.text }
+                        MouseArea { id: s2m; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: player.selectSecondSub(s2.modelData.id) }
+                    }
+                }
+            }
             Btn { anchors.left: parent.left; text: "افتح ملف ترجمة"; icon: "folder"; small: true; onClicked: win.pickSub() }
             Rectangle { width: parent.width; height: 1; color: T.surface2 }
             Item {
@@ -181,5 +213,48 @@ Rectangle {
             Slide { label: "مكان الترجمة"; from: 50; to: 100; def: 100; value: player.subPos; shown: value >= 99 ? "تحت" : value <= 55 ? "في النص" : Math.round(value) + "%"; onMoved: function(v) { player.subPos = v } }
             Toggle { label: "خلفية غامقة ورا الكلام"; on: player.subBox; onToggled: function(v) { player.subBox = v } }
         }
+    }
+
+    Flickable {
+        id: mf
+        visible: p.last === "marks"
+        anchors { left: parent.left; right: parent.right; top: hd.bottom; bottom: parent.bottom; topMargin: 4 }
+        contentHeight: mc.height + 30
+        clip: true
+        boundsBehavior: Flickable.StopAtBounds
+        ScrollBar.vertical: Bar { }
+        WheelScroll { target: mf; z: -1 }
+        Column {
+            id: mc
+            x: 20
+            width: parent.width - 40
+            spacing: 6
+            Btn { anchors.left: parent.left; small: true; icon: "mark"; text: "حط علامة هنا"; onClicked: win.act("mark", 0) }
+            Item { width: 1; height: 4 }
+            Txt { visible: !player.marks.length; width: parent.width; wrapMode: Text.WordWrap; lineHeight: 1.25; color: T.text2; font.pixelSize: 14; text: "مفيش علامات في الفيديو ده لسه. دوس على زرار العلامة وإنت بتتفرج، وهتلاقي المكان هنا وعلى شريط الوقت." }
+            Repeater {
+                model: player.marks
+                MarkRow { icon: "mark"; mine: true }
+            }
+            Txt { visible: player.chapters.length > 0; anchors.left: parent.left; text: "فصول الفيديو"; color: T.text2; font.weight: Font.Medium; font.pixelSize: 13; topPadding: 10 }
+            Repeater {
+                model: player.chapters
+                MarkRow { icon: "play" }
+            }
+        }
+    }
+    component MarkRow: Item {
+        id: r
+        required property var modelData
+        property string icon
+        property bool mine: false
+        width: mc.width; height: 46
+        Rectangle { anchors { fill: parent; leftMargin: -8; rightMargin: -8 } radius: 12; color: rm2.containsMouse || re.hovered || rd.hovered ? T.surface2 : "transparent" }
+        Icon { id: ri; name: r.icon; size: 18; color: T.grey; anchors { left: parent.left; verticalCenter: parent.verticalCenter } }
+        Txt { text: r.modelData.n || "علامة"; elide: Text.ElideRight; font.pixelSize: 14; anchors { left: ri.right; leftMargin: 11; right: rt.left; rightMargin: 8; verticalCenter: parent.verticalCenter } }
+        Txt { id: rt; text: T.time(r.modelData.t); color: T.text3; font.pixelSize: 13; anchors { right: r.mine ? re.left : parent.right; rightMargin: r.mine ? 4 : 0; verticalCenter: parent.verticalCenter } }
+        MouseArea { id: rm2; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: player.seek(r.modelData.t) }
+        IconBtn { id: re; visible: r.mine; size: 30; iconSize: 15; icon: "edit"; dim: true; tip: "سمّيها"; anchors { right: rd.left; verticalCenter: parent.verticalCenter } onClicked: dialog.text("اسم العلامة", r.modelData.n || "", "حفظ", function(n) { player.renameMark(r.modelData.t, n) }) }
+        IconBtn { id: rd; visible: r.mine; size: 30; iconSize: 14; icon: "close"; dim: true; tip: "امسحها"; anchors { right: parent.right; rightMargin: -4; verticalCenter: parent.verticalCenter } onClicked: player.removeMark(r.modelData.t) }
     }
 }

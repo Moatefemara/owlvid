@@ -1,10 +1,10 @@
 name: Windows check
 # Installs the computer version on a real Windows, drives it like a person would,
-# and saves the pictures and the report on the windows-results branch.
+# and saves the pictures and the report on the results branch.
 on:
   workflow_dispatch:
   push:
-    branches: [windows]
+    branches: [windows, windows-test]
 
 permissions:
   contents: write
@@ -29,8 +29,8 @@ jobs:
         if: always()
         shell: bash
         run: |
-          mkdir -p out && cd out && git init -q -b windows-results
+          mkdir -p out && cd out && git init -q -b results
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A && git commit -qm "Windows check results"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" windows-results
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "HEAD:refs/heads/${{ github.ref_name }}-results"

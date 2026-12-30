@@ -58,7 +58,7 @@ final class Clips {
     static void mp3(Activity a, Uri uri, String name) { mp3(a, uri, name, 0, 0); }
 
     static void mp3(Activity a, Uri uri, String name, long from, long to) {
-        String n = clean(name) + (to > 0 ? " " + stamp(from) : "") + ".mp3";
+        String n = (to > 0 ? "مقطع من " : "") + clean(name) + ".mp3";
         allowed(a, () -> run(a, uri, "استخراج الصوت MP3", "بحوّل الصوت", n, "audio/mpeg", (fd, job) -> {
             try (ParcelFileDescriptor in = Native.open(a, uri)) {
                 return Native.mp3(in.getFd(), fd, from, to, job);
@@ -75,7 +75,7 @@ final class Clips {
                 mp4 = Native.cutIsMp4(in.getFd());
             } catch (Exception ignored) {}
             final boolean m = mp4;
-            run(a, uri, "حفظ المقطع", "بحفظ المقطع", clean(name) + " " + stamp(from) + (m ? ".mp4" : ".mkv"), m ? "video/mp4" : "video/x-matroska", (fd, job) -> {
+            run(a, uri, "حفظ المقطع", "بحفظ المقطع", "مقطع من " + clean(name) + (m ? ".mp4" : ".mkv"), m ? "video/mp4" : "video/x-matroska", (fd, job) -> {
                 try (ParcelFileDescriptor in = Native.open(a, uri)) {
                     return Native.cut(in.getFd(), fd, m, from, to, job);
                 } catch (Exception e) {

@@ -3,19 +3,19 @@ import QtQuick
 
 // الألوان: أسود ورمادي ورصاصي بس.
 QtObject {
-    readonly property color black: "#0B0B0C"
-    readonly property color bg: "#121315"
-    readonly property color side: "#0E0F11"
-    readonly property color surface: "#1B1C1F"
-    readonly property color surface2: "#24262A"
-    readonly property color hover: "#2C2F34"
-    readonly property color lead: "#3A3D42"
-    readonly property color leadLight: "#555A62"
-    readonly property color grey: "#9AA0A6"
-    readonly property color silver: "#D5D8DC"
-    readonly property color text: "#ECEDEF"
-    readonly property color text2: "#A4A9B0"
-    readonly property color text3: "#7C818A"
+    readonly property color black: "#08090A"
+    readonly property color bg: "#0E0F10"
+    readonly property color side: "#0A0B0C"
+    readonly property color surface: "#17191B"
+    readonly property color surface2: "#1F2225"
+    readonly property color hover: "#282C30"
+    readonly property color lead: "#31353A"
+    readonly property color leadLight: "#474C52"
+    readonly property color grey: "#8E959D"
+    readonly property color silver: "#D3D7DB"
+    readonly property color text: "#F2F3F4"
+    readonly property color text2: "#A5ABB2"
+    readonly property color text3: "#7A818A"
     readonly property string font: "IBM Plex Sans Arabic"
 
     function time(s) {
@@ -36,6 +36,7 @@ QtObject {
         if (n === 2) return "فيديوهين"
         return n + (n <= 10 ? " فيديوهات" : " فيديو")
     }
+    function episodes(n) { return n === 1 ? "حلقة واحدة" : n === 2 ? "حلقتين" : n + (n <= 10 ? " حلقات" : " حلقة") }
     function speed(s) { return parseFloat(s.toFixed(2)) + "×" }
     function thumb(p) { return p ? "image://thumb/" + encodeURIComponent(p) : "" }
     function hex(c) { return ("" + c).slice(-6) }

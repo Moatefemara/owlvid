@@ -25,7 +25,7 @@ class VideoModel : public QAbstractListModel {
     Q_OBJECT
     Q_PROPERTY(int count READ count NOTIFY countChanged)
 public:
-    enum Role { Path = Qt::UserRole + 1, Name, Folder, Size, Duration, Quality, Progress, Missing, Mtime };
+    enum Role { Path = Qt::UserRole + 1, Name, Folder, Size, Duration, Quality, Progress, Missing, Mtime, Seen, Label };
     using QAbstractListModel::QAbstractListModel;
     int rowCount(const QModelIndex &p = {}) const override { return p.isValid() ? 0 : int(m_rows.size()); }
     QVariant data(const QModelIndex &i, int role) const override;
@@ -36,6 +36,7 @@ public:
     void refreshProgress();
     QStringList paths() const;
     Store *store = nullptr;
+    bool episodes = false; // الأسامي تتعرض «الحلقة 3»
 signals:
     void countChanged();
 private:
@@ -46,6 +47,7 @@ class Library : public QObject {
     Q_OBJECT
     Q_PROPERTY(VideoModel *videos READ videos CONSTANT)
     Q_PROPERTY(QVariantList folders READ folders NOTIFY changed)
+    Q_PROPERTY(QVariantList series READ series NOTIFY changed)
     Q_PROPERTY(QStringList roots READ roots NOTIFY rootsChanged)
     Q_PROPERTY(bool scanning READ scanning NOTIFY scanningChanged)
     Q_PROPERTY(int total READ total NOTIFY changed)
@@ -61,6 +63,7 @@ public:
 
     VideoModel *videos() { return &m_view; }
     QVariantList folders() const { return m_folders; }
+    QVariantList series() const;
     QStringList roots() const;
     bool scanning() const { return m_scanning; }
     int total() const { return int(m_all.size()); }
@@ -103,6 +106,7 @@ signals:
 private:
     void finishScan(QList<Video> found);
     void rebuildFolders();
+    void rebuildSeries();
     void rebuildView();
     void probeNext();
     void loadCache();
@@ -116,6 +120,8 @@ private:
     QHash<QString, Video> m_all;
     QHash<QString, Video> m_outside; // ملفات في القوايم أو السجل، مش جوه فولدرات المكتبة
     QVariantList m_folders;
+    struct Show { QString key, title; QStringList episodes; qint64 latest = 0; };
+    QList<Show> m_series;
     QThreadPool m_pool;
     QFileSystemWatcher m_watcher;
     QTimer m_watchTimer, m_viewTimer, m_cacheTimer, m_folderTimer;
@@ -203,6 +209,28 @@ private:
     bool m_busy = false;
     double m_progress = 0;
     QString m_name;
+    std::atomic_bool m_cancel{false};
+    QThreadPool m_pool;
+};
+
+// حفظ مقطع من الفيديو: صورة وصوت من غير ما الجودة تقل، أو صوت بس.
+class Cutter : public QObject {
+    Q_OBJECT
+    Q_PROPERTY(bool busy READ busy NOTIFY changed)
+    Q_PROPERTY(double progress READ progress NOTIFY changed)
+public:
+    using QObject::QObject;
+    ~Cutter() override;
+    bool busy() const { return m_busy; }
+    double progress() const { return m_progress; }
+    Q_INVOKABLE void start(const QString &path, double from, double to, bool soundOnly);
+    Q_INVOKABLE void cancel() { m_cancel = true; }
+signals:
+    void changed();
+    void finished(const QString &file, const QString &error);
+private:
+    bool m_busy = false;
+    double m_progress = 0;
     std::atomic_bool m_cancel{false};
     QThreadPool m_pool;
 };
