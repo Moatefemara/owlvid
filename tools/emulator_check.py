@@ -627,16 +627,18 @@ def files():
 def files_playing():
     """The file is changed while it plays."""
     if SDK >= 30: sh("appops set %s MANAGE_EXTERNAL_STORAGE allow" % PKG)
-    def menu(what):
-        pause()
-        for _ in range(4):  # the buttons hide by themselves
+    def buttons():  # they hide by themselves
+        for _ in range(5):
             b = find("المزيد", wait=1, exact=True)
-            if b: tap(b); break
-            w, h = size(); sh("input tap %d %d" % (w // 4, h // 3)); time.sleep(.6)
+            if b: return b
+            w, h = size(); sh("input tap %d %d" % (w // 4, h // 3)); time.sleep(.4)
+    def menu(what):
+        pause(); b = buttons()
+        if b: tap(b)
         more(); more(); press("الاسم والمكان"); time.sleep(1); shot("120-playing-sheet"); press(what, exact=True); time.sleep(1)
     play(FILMS + "Taken.mp4", 5); menu("غيّر الاسم"); write("Playing"); shot("121-playing-rename"); press("احفظ", exact=True); time.sleep(3); resume(); time.sleep(2)
     a = media()[1]; m, im = moving(); shot("122-playing-renamed", im)
-    check("goes on after renaming", media()[0] == 3 and m > .2, "state %s movement %.2f" % (media()[0], m)); pause(); check("the player shows the new name", bool(find("Playing", wait=4)))
+    check("goes on after renaming", media()[0] == 3 and m > .2, "state %s movement %.2f" % (media()[0], m)); pause(); buttons(); check("the player shows the new name", bool(find("Playing", wait=4)))
     menu("انقله"); time.sleep(1); shot("123-playing-places"); b = seek_out("Trips", exact=True); tap(b) if b else None; time.sleep(4); resume(); time.sleep(2); m, im = moving()
     check("goes on after moving", media()[0] == 3 and m > .2 and there("/sdcard/Movies/Trips/Playing.mp4"), "state %s movement %.2f" % (media()[0], m))
     menu("امسحه"); press("امسح نهائي" if SDK < 30 else "امسح", exact=True); time.sleep(3)
@@ -656,6 +658,7 @@ def files_card():
         sh("sm partition %s public" % disk, timeout=120); time.sleep(8); vol = cards()
     if not check("a memory card in the emulator", bool(vol), disk + " " + sh("sm list-volumes all")): return
     card = "/storage/" + vol[0][2]
+    if there("/sdcard/Movies/Trips/Moon night.mp4"): sh("rm -rf /sdcard/Movies/Trips"); scan()
     f = FILMS + "Moon night.mp4"
     if not there(f): f = FILMS + MOON + ".mp4"
     name = f.split("/")[-1][:-4]; sub = there(f[:-4] + ".srt"); sum0 = md5(f)
@@ -671,14 +674,13 @@ def files_card():
     check("the place followed to the card", bool(pos) and paths().get(g) in dict(now) and dict(now)[paths()[g]] == dict(pos).get(pos[0][0]), "%s -> %s %s" % (pos, now, paths().get(g)))
     play(name, 5, True); check("plays from the card", media()[0] == 3)
     # stopping, and dying, in the middle of a big one
-    sh("cp '%s' /sdcard/Movies/Big.mp4; dd if=/dev/zero bs=1048576 count=420 >> /sdcard/Movies/Big.mp4" % g, timeout=200); scan(); big = md5("/sdcard/Movies/Big.mp4")
+    sh("cp '%s' /sdcard/Movies/Big.mp4; dd if=/dev/zero bs=1048576 count=600 >> /sdcard/Movies/Big.mp4" % g, timeout=200); scan(); big = md5("/sdcard/Movies/Big.mp4")
     def go():
         home("كل الفيديوهات"); sheet_of("Big"); press("انقله", exact=True); time.sleep(2); b = seek_out("Card films", exact=True); tap(b, wait=0)
-    go(); time.sleep(1.2); im = shot("132-progress"); w, h = size(); b = find("وقّف", wait=2, exact=True)
-    if b: tap(b)
+    w, h = size(); go(); time.sleep(.9); sh("input tap %d %d" % (w // 2, h * .93)); b = True  # «وقّف»; looking for it would take longer than the move
     time.sleep(3); left = sh("ls -a '%s/Movies/Card films'" % card)
     check("stopping leaves the video whole where it was", bool(b) and there("/sdcard/Movies/Big.mp4") and md5("/sdcard/Movies/Big.mp4") == big and "Big" not in left and ".part" not in left, left)
-    go(); time.sleep(1.6); sh("am force-stop " + PKG); left = sh("ls -a '%s/Movies/Card films'" % card); home(); time.sleep(3); after = sh("ls -a '%s/Movies/Card films'" % card)
+    go(); time.sleep(.5); shot("132-progress"); sh("am force-stop " + PKG); left = sh("ls -a '%s/Movies/Card films'" % card); home(); time.sleep(3); after = sh("ls -a '%s/Movies/Card films'" % card)
     check("the app dying in the middle loses nothing", ".part" in left and ".part" not in after and md5("/sdcard/Movies/Big.mp4") == big, left + " / " + after)
     sh("dd if=/dev/zero bs=1048576 count=700 >> /sdcard/Movies/Big.mp4", timeout=200); scan(); go(); time.sleep(3); shot("133-full")
     check("a full card says so", bool(find("المساحة الفاضية هناك مش كفاية", wait=4)) and there("/sdcard/Movies/Big.mp4"))
