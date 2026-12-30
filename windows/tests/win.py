@@ -173,6 +173,16 @@ def desktop():
     if e: u.PostMessageW(e[0][0], 0x10, 0, 0)
     # السلة
     c = V + "للحذف.mp4"; shutil.copy2(MOON, c); js("sys.trash(%s)" % json.dumps(c.replace("\\", "/"), ensure_ascii=False)); time.sleep(1); b = ps("(New-Object -ComObject Shell.Application).Namespace(10).Items()|%{$_.Name}"); ok("delete goes to the Recycle Bin", not os.path.exists(c) and "للحذف" in b, b[:200])
+    # تغيير الاسم من الكيبورد، والبرنامج يتقفل بالعافية في نص نقل
+    c = V + "للاسم.mp4"; shutil.copy2(MOON, c); qc = lambda p: json.dumps(p.replace("\\", "/"), ensure_ascii=False)
+    js("inPlayer=false; open('all'); library.rescan()"); jsu("!library.scanning"); js("pickOne(%s,0,false)" % qc(c)); front(h()); key(0x71); ok("F2 asks for the new name", jsu("dialog.opened", 4)); [key(x) for x in (0x41, 0x42, 0x43)]; shot("14b-rename"); key(0x0D); ok("typing and Enter renames", until(lambda: os.path.exists(V + "abc.mp4") and not os.path.exists(c), 8), os.listdir(V)); time.sleep(1); shot("14c-renamed")
+    js("mover.rename(%s,'للحذف 2')" % qc(V + "abc.mp4")); until(lambda: os.path.exists(V + "للحذف 2.mp4"), 8); js("pickOne(%s,0,false)" % qc(V + "للحذف 2.mp4")); front(h()); key(0x2E); ok("Delete asks first", jsu("dialog.opened", 4) and os.path.exists(V + "للحذف 2.mp4")); js("dialog.accept()"); ok("and then it goes to the Recycle Bin", until(lambda: not os.path.exists(V + "للحذف 2.mp4"), 8) and "للحذف 2" in ps("(New-Object -ComObject Shell.Application).Namespace(10).Items()|%{$_.Name}"))
+    if os.path.isdir("D:/"):
+        big = V + "كبير.mp4"; shutil.copy2(MOON, big)
+        with open(big, "ab") as g: [g.write(os.urandom(1 << 20) * 32) for _ in range(60)]
+        b0 = os.path.getsize(big); shutil.rmtree("D:/owl-kill", ignore_errors=True); js("mover.transfer([%s],'D:/owl-kill',true)" % qc(big)); jsu("mover.progress > .08", 20); subprocess.run(["taskkill", "/F", "/IM", "OWLVID-test.exe"], capture_output=True); time.sleep(1); half = os.listdir("D:/owl-kill")
+        subprocess.Popen([TEST]); connect(); time.sleep(3); ok("killed in the middle of a move: the video is whole, the half copy is cleaned", len(half) == 1 and half[0].endswith(".part") and not os.listdir("D:/owl-kill") and os.path.getsize(big) == b0, "%s -> %s" % (half, os.listdir("D:/owl-kill"))); os.remove(big)
+    js("playFile(%s)" % qc(NILE)); jsu("player.active && player.position > .3")
     # في الخلفية جنب الساعة
     js("goBackground()"); time.sleep(1.5); p = js("player.position"); time.sleep(1.2); ok("plays on beside the clock with the window hidden", not windows("OWLVID-test.exe") and js("sys.trayVisible") and js("player.position") > p + .7, js("player.position")); shot("15-background")
     subprocess.run([TEST], timeout=20); ok("opening it again brings the window back", until(lambda: windows("OWLVID-test.exe"), 8)); time.sleep(1.5); shot("16-back")
@@ -193,25 +203,27 @@ def removal():
     ok("and its registry entries", reg(UN, "DisplayName") is None and reg(r"Software\Classes\OWLVID.Video") is None and reg(r"Software\RegisteredApplications", "OWLVID") is None)
     ok("the videos stay", os.path.exists(E1) and os.path.exists(NILE))
 
-def upgrade():
-    old = built + "\\OWLVID-1.0.0.exe"
+def upgrade(v="1.0.0"):
+    old = built + "\\OWLVID-%s.exe" % v
     if not os.path.exists(old): return
     D = os.environ["APPDATA"] + "\\OWLVID\\owlvid.json"; shutil.rmtree(os.path.dirname(D), ignore_errors=True)
-    subprocess.Popen([old, "/S"]).wait(120); ok("1.0.0 is on the machine", os.path.exists(EXE), reg(UN, "DisplayVersion"))
-    subprocess.Popen([EXE, NILE]); until(lambda: windows("OWLVID.exe"), 30); time.sleep(12); shot("30-old"); subprocess.run([EXE, "--quit"], timeout=20); until(lambda: not running("OWLVID.exe"), 12); time.sleep(1)
+    subprocess.Popen([old, "/S"]).wait(120); ok(v + " is on the machine", os.path.exists(EXE) and reg(UN, "DisplayVersion") == v, reg(UN, "DisplayVersion"))
+    subprocess.Popen([EXE, NILE]); until(lambda: windows("OWLVID.exe"), 30); time.sleep(12); shot("30-old-" + v); subprocess.run([EXE, "--quit"], timeout=20); until(lambda: not running("OWLVID.exe"), 12); time.sleep(1)
     s = json.load(open(D, encoding="utf-8")); before = dict(s["positions"])
     s["lists"] = [{"id": "l1", "name": "سهرة قديمة", "items": [NILE.replace("\\", "/"), MOON.replace("\\", "/")]}]; s["settings"]["volume"] = 64; json.dump(s, open(D, "w", encoding="utf-8"), ensure_ascii=False)
     subprocess.Popen([EXE]); until(lambda: windows("OWLVID.exe"), 30); time.sleep(3)
-    subprocess.Popen([built + "\\OWLVID-Setup.exe", "/S"]).wait(120); ok("the new one installs over it while it is open", reg(UN, "DisplayVersion") not in (None, "1.0.0"), reg(UN, "DisplayVersion"))
-    subprocess.Popen([EXE]); ok("and opens", until(lambda: windows("OWLVID.exe"), 30)); time.sleep(8); shot("31-new"); subprocess.run([EXE, "--quit"], timeout=20); until(lambda: not running("OWLVID.exe"), 12); time.sleep(1)
+    subprocess.Popen([built + "\\OWLVID-Setup.exe", "/S"]).wait(120); ok("the new one installs over it while it is open", reg(UN, "DisplayVersion") not in (None, v), reg(UN, "DisplayVersion"))
+    subprocess.Popen([EXE]); ok("and opens", until(lambda: windows("OWLVID.exe"), 30)); time.sleep(8); shot("31-new-" + v); subprocess.run([EXE, "--quit"], timeout=20); until(lambda: not running("OWLVID.exe"), 12); time.sleep(1)
     n = json.load(open(D, encoding="utf-8")); ok("lists, places and settings are kept", before and all(k in n["positions"] for k in before) and n["lists"][0]["name"] == "سهرة قديمة" and len(n["lists"][0]["items"]) == 2 and n["settings"]["volume"] == 64, json.dumps(n, ensure_ascii=False)[:300])
+
+def upgrade2(): subprocess.Popen([INST + "\\uninstall.exe", "/S"]); until(lambda: not os.path.exists(EXE), 30); time.sleep(2); upgrade("2.0.0")
 
 def too_long(name):
     shot("stuck-" + name); say("FAIL %s got stuck" % name); say("WINDOWS: %d passed, %d failed" % (passed, failed + 1)); os._exit(1)
 try:
-    for step in (prepare, installer, shipped, functions, desktop, removal, upgrade):
+    for step in (prepare, installer, shipped, functions, desktop, removal, upgrade, upgrade2):
         say("== " + step.__name__)
-        w = threading.Timer(420, too_long, [step.__name__]); w.daemon = True; w.start()
+        w = threading.Timer(600, too_long, [step.__name__]); w.daemon = True; w.start()
         try: step()
         except Exception: ok(step.__name__ + " ran to its end", False, traceback.format_exc()[-900:]); shot("stopped-" + step.__name__)
         w.cancel()

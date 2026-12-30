@@ -129,6 +129,9 @@ static const QHash<QString, const char *> &icons()
         {"edgea", "<path class='s' d='M7 4.600v14.800M7 4.600h4M7 19.400h4'/><path class='f' d='M12.400 8.200v7.600l6.200-3.800z'/>"},
         {"edgeb", "<path class='s' d='M17 4.600v14.800M17 4.600h-4M17 19.400h-4'/><path class='f' d='M11.600 8.200v7.600L5.400 12z'/>"},
         {"subs2", "<rect class='s' x='3' y='4' width='18' height='16' rx='2.600'/><path class='s' d='M7 8.200h10M7 15.800h10M9 12h6'/>"},
+        {"move", "<path class='s' d='M20.400 18.500V9.400A1.800 1.800 0 0 0 18.600 7.600h-7.200L9.700 5.700a1.400 1.400 0 0 0-1-.4H5.400A1.800 1.800 0 0 0 3.600 7.100v11.400a1 1 0 0 0 1 1h14.800a1 1 0 0 0 1-1z'/><path class='s' d='M15.800 13.600H8.600M11.200 11l-2.700 2.600 2.700 2.600'/>"},
+        {"copy", "<rect class='s' x='8.600' y='8.600' width='11.600' height='11.600' rx='2.400'/><path class='s' d='M5.600 15.400A1.800 1.800 0 0 1 3.800 13.600V5.600a1.800 1.800 0 0 1 1.800-1.800h8a1.800 1.800 0 0 1 1.800 1.800'/>"},
+        {"select", "<rect class='s' x='3.800' y='3.800' width='16.400' height='16.400' rx='4.600'/><path class='s' d='M8 12.400l2.800 2.700L16 9.400'/>"},
         {"warn", "<path class='s' d='M12 4.200l8.800 15.200H3.200z'/><path class='s' d='M12 10v4.200'/><circle class='f' cx='12' cy='16.800' r='1.100'/>"},
     };
     return m;

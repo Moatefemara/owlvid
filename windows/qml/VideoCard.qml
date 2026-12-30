@@ -14,16 +14,21 @@ Item {
     required property bool seen
     required property string label
     property bool editing: false
+    property bool picking: false // في وضع الاختيار
+    property bool picked: false
     signal open()
     signal menu(real x, real y)
     signal move(int to)
     signal drop()
+    signal pick(bool range)
 
     Rectangle {
         anchors.fill: parent
         anchors.margins: 6
         radius: 16
-        color: m.containsMouse || dots.hovered ? T.surface : "transparent"
+        color: c.picked ? T.surface2 : m.containsMouse || dots.hovered || tick.containsMouse ? T.surface : "transparent"
+        border.width: c.picked ? 1.5 : 0
+        border.color: T.silver
         Behavior on color { ColorAnimation { duration: 120 } }
         Thumb {
             id: th
@@ -36,7 +41,7 @@ Item {
                 anchors.centerIn: parent
                 width: 48; height: 48; radius: 24
                 color: "#D90C0D0E"
-                opacity: m.containsMouse && !c.missing ? 1 : 0
+                opacity: m.containsMouse && !c.missing && !c.picking ? 1 : 0
                 scale: m.containsMouse ? 1 : 0.85
                 Behavior on opacity { NumberAnimation { duration: 130 } }
                 Behavior on scale { NumberAnimation { duration: 160; easing.type: Easing.OutBack } }
@@ -57,7 +62,7 @@ Item {
                     }
                 }
             }
-            Rectangle { visible: c.seen && c.progress === 0 && !c.missing && !(c.editing && m.containsMouse); width: 24; height: 24; radius: 12; color: T.silver; anchors { right: parent.right; top: parent.top; margins: 8 } Icon { anchors.centerIn: parent; name: "check"; size: 16; color: T.bg } }
+            Rectangle { visible: c.seen && c.progress === 0 && !c.missing && !c.picking && !(c.editing && m.containsMouse); width: 24; height: 24; radius: 12; color: T.silver; anchors { right: parent.right; top: parent.top; margins: 8 } Icon { anchors.centerIn: parent; name: "check"; size: 16; color: T.bg } }
             Rectangle {
                 LayoutMirroring.enabled: false
                 LayoutMirroring.childrenInherit: true
@@ -93,18 +98,36 @@ Item {
             cursorShape: Qt.PointingHandCursor
             onClicked: function(e) {
                 if (e.button === Qt.RightButton) { var p = mapToItem(null, e.x, e.y); c.menu(p.x, p.y) }
+                else if (c.picking || e.modifiers & (Qt.ControlModifier | Qt.ShiftModifier)) c.pick(!!(e.modifiers & Qt.ShiftModifier))
                 else if (!c.missing) c.open()
             }
         }
         IconBtn {
             id: dots
             anchors { right: parent.right; rightMargin: 4; top: th.bottom; topMargin: 5 }
+            visible: !c.picking
             icon: "more"; size: 32; iconSize: 18; dim: true
             tip: "المزيد"
             onClicked: { var p = mapToItem(null, 0, height); c.menu(p.x, p.y) }
         }
+        // خانة الاختيار: بتبان لما تقف على الفيديو
+        Rectangle {
+            LayoutMirroring.enabled: false
+            anchors { left: th.left; top: th.top; margins: 8 }
+            width: 28; height: 28; radius: 14
+            opacity: c.picking || m.containsMouse || tick.containsMouse ? 1 : 0
+            Behavior on opacity { NumberAnimation { duration: 110 } }
+            color: c.picked ? T.silver : "#B30B0B0C"
+            border.width: c.picked ? 0 : 1.6
+            border.color: tick.containsMouse ? T.text : T.grey
+            scale: c.picked ? 1.06 : 1
+            Behavior on scale { NumberAnimation { duration: 160; easing.type: Easing.OutBack } }
+            Icon { visible: c.picked; anchors.centerIn: parent; name: "check"; size: 18; color: T.bg }
+            MouseArea { id: tick; anchors { fill: parent; margins: -5 } hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: function(e) { c.pick(!!(e.modifiers & Qt.ShiftModifier)) } Accessible.role: Accessible.CheckBox; Accessible.name: "اختار " + c.name; Accessible.checked: c.picked }
+            Tip { on: tick.containsMouse; text: c.picked ? "شيله من الاختيار" : "اختاره" }
+        }
         Row {
-            visible: c.editing && (m.containsMouse || up.hovered || down.hovered || del.hovered)
+            visible: c.editing && !c.picking && (m.containsMouse || up.hovered || down.hovered || del.hovered)
             anchors { right: th.right; top: th.top; margins: 6 }
             spacing: 4
             Rectangle { width: 32; height: 32; radius: 16; color: "#D90C0D0E"; IconBtn { id: up; size: 32; iconSize: 17; icon: "up"; tip: "طلّعه لفوق"; onClicked: c.move(c.index - 1) } }

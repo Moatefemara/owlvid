@@ -19,6 +19,7 @@
 #include <QSettings>
 #include <QStandardPaths>
 #include <QSystemTrayIcon>
+#include <QThread>
 #include <QUrl>
 #ifdef Q_OS_WIN
 #include <windows.h>
@@ -143,6 +144,7 @@ static const Bind kBinds[] = {
     {Qt::Key_D, 0, "night", 0}, {Qt::Key_Z, 0, "mark", 0}, {Qt::Key_X, 0, "clip", 0}, {Qt::Key_Y, 0, "nightsound", 0}, {Qt::Key_W, 0, "sleep", 0}, {Qt::Key_Q, 0, "queue", 0}, {Qt::Key_E, 0, "tune", 0}, {Qt::Key_L, Qt::ControlModifier, "lock", 0},
     {Qt::Key_Plus, Qt::ControlModifier, "zoom", 1.15}, {Qt::Key_Equal, Qt::ControlModifier, "zoom", 1.15}, {Qt::Key_Minus, Qt::ControlModifier, "zoom", 1 / 1.15}, {Qt::Key_0, Qt::ControlModifier, "zoom", 0},
     {Qt::Key_O, Qt::ControlModifier, "open", 0}, {Qt::Key_F, Qt::ControlModifier, "search", 0}, {Qt::Key_F1, 0, "help", 0}, {Qt::Key_F5, 0, "rescan", 0},
+    {Qt::Key_F2, 0, "rename", 0}, {Qt::Key_Delete, 0, "delete", 0}, {Qt::Key_A, Qt::ControlModifier, "pickall", 0},
 };
 
 // المفتاح نفسه مش الحرف، عشان الاختصارات تشتغل والكيبورد على العربي.
@@ -234,7 +236,23 @@ void System::reveal(const QString &path)
     QDesktopServices::openUrl(QUrl::fromLocalFile(i.isDir() ? path : i.absolutePath()));
 }
 
-bool System::trash(const QString &path) { return QFile::moveToTrash(path); }
+bool System::trash(const QString &path)
+{
+    // المشغّل أو الصورة المصغّرة ممكن يكونوا لسه سايبين الملف حالًا
+    for (int i = 0; i < 8; i++) {
+        if (QFile::moveToTrash(path)) return true;
+        if (!QFileInfo::exists(path)) return false;
+        QThread::msleep(120);
+    }
+    return false;
+}
+
+bool System::erase(const QString &path) { return QFile::remove(path); }
+
+QString System::pickTarget(const QString &start)
+{
+    return QFileDialog::getExistingDirectory(nullptr, QStringLiteral("اختار المكان"), start.isEmpty() ? QStandardPaths::writableLocation(QStandardPaths::MoviesLocation) : start);
+}
 
 void System::openLicenses() { QDesktopServices::openUrl(QUrl::fromLocalFile(QCoreApplication::applicationDirPath() + "/licenses")); }
 

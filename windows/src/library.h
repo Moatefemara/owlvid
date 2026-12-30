@@ -89,6 +89,7 @@ public:
     Q_INVOKABLE bool exists(const QString &path) const;
     Q_INVOKABLE bool isSubtitleFile(const QString &path) const { return isSubtitle(path); }
     Q_INVOKABLE void dropFile(const QString &path);
+    void follow(const QString &from, const QString &to);
     void learned(const QString &path, double duration, int w, int h, bool ok);
 
     static bool isVideo(const QString &path);

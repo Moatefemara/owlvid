@@ -1,3 +1,4 @@
+#include "files.h"
 #include "library.h"
 #include "player.h"
 #include "store.h"
@@ -97,6 +98,13 @@ int main(int argc, char **argv)
         Player player(&store);
         {
             Preview preview;
+            Mover mover;
+            QObject::connect(&mover, &Mover::moved, &player, [&](const QString &from, const QString &to, bool reopen) {
+                preview.clear(); // عشان ميفضلش ماسك الملف القديم
+                player.follow(from, to, reopen);
+                store.follow(from, to);
+                library.follow(from, to);
+            });
             qmlRegisterType<Eye>("Owlvid", 1, 0, "Eye");
             qmlRegisterType<VideoItem>("Owlvid", 1, 0, "VideoItem");
             QQmlApplicationEngine engine;
@@ -111,6 +119,7 @@ int main(int argc, char **argv)
             c->setContextProperty("preview", &preview);
             c->setContextProperty("extractor", &extractor);
             c->setContextProperty("cutter", &cutter);
+            c->setContextProperty("mover", &mover);
             engine.load(QUrl("qrc:/qml/Main.qml"));
             if (engine.rootObjects().isEmpty()) return 1;
             auto *w = qobject_cast<QQuickWindow *>(engine.rootObjects().constFirst());

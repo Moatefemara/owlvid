@@ -20,6 +20,23 @@ ApplicationWindow {
     property bool onTop: false
     property bool inTray: false
     property real dim: 0
+    // اختيار أكتر من فيديو
+    property bool picking: false
+    property var picked: []
+    property int pickedLast: -1
+    onPageChanged: endPick()
+    onInPlayerChanged: endPick()
+    function endPick() { picking = false; picked = []; pickedLast = -1 }
+    function pickOne(path, i, range) {
+        var l = picked.slice()
+        if (range && pickedLast >= 0) {
+            var v = library.viewPaths()
+            for (var k = Math.min(i, pickedLast); k <= Math.max(i, pickedLast); k++) if (v[k] && l.indexOf(v[k]) < 0) l.push(v[k])
+        } else { var at = l.indexOf(path); if (at < 0) l.push(path); else l.splice(at, 1) }
+        picked = l
+        pickedLast = i
+        picking = true
+    }
     property point pointer: Qt.point(width / 2, height / 2)
     readonly property bool awake: visible && visibility !== Window.Minimized
     property var before: ({})
@@ -60,6 +77,7 @@ ApplicationWindow {
 
     // ---------- التنقل ----------
     function open(where) {
+        endPick()
         if (where === "all" || where === "recent") { library.show(where); page = "library"; lib.toTop() }
         else page = where
         lib.clearSearch()
@@ -163,6 +181,11 @@ ApplicationWindow {
             dialog.confirm("تقفل والمقطع لسه بيتحفظ؟", "المقطع اللي بيتحفظ دلوقتي مش هيكمل.", "اقفل", function() { cutter.cancel(); win.quit() })
             return
         }
+        if (mover.busy) {
+            e.accepted = false
+            dialog.confirm("تقفل والملفات لسه بتتنقل؟", "اللي لسه مخلصش هيفضل مكانه سليم.", "اقفل", function() { mover.cancel(); win.quit() })
+            return
+        }
         if (extractor.busy) {
             e.accepted = false
             dialog.confirm("تقفل واستخراج الصوت شغّال؟", "ملف الصوت اللي بيتعمل دلوقتي مش هيكمل.", "اقفل", function() { extractor.cancel(); win.quit() })
@@ -192,8 +215,11 @@ ApplicationWindow {
         case "search": if (inPlayer) return; if (page === "settings") page = "library"; lib.focusSearch(); return
         case "help": help(); return
         case "rescan": library.rescan(); return
+        case "rename": case "delete": if (repeated) return; { var on = inPlayer ? [player.path] : picked; if (!on.length || !on[0]) return; if (name === "delete") remove(on); else if (on.length === 1) rename(on[0]) } return
+        case "pickall": if (inPlayer || page !== "library") return; picked = library.viewPaths(); picking = picked.length > 0; return
         case "escape":
             if (menu.opened) menu.close()
+            else if (picking) endPick()
             else if (pl.panel) pl.panel = ""
             else if (pl.clipBar.on) pl.clipBar.stop()
             else if (visibility === Window.FullScreen) full(false)
@@ -288,6 +314,7 @@ ApplicationWindow {
             {t: "استخرج الصوت", icon: "music", act: function() { extract(player.path) }},
             {t: "ضيف لقايمة تشغيل", icon: "list", act: function() { listMenu([player.path], g.x, g.y) }},
             {t: "صوت بس في الخلفية", icon: "headphones", act: goBackground},
+            {t: "الاسم والمكان", icon: "edit", act: function() { menu.show([{title: player.name}].concat(fileItems([player.path], g.x, g.y), [{sep: true}, {t: "امسحه", icon: "trash", note: "Delete", act: function() { remove([player.path]) }}]), g.x, g.y, 250) }},
             {t: "افتح مكان الملف", icon: "folder", act: function() { sys.reveal(player.path) }}
         ], g.x, g.y, 250)
     }
@@ -300,17 +327,58 @@ ApplicationWindow {
         l.push({t: "ضيف لقايمة تشغيل", icon: "list", act: function() { listMenu([path], x, y) }})
         l.push(store.seen(path) ? {t: "علّم إنك لسه مشوفتوش", icon: "hide", act: function() { store.setSeen(path, false) }} : {t: "علّم إنك شفته", icon: "check", act: function() { store.setSeen(path, true) }})
         if (inList) l.push({t: "شيله من القايمة", icon: "close", act: function() { store.removeFromList(library.key, index) }})
+        l = l.concat([{sep: true}], fileItems([path], x, y))
+        l.push({t: "اختار معاه فيديوهات تانية", icon: "select", act: function() { pickOne(path, index, false) }})
         l.push({sep: true}, {t: "استخرج الصوت", icon: "music", act: function() { extract(path) }},
             {t: "افتح مكان الملف", icon: "folder", act: function() { sys.reveal(path) }},
             {t: "تفاصيل", icon: "info", act: function() { info.show(d) }})
         if (library.section === "recent") l.push({t: "شيله من السجل", icon: "clock", act: function() { store.forget(path) }})
-        l.push({sep: true}, {t: "امسح الفيديو", icon: "trash", act: function() {
-            dialog.confirm("تمسح الفيديو ده؟", d.name + "\n\nهيروح سلة المحذوفات، وتقدر ترجّعه منها.", "امسح", function() {
-                if (player.path === path) closePlayer()
-                later.run(function() { if (sys.trash(path)) { library.dropFile(path); store.forget(path); toast("الفيديو راح سلة المحذوفات", "trash") } else toast("مقدرتش أمسحه، ممكن يكون مفتوح في برنامج تاني", "warn") })
-            })
-        }})
+        l.push({sep: true}, {t: "امسح الفيديو", icon: "trash", note: "Delete", act: function() { remove([path]) }})
         menu.show(l, x, y)
+    }
+    // ---------- الملفات نفسها ----------
+    function rename(path) {
+        if (mover.busy) { toast("استنى اللي شغّال يخلص الأول", "info"); return }
+        var was = nameOf(path)
+        dialog.text("غيّر اسم الفيديو", was, "احفظ الاسم", function(n) { if (n !== was) mover.rename(path, n) }, function(n) {
+            var c = mover.cleanName(n), dir = path.slice(0, path.length - leaf(path).length - 1), ext = leaf(path).slice(was.length)
+            if (!c) return "اكتب اسم للفيديو"
+            return c.toLowerCase() !== was.toLowerCase() && library.exists(dir + "/" + c + ext) ? "فيه فيديو تاني بالاسم ده في نفس الفولدر" : ""
+        }, 180)
+    }
+    // المكان: فولدرات المكتبة، وفولدر جديد، وأي مكان تاني
+    function placesMenu(paths, move, x, y) {
+        if (mover.busy) { toast("استنى اللي شغّال يخلص الأول", "info"); return }
+        var from = paths[0].slice(0, paths[0].length - leaf(paths[0]).length - 1), one = paths.every(function(p) { return p.slice(0, p.length - leaf(p).length - 1) === from })
+        var home = library.roots.length ? library.roots[0] : from
+        var l = [{title: move ? "انقله لفين؟" : "انسخه لفين؟"},
+            {t: "فولدر جديد", icon: "add", act: function() { dialog.text("فولدر جديد", "", "اعمله وكمّل", function(n) { mover.transfer(paths, home + "/" + mover.cleanName(n), move) }, function(n) { return !mover.cleanName(n) ? "اكتب اسم للفولدر" : mover.folderFree(home, mover.cleanName(n)) ? "" : "فيه فولدر بالاسم ده" }, 100) }},
+            {t: "اختار مكان تاني", icon: "screen", act: function() { later.run(function() { var d = sys.pickTarget(from); if (d) mover.transfer(paths, d, move) }) }}, {sep: true}]
+        library.folders.slice(0, 40).forEach(function(f) { if (!(move && one && f.path === from)) l.push({t: f.name, icon: "folder", note: "" + f.count, act: function() { mover.transfer(paths, f.path, move) }}) })
+        menu.show(l, x, y, 260)
+    }
+    function remove(paths) {
+        var many = paths.length > 1
+        dialog.confirm(many ? "تمسح " + T.videos(paths.length) + "؟" : "تمسح الفيديو ده؟", (many ? "" : nameOf(paths[0]) + "\n\n") + (many ? "هيروحوا سلة المحذوفات، وتقدر ترجّعهم منها." : "هيروح سلة المحذوفات، وتقدر ترجّعه منها."), "امسح", function() {
+            if (paths.indexOf(player.path) >= 0) closePlayer()
+            preview.clear()
+            later.run(function() {
+                var left = paths.filter(function(p) { if (!sys.trash(p) && library.exists(p)) return true; forgetFile(p); return false }), n = paths.length - left.length
+                endPick()
+                if (n) toast(n === 1 ? "الفيديو راح سلة المحذوفات" : T.videos(n) + " راحوا سلة المحذوفات", "trash")
+                if (left.length) dialog.confirm("مش هينفع يروح السلة", (left.length === 1 ? nameOf(left[0]) : T.videos(left.length)) + "\n\nالمكان ده مفيهوش سلة محذوفات، أو الملف مفتوح في برنامج تاني. لو مسحته دلوقتي المسح هيبقى نهائي ومش هيرجع.", "امسح نهائي", function() {
+                    var bad = left.filter(function(p) { if (!sys.erase(p) && library.exists(p)) return true; forgetFile(p); return false })
+                    if (bad.length) toast("ويندوز رفض المسح، ممكن الملف يكون مفتوح في برنامج تاني", "warn")
+                    else toast("اتمسح نهائي", "trash")
+                })
+            })
+        })
+    }
+    function forgetFile(p) { library.dropFile(p); store.forget(p) }
+    function fileItems(paths, x, y) {
+        return [{t: "غيّر الاسم", icon: "edit", note: "F2", act: function() { rename(paths[0]) }},
+            {t: "انقله لفولدر تاني", icon: "move", act: function() { placesMenu(paths, true, x, y) }},
+            {t: "انسخه لفولدر تاني", icon: "copy", act: function() { placesMenu(paths, false, x, y) }}]
     }
     function listMenu(paths, x, y) {
         menu.show([{title: "ضيف لقايمة تشغيل"}, {t: "قايمة جديدة", icon: "add", act: function() { newList(paths) }}].concat(store.lists.map(function(l) {
@@ -391,6 +459,35 @@ ApplicationWindow {
         Timer { id: ht; interval: hudBox.bare ? 420 : 1100; onTriggered: hudBox.opacity = 0 }
     }
 
+    // اللي متختار، والحاجات اللي تتعمل فيه
+    Rectangle {
+        id: pickBar
+        readonly property bool on: win.picking && !win.inPlayer && win.page === "library"
+        z: 5
+        visible: opacity > 0
+        opacity: on ? 1 : 0
+        width: pr.width + 28; height: 58; radius: 20
+        color: "#F51F2225"; border.color: T.leadLight
+        x: (parent.width - sideBar.width - width) / 2
+        y: parent.height - (on ? height + (player.active ? 214 : 20) : 0)
+        Behavior on opacity { NumberAnimation { duration: 140 } }
+        Behavior on y { NumberAnimation { duration: 240; easing.type: Easing.OutBack } }
+        Row {
+            id: pr
+            LayoutMirroring.enabled: true
+            LayoutMirroring.childrenInherit: true
+            anchors.centerIn: parent
+            spacing: 8
+            Txt { text: win.picked.length ? "اخترت " + T.videos(win.picked.length) : "اختار الفيديوهات"; font.weight: Font.Medium; anchors.verticalCenter: parent.verticalCenter; rightPadding: 6; leftPadding: 6 }
+            Btn { small: true; text: win.picked.length === library.videos.count ? "ولا واحد" : "الكل"; anchors.verticalCenter: parent.verticalCenter; onClicked: win.picked = win.picked.length === library.videos.count ? [] : library.viewPaths() }
+            Btn { id: pm; small: true; enabled: win.picked.length > 0; icon: "move"; text: "انقل"; anchors.verticalCenter: parent.verticalCenter; onClicked: { var q = mapToItem(null, 0, 0); win.placesMenu(win.picked, true, q.x, q.y - 8) } }
+            Btn { small: true; enabled: win.picked.length > 0; icon: "copy"; text: "انسخ"; anchors.verticalCenter: parent.verticalCenter; onClicked: { var q = mapToItem(null, 0, 0); win.placesMenu(win.picked, false, q.x, q.y - 8) } }
+            Btn { small: true; enabled: win.picked.length > 0; icon: "list"; text: "ضيف لقايمة"; anchors.verticalCenter: parent.verticalCenter; onClicked: { var q = mapToItem(null, 0, 0); win.listMenu(win.picked, q.x, q.y - 8) } }
+            Btn { small: true; enabled: win.picked.length > 0; icon: "trash"; text: "امسح"; anchors.verticalCenter: parent.verticalCenter; onClicked: win.remove(win.picked) }
+            IconBtn { size: 36; iconSize: 17; icon: "close"; dim: true; tip: "اقفل الاختيار"; anchors.verticalCenter: parent.verticalCenter; onClicked: win.endPick() }
+        }
+    }
+
     // إشعارات تحت على الشمال، ومعاها استخراج الصوت
     Column {
         id: toasts
@@ -400,7 +497,7 @@ ApplicationWindow {
         z: 7
         visible: !win.isMini
         spacing: 8
-        anchors { left: parent.left; bottom: parent.bottom; leftMargin: !win.inPlayer && player.active ? 356 : 20; bottomMargin: !win.inPlayer ? 20 : player.upNext ? 232 : pl.clipBar.on ? 186 : 122 }
+        anchors { left: parent.left; bottom: parent.bottom; leftMargin: !win.inPlayer && player.active ? 356 : 20; bottomMargin: !win.inPlayer ? (pickBar.on ? player.active ? 286 : 92 : 20) : player.upNext ? 232 : pl.clipBar.on ? 186 : 122 }
         Behavior on anchors.bottomMargin { NumberAnimation { duration: 180 } }
         Repeater {
             model: ListModel { id: model }
@@ -435,6 +532,16 @@ ApplicationWindow {
             Txt { text: "بحفظ المقطع"; font.pixelSize: 14; anchors { left: ci.right; leftMargin: 10; verticalCenter: ci.verticalCenter } }
             IconBtn { size: 30; iconSize: 14; icon: "close"; dim: true; tip: "الغي"; anchors { right: parent.right; rightMargin: 9; verticalCenter: ci.verticalCenter } onClicked: cutter.cancel() }
             Rectangle { LayoutMirroring.enabled: false; LayoutMirroring.childrenInherit: true; anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 16; bottomMargin: 14 } height: 4; radius: 2; color: T.lead; Rectangle { height: 4; radius: 2; color: T.silver; width: parent.width * cutter.progress } }
+        }
+        Rectangle {
+            visible: mover.showing
+            width: 330; height: 66; radius: 14; color: "#F51F2225"; border.color: T.leadLight
+            LayoutMirroring.enabled: true
+            LayoutMirroring.childrenInherit: true
+            Icon { id: mi; name: "move"; size: 20; color: T.silver; anchors { left: parent.left; leftMargin: 16; top: parent.top; topMargin: 14 } }
+            Txt { text: mover.label; elide: Text.ElideRight; font.pixelSize: 14; anchors { left: mi.right; leftMargin: 10; right: mc.left; rightMargin: 6; verticalCenter: mi.verticalCenter } }
+            IconBtn { id: mc; size: 30; iconSize: 14; icon: "close"; dim: true; tip: "وقّف"; anchors { right: parent.right; rightMargin: 9; verticalCenter: mi.verticalCenter } onClicked: mover.cancel() }
+            Rectangle { LayoutMirroring.enabled: false; LayoutMirroring.childrenInherit: true; anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 16; bottomMargin: 14 } height: 4; radius: 2; color: T.lead; Rectangle { height: 4; radius: 2; color: T.silver; width: parent.width * mover.progress } }
         }
         Rectangle {
             visible: extractor.busy
@@ -504,6 +611,21 @@ ApplicationWindow {
         function onAutoNext(name) { win.hud("next", "التالي: " + name) }
         function onSubtitleLoaded(name) { win.hud("subs", "الترجمة اتفتحت") }
         function onSubtitleFailed() { win.toast("الملف ده مش ترجمة أقدر أقراها", "warn") }
+    }
+    Connections {
+        target: mover
+        function onFinished(r) {
+            win.endPick()
+            var many = r.asked > 1, back = function() { mover.putBack(r.done) }
+            if (r.kind === "rename") { if (r.same) return; if (r.why) dialog.confirm("الاسم متغيّرش", r.why, "تمام", null); else toast("الاسم اتغيّر", "edit", "رجّعه", back); return }
+            if (r.kind === "back") { r.failed ? toast(r.why, "warn") : toast("رجع زي ما كان", "check"); return }
+            var move = r.kind === "move", done = (move ? "اتنقل " : "اتنسخ ") + (many ? T.videos(r.count) + " " : "") + "لـ " + r.leaf
+            if (r.failed) { dialog.confirm(r.count ? "مش كله اتنقل".replace("اتنقل", move ? "اتنقل" : "اتنسخ") : "متكمّلش", (r.count ? done + "\n\n" : "") + r.why, "تمام", null); return }
+            if (r.stopped) { toast(r.count ? done + "، والباقي فضل مكانه" : move ? "وقفت، والفيديو فضل مكانه" : "وقفت، ومفيش حاجة اتنسخت", "info"); return }
+            if (r.renamed) done += "، باسم مختلف لأن الاسم كان موجود"
+            if (move && !r.crossed && r.done.length) toast(done, "move", "رجّعه", back)
+            else toast(done, move ? "move" : "copy", "افتح مكانه", function() { sys.reveal(r.dir) })
+        }
     }
     Connections {
         target: extractor

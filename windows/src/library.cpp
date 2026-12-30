@@ -559,6 +559,32 @@ void Library::dropFile(const QString &path)
     m_cacheTimer.start();
 }
 
+void Library::follow(const QString &from, const QString &to)
+{
+    Video v = lookup(from);
+    const bool known = m_all.remove(from) || m_outside.remove(from);
+    QFileInfo i(to);
+    v.path = i.absoluteFilePath();
+    v.name = i.completeBaseName();
+    v.folder = i.absolutePath();
+    v.size = i.size();
+    v.mtime = i.lastModified().toSecsSinceEpoch();
+    bool inside = false;
+    for (const QString &r : roots()) inside |= v.path.startsWith(r.endsWith('/') ? r : r + '/');
+    if (known) (inside && isVideo(to) ? m_all : m_outside).insert(v.path, v);
+    m_probeQueue.replaceInStrings(from, to);
+    rebuildFolders();
+    if (m_section == "series" && !std::any_of(m_series.cbegin(), m_series.cend(), [this](const Show &s) { return s.key == m_key; })) {
+        // اسم المسلسل نفسه اتغيّر
+        m_section = "all";
+        m_key.clear();
+        for (const Show &s : std::as_const(m_series)) if (s.episodes.contains(v.path)) { m_section = "series"; m_key = s.key; }
+    }
+    rebuildView();
+    m_cacheTimer.start();
+    m_watchTimer.start(); // نبص تاني بهدوء: ممكن يكون فولدر جديد
+}
+
 void Library::loadCache()
 {
     QFile f(Store::dir() + "/library.json");

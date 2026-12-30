@@ -125,8 +125,42 @@ ok("its size fits 192 kbps", os.path.exists(m) and 2.0e6 < os.path.getsize(m) < 
 play(m); ok("the MP3 plays, right length", until(playing + " && Math.abs(player.duration-96)<1"), js("player.duration")); js("closePlayer()")
 js("extractor.start(%s)" % q(X + "فيديو 4K.mkv")); time.sleep(1.5); shot("no-sound"); ok("a video with no sound leaves no file behind", not os.path.exists(home + "/Music/OWLVID/فيديو 4K.mp3"))
 js("open('settings')"); shot("settings"); js("help()"); shot("shortcuts"); js("helpBox.close()"); js("info.show(library.details(%s))" % q(F + "ليلة القمر.mp4")); shot("details"); js("info.close()")
-if js("sys.windows"):
-    pass
+# الملفات نفسها: اسم ونقل ونسخ ومسح
+import hashlib, shutil
+def md5(p): return hashlib.md5(open(p, "rb").read()).hexdigest()
+def idle(t=60): return until("!mover.busy", t)
+D = V + "للتجربة/"; os.makedirs(D); shutil.copy2(F + "ليلة القمر.mp4", D + "قديم.mp4"); shutil.copy2(F + "ليلة القمر.srt", D + "قديم.ar.srt"); shutil.copy2(F + "ليلة القمر.mp4", D + "محجوز.mp4"); keep = md5(D + "قديم.mp4")
+js("library.rescan()"); until("!library.scanning"); js("open('all')"); play(D + "قديم.mp4"); until(playing); js("player.seek(31)"); time.sleep(.8); js("act('mark',0)"); js("player.setPaused(true)"); time.sleep(.3); at = js("player.position")
+lid = js("store.newList('ملفات', [%s])" % q(D + "قديم.mp4")); js("inPlayer=false"); time.sleep(.3)
+js("videoMenu(%s,0,false,500,120)" % q(D + "قديم.mp4")); shot("file-menu"); js("menu.close()"); js("rename(%s)" % q(D + "قديم.mp4")); js("dialog.contentItem"); shot("rename")
+js("dialog.close()"); js("mover.rename(%s,'اسم: جديد؟')" % q(D + "قديم.mp4")); ok("rename", idle() and os.path.exists(D + "اسم جديد؟.mp4") and not os.path.exists(D + "قديم.mp4"), os.listdir(D)); shot("renamed")
+N = D + "اسم جديد؟"; ok("its subtitle too", os.path.exists(N + ".ar.srt") and not os.path.exists(D + "قديم.ar.srt")); ok("nothing inside changed", md5(N + ".mp4") == keep)
+ok("the open video, its place, marks and list follow", js("player.path") == N + ".mp4" and js("player.marks.length") == 1 and js("store.marks(%s).length" % q(N + ".mp4")) == 1 and js("library.show('list',%s); library.viewPaths()[0]" % q(lid)) == N + ".mp4", js("player.path")); js("open('all')")
+js("player.setPaused(false)"); time.sleep(1.2); ok("it goes on playing", js("player.position") > at + .4 and js("player.error") == "", js("player.position"))
+js("mover.rename(%s,'محجوز')" % q(N + ".mp4")); idle(); time.sleep(.4); ok("a taken name is refused, nothing lost", js("dialog.opened") and os.path.exists(N + ".mp4") and md5(D + "محجوز.mp4") == keep); shot("taken"); js("dialog.close()")
+T1 = V + "رحلات جديدة"; js("mover.transfer([%s],%s,true)" % (q(N + ".mp4"), q(T1))); idle(); M = T1 + "/اسم جديد؟"; ok("move to a new folder with its subtitle", os.path.exists(M + ".mp4") and os.path.exists(M + ".ar.srt") and not os.path.exists(N + ".mp4") and not os.path.exists(N + ".ar.srt")); shot("moved")
+time.sleep(.6); p = js("player.position"); time.sleep(1); ok("still playing after the move", js("player.path") == M + ".mp4" and js("player.position") > p + .4)
+js("mover.putBack([{from:%s,to:%s}])" % (q(N + ".mp4"), q(M + ".mp4"))); idle(); ok("undo a move", os.path.exists(N + ".mp4") and not os.path.exists(M + ".mp4"))
+js("mover.transfer([%s,%s],%s,false)" % (q(N + ".mp4"), q(D + "محجوز.mp4"), q(T1))); idle(); ok("copy several", md5(M + ".mp4") == keep == md5(T1 + "/محجوز.mp4") and os.path.exists(N + ".mp4") and os.path.exists(D + "محجوز.mp4"))
+js("mover.transfer([%s],%s,false)" % (q(N + ".mp4"), q(T1))); idle(); ok("a copy never replaces a file", os.path.exists(M + " (2).mp4") and md5(M + ".mp4") == keep, os.listdir(T1)); shot("copied-again")
+other = "D:/owl-test" if os.name == "nt" else "/dev/shm/owl-test"; shutil.rmtree(other, ignore_errors=True)
+js("player.seek(40)"); time.sleep(.8); js("mover.transfer([%s],%s,true)" % (q(N + ".mp4"), q(other))); idle(); O = other + "/اسم جديد؟.mp4"
+ok("move to another disk, byte for byte", os.path.exists(O) and md5(O) == keep and not os.path.exists(N + ".mp4"), os.listdir(other)); ok("no half copies left", not [x for x in os.listdir(other) if x.endswith(".part")])
+ok("the player goes on from the new place", until("player.path === %s && player.position > 39.5 && player.position < 46 && !player.loading" % q(O), 8), js("player.path + ' ' + player.position")); ok("marks came along", js("player.marks.length") == 1); js("closePlayer()")
+big = D + "كبير.mp4"; shutil.copy2(D + "محجوز.mp4", big)
+with open(big, "ab") as g: [g.write(os.urandom(1 << 20) * 16) for _ in range(60)]
+b0 = os.path.getsize(big); js("mover.transfer([%s],%s,true)" % (q(big), q(other))); until("mover.progress > 0.05", 20); shot("moving"); js("mover.cancel()"); idle(); ok("stopping leaves the video where it was", os.path.getsize(big) == b0 and os.listdir(other) == ["اسم جديد؟.mp4"], os.listdir(other)); shot("stopped")
+with open(D + "ضخم.mp4", "wb") as g:
+    if os.name == "nt": subprocess.run(["fsutil", "sparse", "setflag", (D + "ضخم.mp4").replace("/", "\\")], capture_output=True)
+    g.write(open(D + "محجوز.mp4", "rb").read()); g.truncate(9 << 40)
+js("mover.transfer([%s],%s,false)" % (q(D + "ضخم.mp4"), q(other))); idle(); ok("a full disk is said at once", "المساحة" in str(js("dialog.message")) and os.listdir(other) == ["اسم جديد؟.mp4"], js("dialog.message")); shot("full-disk"); js("dialog.close()"); os.remove(D + "ضخم.mp4"); os.remove(big)
+if os.name == "nt":
+    g = open(D + "محجوز.mp4", "rb"); js("mover.rename(%s,'ممسوك')" % q(D + "محجوز.mp4")); idle(); g.close(); ok("a file another program holds is left alone", "مفتوح" in str(js("dialog.message")) and md5(D + "محجوز.mp4") == keep, js("dialog.message")); js("dialog.close()")
+    js("mover.rename(%s,'CON')" % q(D + "محجوز.mp4")); idle(); ok("a name Windows forbids is mended", os.path.exists(D + "CON_.mp4"), os.listdir(D)); js("mover.rename(%s,'محجوز')" % q(D + "CON_.mp4")); idle()
+js("library.rescan()"); until("!library.scanning"); js("library.show('folder',%s); page='library'" % q(T1)); time.sleep(.4); js("pickOne(library.viewPaths()[0],0,false); pickOne(library.viewPaths()[2],2,true)"); ok("select a range", js("picked.length") == 3 and js("picking")); shot("picking"); js("placesMenu(picked,true,300,500)"); shot("places"); js("menu.close()")
+n0 = len([x for x in os.listdir(T1) if x.endswith(".mp4")]); js("remove(picked)"); shot("delete-several"); js("dialog.accept()"); time.sleep(3); left = [x for x in os.listdir(T1) if x.endswith(".mp4")]; ok("delete several", n0 == 3 and not left, left); shot("deleted")
+if js("dialog.opened"): js("dialog.close()")
+js("act('escape',0); store.removeList(%s)" % q(lid)); shutil.rmtree(other, ignore_errors=True); shutil.rmtree(D, ignore_errors=True); shutil.rmtree(T1, ignore_errors=True); js("library.rescan()"); until("!library.scanning")
 js("open('all')")
 say("%d passed, %d failed" % (passed, failed))
 sys.exit(1 if failed else 0)

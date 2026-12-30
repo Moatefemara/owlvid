@@ -121,6 +121,27 @@ void Store::setMarks(const QString &path, const QVariantList &marks)
     touch();
 }
 
+void Store::follow(const QString &from, const QString &to)
+{
+    for (QJsonObject *o : {&m_positions, &m_marks})
+        if (o->contains(from)) { o->insert(to, o->value(from)); o->remove(from); }
+    bool any = false;
+    for (int i = 0; i < m_lists.size(); i++) {
+        QJsonObject l = m_lists[i].toObject();
+        QJsonArray items = l["items"].toArray();
+        bool here = false;
+        for (int k = 0; k < items.size(); k++) if (items[k].toString() == from) { items[k] = to; here = true; }
+        if (!here) continue;
+        l["items"] = items;
+        m_lists[i] = l;
+        any = true;
+    }
+    touch();
+    flush(); // الملف اتحرّك خلاص، فالحفظ ميستناش
+    if (any) emit listsChanged();
+    emit lastChanged();
+}
+
 void Store::forget(const QString &path)
 {
     m_positions.remove(path);

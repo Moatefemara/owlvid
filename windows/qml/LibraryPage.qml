@@ -61,7 +61,7 @@ Item {
                 TextInput {
                     id: field
                     anchors { left: si.right; right: clr.left; leftMargin: 9; rightMargin: 4; verticalCenter: parent.verticalCenter }
-                    horizontalAlignment: TextInput.AlignRight
+                    horizontalAlignment: TextInput.AlignLeft // الواجهة معكوسة، فبتطلع يمين
                     color: T.text
                     selectionColor: T.leadLight
                     font.family: T.font
@@ -73,6 +73,12 @@ Item {
                     Connections { target: library; function onViewChanged() { if (!library.query && field.text) field.text = "" } }
                 }
                 IconBtn { id: clr; size: 30; iconSize: 15; icon: "close"; visible: field.text !== ""; tip: "امسح البحث"; anchors { right: parent.right; rightMargin: 4; verticalCenter: parent.verticalCenter } onClicked: p.clearSearch() }
+            }
+            IconBtn {
+                visible: p.mode === "library" && library.videos.count > 0
+                icon: "select"; tip: "اختار أكتر من فيديو"; on: win.picking
+                anchors.verticalCenter: parent.verticalCenter
+                onClicked: win.picking ? win.endPick() : win.picking = true
             }
             IconBtn {
                 id: sortBtn
@@ -111,7 +117,7 @@ Item {
         reuseItems: true
         cacheBuffer: 500
         boundsBehavior: Flickable.StopAtBounds
-        bottomMargin: player.active ? 220 : 24
+        bottomMargin: player.active ? 220 : win.picking ? 110 : 24
         ScrollBar.vertical: Bar { }
         WheelScroll { target: grid }
         delegate: VideoCard {
@@ -122,6 +128,9 @@ Item {
             onMenu: function(x, y) { win.videoMenu(path, index, p.inList, x, y) }
             onMove: function(to) { store.moveInList(library.key, index, to) }
             onDrop: store.removeFromList(library.key, index)
+            picking: win.picking
+            picked: win.picked.indexOf(path) >= 0
+            onPick: function(range) { win.pickOne(path, index, range) }
         }
     }
 
@@ -179,8 +188,9 @@ Item {
             text: library.scanning ? "بدوّر على فيديوهاتك…" : p.mode === "series" ? "لسه مفيش مسلسلات\nأول ما يكون عندك حلقتين من نفس المسلسل هيتجمّعوا هنا لوحدهم" : library.query ? "مفيش فيديو بالاسم ده"
                 : p.inList ? "القايمة فاضية\nكليك يمين على أي فيديو عشان تضيفه هنا، أو اسحبه وسيبه هنا"
                 : library.section === "recent" ? "لسه مشوفتش حاجة هنا\nأي فيديو تشغّله هتلاقيه في المكان ده"
+                : p.inFolder ? "مفيش فيديوهات في الفولدر ده"
                 : "مفيش فيديوهات في الفولدرات دي لسه\nزوّد فولدر، أو اسحب أي فيديو وسيبه هنا"
         }
-        Btn { visible: !library.scanning && !library.query && library.section !== "recent" && !p.inList && p.mode !== "series"; anchors.horizontalCenter: parent.horizontalCenter; text: "زوّد فولدر"; icon: "folder"; primary: true; onClicked: win.addFolder() }
+        Btn { visible: !library.scanning && !library.query && library.section !== "recent" && !p.inList && !p.inFolder && p.mode !== "series"; anchors.horizontalCenter: parent.horizontalCenter; text: "زوّد فولدر"; icon: "folder"; primary: true; onClicked: win.addFolder() }
     }
 }

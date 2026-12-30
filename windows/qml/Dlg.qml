@@ -8,6 +8,8 @@ Popup {
     property string okText: "تمام"
     property bool ask: false
     property bool danger: false
+    property string bad // سبب الرفض، تحت الخانة
+    property var check: null // لو رجّعت كلام، اللوحة بتفضل مفتوحة وتقوله
     property var done
     parent: Overlay.overlay
     anchors.centerIn: parent
@@ -21,11 +23,12 @@ Popup {
     Overlay.modal: Rectangle { color: "#A0000000" }
     enter: Transition { NumberAnimation { property: "opacity"; from: 0; to: 1; duration: 130 } }
 
-    function text(t, value, ok, f) { title = t; message = ""; ask = true; okText = ok; done = f; field.text = value; open(); field.forceActiveFocus(); field.selectAll() }
-    function confirm(t, msg, ok, f) { title = t; message = msg; ask = false; okText = ok; done = f; open() }
+    function text(t, value, ok, f, test, longest) { bad = ""; check = test || null; field.maximumLength = longest || 80; title = t; message = ""; ask = true; okText = ok; done = f; field.text = value; open(); field.forceActiveFocus(); field.selectAll() }
+    function confirm(t, msg, ok, f) { bad = ""; check = null; title = t; message = msg; ask = false; okText = ok; done = f; open() }
     function accept() {
         var v = field.text.trim(), f = done
         if (ask && !v) return
+        if (check) { bad = check(v) || ""; if (bad) return }
         close()
         if (f) f(v)
     }
@@ -45,22 +48,24 @@ Popup {
                 id: field
                 anchors { fill: parent; leftMargin: 14; rightMargin: 14 }
                 verticalAlignment: TextInput.AlignVCenter
-                horizontalAlignment: TextInput.AlignRight
+                horizontalAlignment: TextInput.AlignLeft // الواجهة معكوسة، فبتطلع يمين
                 color: T.text
                 selectionColor: T.leadLight
                 font.family: T.font
                 font.pixelSize: 15
                 clip: true
                 maximumLength: 80
+                onTextChanged: d.bad = ""
                 onAccepted: d.accept()
             }
         }
+        Txt { visible: d.bad !== ""; text: d.bad; font.pixelSize: 13; width: parent.width; wrapMode: Text.WordWrap }
         Row {
             anchors.left: parent.left
             spacing: 10
             topPadding: 6
             Btn { text: d.okText; primary: true; onClicked: d.accept() }
-            Btn { text: "إلغاء"; onClicked: d.close() }
+            Btn { visible: !!d.done; text: "إلغاء"; onClicked: d.close() }
         }
     }
 }

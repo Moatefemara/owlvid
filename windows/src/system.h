@@ -33,6 +33,8 @@ public:
     Q_INVOKABLE QString pickSubtitle(const QString &beside);
     Q_INVOKABLE void reveal(const QString &path);
     Q_INVOKABLE bool trash(const QString &path);
+    Q_INVOKABLE bool erase(const QString &path); // نهائي
+    Q_INVOKABLE QString pickTarget(const QString &start);
     Q_INVOKABLE void openDefaultApps();
     Q_INVOKABLE void openLicenses();
     Q_INVOKABLE void setAwake(int mode); // 0 عادي، 1 الجهاز صاحي، 2 الشاشة كمان

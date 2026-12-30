@@ -406,7 +406,7 @@ void Player::load(bool fromStart)
     emit tracksChanged();
     if (!m_ready) { m_pendingLoad = true; m_pendingFromStart = fromStart; return; }
     m_pendingLoad = false;
-    double at = fromStart || !m_store->get("resume", true).toBool() ? 0 : m_store->position(m_path);
+    double at = m_reopenAt >= 0 ? m_reopenAt : fromStart || !m_store->get("resume", true).toBool() ? 0 : m_store->position(m_path);
     setProp("start", at > 0 ? QString::number(at, 'f', 2) : QStringLiteral("none"));
     setProp("ab-loop-a", QStringLiteral("no"));
     setProp("ab-loop-b", QStringLiteral("no"));
@@ -422,7 +422,7 @@ void Player::load(bool fromStart)
     resetView();
     setProp("pause", false);
     command({"loadfile", QDir::toNativeSeparators(m_path), "replace"});
-    if (at > 0) emit resumed(at);
+    if (at > 0 && m_reopenAt < 0) emit resumed(at);
 }
 
 void Player::playAt(int i)
@@ -432,6 +432,28 @@ void Player::playAt(int i)
     m_index = i;
     emit queueChanged();
     load(false);
+}
+
+void Player::follow(const QString &from, const QString &to, bool reopen)
+{
+    bool any = false;
+    for (QStringList *l : {&m_queue, &m_order})
+        for (QString &p : *l) if (p == from) { p = to; any = true; }
+    if (m_path == from) {
+        if (reopen && m_error.isEmpty() && !m_ended) { // القديم هيتمسح: نكمّل من نفس المكان في الجديد
+            m_reopenAt = m_position;
+            const bool stopped = m_paused;
+            savePosition();
+            m_store->follow(from, to);
+            load(false);
+            m_reopenAt = -1;
+            if (stopped) setPaused(true);
+        } else {
+            m_path = to;
+            emit fileChanged();
+        }
+    }
+    if (any) emit queueChanged();
 }
 
 void Player::removeAt(int i)

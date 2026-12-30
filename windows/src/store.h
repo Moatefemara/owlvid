@@ -27,6 +27,7 @@ public:
     Q_INVOKABLE void setSeen(const QString &path, bool on);
     Q_INVOKABLE QVariantList marks(const QString &path) const;
     void setMarks(const QString &path, const QVariantList &marks);
+    void follow(const QString &from, const QString &to); // الملف اتغيّر اسمه أو مكانه
     Q_INVOKABLE void forget(const QString &path);
     Q_INVOKABLE void clearHistory();
     QStringList recent() const;

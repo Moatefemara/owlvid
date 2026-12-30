@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(OWLVID VERSION 2.0.0 LANGUAGES C CXX)
+project(OWLVID VERSION 2.1.0 LANGUAGES C CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
@@ -13,7 +13,7 @@ pkg_check_modules(MEDIA REQUIRED IMPORTED_TARGET mpv libavformat libavcodec liba
 
 set(SRC src/main.cpp src/player.cpp src/player.h src/library.cpp src/library.h src/media.cpp src/media.h src/store.cpp src/store.h
         src/system.cpp src/system.h src/ui.cpp src/ui.h src/winmedia.cpp src/winmedia.h
-        src/series.cpp src/series.h ../shared/cut.c ../shared/cut.h res/app.qrc)
+        src/series.cpp src/series.h src/files.cpp src/files.h ../shared/cut.c ../shared/cut.h res/app.qrc)
 if(WIN32)
   configure_file(res/owlvid.rc.in owlvid.rc)
   enable_language(RC)
