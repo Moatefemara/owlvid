@@ -22,6 +22,8 @@
 
 <img src="docs/sound-picture.jpg" width="406" alt="إعدادات الصوت والصورة"> <img src="docs/menu.jpg" width="406" alt="قايمة كليك يمين">
 
+<img src="docs/pick.jpg" width="820" alt="اختيار أكتر من فيديو">
+
 </div>
 
 <div dir="rtl">

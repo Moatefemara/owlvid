@@ -508,6 +508,7 @@ def about():
 
 def gallery():
     """the pages with something in them, for the pictures"""
+    sh("rm '%s'" % next((n for n in paths() if "بايظ" in n), "/sdcard/none")); scan()
     play(MOON, 14)
     for n in (SUNSET, "الحلقة 2.", "صباح"): play(n, 11, True)
     for i, tab in enumerate(("كل الفيديوهات", "المجلدات", "المسلسلات", "قوايم التشغيل")): home(tab); time.sleep(3); shot("%d-gallery" % (70 + i))
@@ -515,7 +516,7 @@ def gallery():
     if SDK >= 30: sh("appops set %s MANAGE_EXTERNAL_STORAGE allow" % PKG)
     press("انقله", exact=True); time.sleep(2); shot("75-gallery"); back()
     home("كل الفيديوهات"); press("المزيد", exact=True); press("اختار أكتر من فيديو", exact=True); time.sleep(1)
-    for v in [t for t, d, p, b in nodes() if t.startswith(("المسلسل - ", "مطر", "غروب", "صباح", MOON)) and b[3] < size()[1] * .8][:3]: press(v, last=True)
+    for b in [b for t, d, p, b in nodes() if t.startswith(("المسلسل - ", "مطر", "غروب", "صباح", "من النت", "تسجيل", MOON)) and size()[1] * .2 < b[1] and b[3] < size()[1] * .8][:3]: tap(b)
     time.sleep(1); shot("76-gallery"); back()
 
 
@@ -674,7 +675,7 @@ def files_card():
     sh("cp '%s' /sdcard/Movies/Big.mp4; dd if=/dev/zero bs=1048576 count=800 >> /sdcard/Movies/Big.mp4" % g, timeout=200); scan(); big = md5("/sdcard/Movies/Big.mp4")
     def go():
         home("كل الفيديوهات"); sheet_of("Big"); press("انقله", exact=True); time.sleep(2); b = seek_out("Card films", exact=True); tap(b, wait=0)
-    w, h = size(); go(); sh("for i in 1 2 3 4 5 6 7 8 9 10 11 12; do input tap %d %d; done" % (w // 2, h * .925)); b = True  # «وقّف»; looking for it would take longer than the move
+    w, h = sorted(size()); go(); sh("for i in 1 2 3 4 5 6 7 8 9 10 11 12; do input tap %d %d; done" % (w // 2, h * .925)); b = True  # «وقّف»; looking for it would take longer than the move
     time.sleep(3); left = sh("ls -a '%s/Movies/Card films'" % card)
     check("stopping leaves the video whole where it was", bool(b) and there("/sdcard/Movies/Big.mp4") and md5("/sdcard/Movies/Big.mp4") == big and "Big" not in left and ".part" not in left, left)
     go(); sh("sleep .4; am force-stop " + PKG); left = sh("ls -a '%s/Movies/Card films'" % card); home(); time.sleep(3); after = sh("ls -a '%s/Movies/Card films'" % card)
