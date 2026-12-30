@@ -259,7 +259,7 @@ def setup():
             adb("push", os.path.join(lib, d, f), "/sdcard/Movies/%s/%s" % (d, f), check=True)
     for f in os.listdir(os.path.join(MEDIA, "Downloads")):
         adb("push", os.path.join(MEDIA, "Downloads", f), "/sdcard/Download/" + f, check=True)
-    want = {f for _, _, fs in os.walk(MEDIA) for f in fs if f.endswith((".mp4", ".mkv")) and "Videos" in _}
+    want = {f for _, _, fs in os.walk(lib) for f in fs if f.endswith((".mp4", ".mkv"))}
     for _ in range(4):  # Android sometimes passes over a file the first time
         scan()
         if not want - set(ids()): break
