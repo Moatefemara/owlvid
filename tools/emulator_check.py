@@ -338,16 +338,13 @@ def library():
 
 def video_sheet():
     home("كل الفيديوهات")
-    press(MOON, hold=True, last=True); time.sleep(2.5); shot("10-video-sheet")
+    sheet_of(MOON); time.sleep(1); shot("10-video-sheet")
     check("the video's sheet", bool(find("استخرج الصوت MP3")) and bool(find("ابعته لحد", wait=2)))
     press("ضيف لقايمة تشغيل")
     if find("قايمة جديدة", wait=3, exact=True): press("قايمة جديدة", exact=True)
     time.sleep(1); shot("11-new-list"); press("اعملها", exact=True)
     for v in ("تسجيل دش", SUNSET):
-        for _ in range(5):
-            if find(v, last=True, wait=1.5): break
-            w, h = size(); sh("input swipe %d %d %d %d 500" % (w // 2, h * .75, w // 2, h * .4)); time.sleep(1)
-        press(v, hold=True, last=True); press("ضيف لقايمة تشغيل"); press("قايمة %d" % (2 if OLD else 1), exact=True)
+        home("كل الفيديوهات"); sheet_of(v); press("ضيف لقايمة تشغيل"); press("قايمة %d" % (2 if OLD else 1), exact=True)
     press("قوايم التشغيل", exact=True) if find("قوايم التشغيل", wait=2, exact=True) else home("قوايم التشغيل")
     shot("12-lists"); press("قايمة %d" % (2 if OLD else 1), exact=True); time.sleep(1); shot("13-list")
     y = lambda t: find(t, last=True)[1]
@@ -466,7 +463,7 @@ def snapshot():
 
 
 def mp3():
-    home("كل الفيديوهات"); press(MOON, hold=True, last=True); press("استخرج الصوت MP3")
+    home("كل الفيديوهات"); sheet_of(MOON); press("استخرج الصوت MP3")
     ok = find("تمام، اتحفظ", wait=120); shot("55-mp3")
     f = sh("ls -l /sdcard/Music/OWLVID/").strip(); check("MP3 is saved", bool(ok) and ".mp3" in f, f[-120:])
     adb("pull", "/sdcard/Music/OWLVID", os.path.join(OUT, "mp3"))
@@ -514,11 +511,11 @@ def gallery():
     play(MOON, 14)
     for n in (SUNSET, "الحلقة 2.", "صباح"): play(n, 11, True)
     for i, tab in enumerate(("كل الفيديوهات", "المجلدات", "المسلسلات", "قوايم التشغيل")): home(tab); time.sleep(3); shot("%d-gallery" % (70 + i))
-    home("كل الفيديوهات"); press(MOON, hold=True, last=True); time.sleep(2.5); shot("74-gallery"); check("going on is offered", bool(find("كمّل من", wait=3)))
+    home("كل الفيديوهات"); sheet_of(MOON); time.sleep(1); shot("74-gallery"); check("going on is offered", bool(find("كمّل من", wait=3)))
     if SDK >= 30: sh("appops set %s MANAGE_EXTERNAL_STORAGE allow" % PKG)
     press("انقله", exact=True); time.sleep(2); shot("75-gallery"); back()
     home("كل الفيديوهات"); press("المزيد", exact=True); press("اختار أكتر من فيديو", exact=True); time.sleep(1)
-    for v in ("مطر", "الحلقة 3", "الحلقة 10"): press(v, last=True)
+    for v in [t for t, d, p, b in nodes() if t.startswith(("المسلسل - ", "مطر", "غروب", "صباح", MOON)) and b[3] < size()[1] * .8][:3]: press(v, last=True)
     time.sleep(1); shot("76-gallery"); back()
 
 
