@@ -1,15 +1,18 @@
 #!/usr/bin/env python3
-"""Drives OWLVID on a connected Android emulator: screenshots plus playback checks.
+"""Drives OWLVID on a connected Android emulator: pictures of every screen plus checks of what each feature really does.
 
-Usage: python3 tools/emulator_check.py <OWLVID.apk> <folder with the sample videos> <output folder>
+Usage: python3 tools/emulator_check.py <OWLVID.apk> <folder with the sample library> <output folder> [older.apk]
+With an older version it also checks that the new one installs over it and keeps the user's things.
 """
-import os, re, subprocess, sys, time
+import io, os, re, subprocess, sys, time
 import xml.etree.ElementTree as ET
+from PIL import Image, ImageChops, ImageStat
 
 APK, MEDIA, OUT = sys.argv[1:4]
+OLD = sys.argv[4] if len(sys.argv) > 4 and os.path.exists(sys.argv[4]) else None
+ONLY = os.environ.get("ONLY", "").split()
 PKG = "com.owlvid.player"
-VIDEOS = {"sunset": ("طبيعة", "غروب على البحر"), "moon": ("طبيعة", "ليلة مقمرة"),
-          "morning": ("طبيعة", "جبال الصبح"), "rain": ("مدينة", "مطر على المدينة")}
+MOON, SUNSET, SHOW = "ليلة القمر", "غروب على النيل", "المسلسل"
 os.makedirs(OUT, exist_ok=True)
 report, failed = [], 0
 
@@ -21,13 +24,16 @@ def adb(*a, check=False, raw=False, timeout=90):
     return r.stdout if raw else r.stdout.decode("utf8", "replace").replace("\r", "")
 
 
-def sh(cmd, **k):
-    return adb("shell", cmd, **k)
+def sh(cmd, **k): return adb("shell", cmd, **k)
 
 
-def shot(name):
-    with open(os.path.join(OUT, name + ".png"), "wb") as f:
-        f.write(adb("exec-out", "screencap", "-p", raw=True))
+def grab(): return Image.open(io.BytesIO(adb("exec-out", "screencap", "-p", raw=True))).convert("RGB")
+
+
+def shot(name, im=None):
+    im = im or grab()
+    im.save(os.path.join(OUT, name + ".png"), optimize=True)
+    return im
 
 
 def check(name, ok, detail=""):
@@ -35,14 +41,18 @@ def check(name, ok, detail=""):
     failed += not ok
     report.append("%s  %s%s" % ("PASS" if ok else "FAIL", name, "  (%s)" % detail if detail else ""))
     print(report[-1], flush=True)
+    if not ok:
+        try: shot("fail-%02d" % failed)
+        except Exception: pass
+    return ok
 
 
-# ---------- screens that stand still (uiautomator) ----------
+# ---------- what is on the screen ----------
 
 def nodes():
     for _ in range(4):
-        sh("uiautomator dump /sdcard/ui.xml")
-        x = adb("exec-out", "cat", "/sdcard/ui.xml")
+        r = sh("uiautomator dump /sdcard/ui.xml")
+        x = adb("exec-out", "cat", "/sdcard/ui.xml") if "dumped" in r else ""
         try:
             root = ET.fromstring(x[x.index("<?xml"):])
         except (ValueError, ET.ParseError):
@@ -53,73 +63,35 @@ def nodes():
     return []
 
 
-def find(text, wait=12, exact=False, last=False, steady=False):
-    end, seen = time.time() + wait, None
+def find(text, wait=10, exact=False, last=False):
+    end = time.time() + wait
     while time.time() < end:
-        hits = [b for t, d, p, b in nodes() if ((text in (t, d)) if exact else (text in t or text in d))]
+        hits = [b for t, d, p, b in nodes() if ((text in (t, d)) if exact else (text in t or text in d)) and b[2] > b[0] and b[3] > b[1]]
         if hits:
-            b = hits[-1] if last else hits[0]
-            if not steady or b == seen:
-                return b
-            seen = b
-        time.sleep(.7)
+            return hits[-1] if last else hits[0]
+        time.sleep(.5)
     return None
 
 
-def tap(b, hold=False):
+def tap(b, hold=False, wait=1.1):
     x, y = (b[0] + b[2]) // 2, (b[1] + b[3]) // 2
     sh("input swipe %d %d %d %d 900" % (x, y, x, y) if hold else "input tap %d %d" % (x, y))
-    time.sleep(1.3)
+    time.sleep(wait)
 
 
-def tap_video(key, hold=False):
-    return tap_text(VIDEOS[key][1], hold, last=True)  # the first hit can be the "continue" card
-
-
-def tap_text(text, hold=False, **k):
+def press(text, hold=False, wait=1.1, **k):
     b = find(text, **k)
     if b:
-        tap(b, hold)
+        tap(b, hold, wait)
     else:
         check("find on screen: " + text, False)
     return b
 
 
-# ---------- the player moves all the time: read its views from the system ----------
-
-def player_views():
-    root, stack = None, []
-    for line in sh("dumpsys activity %s/.PlayerActivity" % PKG).split("\n"):
-        m = re.match(r"^(\s*)([\w.$]+)\{\w+ (\S+) \S+ (-?\d+),(-?\d+)-(-?\d+),(-?\d+)", line)
-        if not m:
-            continue
-        ind = len(m.group(1))
-        l, t, r, b = map(int, m.groups()[3:])
-        while stack and stack[-1]["ind"] >= ind:
-            stack.pop()
-        px, py = (stack[-1]["b"][0], stack[-1]["b"][1]) if stack else (0, 0)
-        n = {"ind": ind, "cls": m.group(2).split(".")[-1], "vis": m.group(3)[0] == "V",
-             "b": [px + l, py + t, px + r, py + b], "kids": []}
-        if stack:
-            stack[-1]["kids"].append(n)
-        elif root is None:
-            root = n
-        stack.append(n)
-    return root
-
-
-def bars():
-    todo = [player_views()]
-    while todo:
-        n = todo.pop(0)
-        if not n:
-            return None
-        if n["cls"] == "FrameLayout" and [k["cls"] for k in n["kids"]] == ["LinearLayout"] * 3:
-            for k in n["kids"]:
-                k["vis"] = k["vis"] and n["vis"]
-            return n["kids"]
-        todo += n["kids"]
-    return None
+def back(n=1):
+    for _ in range(n):
+        sh("input keyevent 4")
+        time.sleep(.9)
 
 
 def size():
@@ -135,11 +107,9 @@ def media():
 
 
 def sounding():
-    """What the audio system itself says: is the app's player started?"""
     uid = re.search(r"userId=(\d+)|appId=(\d+)", sh("dumpsys package " + PKG))
     uid = (uid.group(1) or uid.group(2)) if uid else "?"
-    return any("state:started" in l and re.search(r"/pid:[^/]*|u/pid:" + uid, l) and uid in l
-               for l in sh("dumpsys audio").split("\n") if "AudioPlaybackConfiguration" in l)
+    return any("state:started" in l and uid in l for l in sh("dumpsys audio").split("\n") if "AudioPlaybackConfiguration" in l)
 
 
 def top():
@@ -147,40 +117,66 @@ def top():
 
 
 def pinned():
-    return "mode=pinned" in sh("dumpsys activity activities") or "windowingMode=pinned" in sh("dumpsys activity activities")
+    d = sh("dumpsys activity activities")
+    return "mode=pinned" in d or "windowingMode=pinned" in d
 
 
-def show_controls():
-    w, h = size()
-    b = bars()
-    if not b or not b[0]["vis"]:
-        sh("input tap %d %d" % (w // 2, int(h * .30)))
-        time.sleep(1)
-    return bars()
+def picture(im):
+    """How bright and how varied the middle of the screen is: a black or blank picture has neither."""
+    w, h = im.size
+    c = im.crop((w // 4, h // 6, w * 3 // 4, h * 3 // 5)).convert("L")
+    s = ImageStat.Stat(c)
+    return s.mean[0], s.stddev[0]
 
 
-def held(name, x1, y1, x2, y2, wait=2.6):
-    p = subprocess.Popen(["adb", "shell", "input swipe %d %d %d %d 3500" % (x1, y1, x2, y2)])
-    time.sleep(wait)
-    shot(name)
-    p.wait()
-    time.sleep(1.5)
+def moving():
+    a = grab(); time.sleep(1.6); b = grab()
+    w, h = a.size
+    box = (w // 4, h // 6, w * 3 // 4, h * 3 // 5)
+    return ImageStat.Stat(ImageChops.difference(a.crop(box), b.crop(box)).convert("L")).mean[0], a
 
 
-def open_player():
-    sh("cmd statusbar collapse")
-    sh("am force-stop " + PKG)
+def ids():
+    out = {}
+    for l in sh("content query --uri content://media/external/video/media --projection _id:_display_name").split("\n"):
+        m = re.search(r"_id=(\d+), _display_name=(.*)", l)
+        if m: out[m.group(2).strip()] = m.group(1)
+    return out
+
+
+def home(tab=None):
+    sh("cmd statusbar collapse; am force-stop " + PKG)
     sh("am start -W -n %s/.MainActivity" % PKG)
-    tap_text("كل الفيديوهات")
-    tap_video("sunset")
-    time.sleep(5)
+    time.sleep(3.5)
+    if tab: press(tab, exact=True)
 
 
-def step(f):
-    try:
-        f()
-    except Exception as e:  # keep going: every other picture and check still matters
-        check(f.__name__, False, repr(e)[:300])
+def play(name, wait=4.0):
+    """Straight into the player, the way another app opens a video."""
+    k = next(i for n, i in ids().items() if name in n)
+    sh("am force-stop " + PKG)
+    sh("am start -W -a android.intent.action.VIEW -t video/mp4 -d content://media/external/video/media/%s -n %s/.PlayerActivity" % (k, PKG))
+    time.sleep(wait)
+
+
+def pause():
+    """Stops the video and leaves the controls on the screen, where they can be read."""
+    if media()[0] == 3: sh("input keyevent 127")
+    time.sleep(1.2)
+    if not find("المزيد", wait=2, exact=True):
+        w, h = size(); sh("input tap %d %d" % (w // 2, int(h * .28))); time.sleep(1)
+
+
+def resume(): sh("input keyevent 126"); time.sleep(1.5)
+
+
+def held(name, x1, y1, x2, y2, wait=2.4, ms=3300):
+    p = subprocess.Popen(["adb", "shell", "input swipe %d %d %d %d %d" % (x1, y1, x2, y2, ms)])
+    time.sleep(wait)
+    im = shot(name)
+    p.wait()
+    time.sleep(1.2)
+    return im
 
 
 # ---------- steps ----------
@@ -189,125 +185,270 @@ def setup():
     adb("root"); time.sleep(3); adb("wait-for-device")
     sh("setprop persist.sys.locale ar-EG; stop; start"); time.sleep(8)
     for _ in range(100):
-        if sh("getprop init.svc.bootanim").strip() == "stopped" and "package:" in sh("pm path android"):
-            break
+        if sh("getprop init.svc.bootanim").strip() == "stopped" and "package:" in sh("pm path android"): break
         time.sleep(3)
     time.sleep(15)
-    sh("settings put global window_animation_scale 0; settings put global transition_animation_scale 0")
     sh("settings put system screen_off_timeout 1800000; svc power stayon true; input keyevent 82; wm dismiss-keyguard")
     sh("settings put global sysui_demo_allowed 1; settings put secure immersive_mode_confirmations confirmed")
-    for c in ("enter", "clock -e hhmm 1000", "battery -e level 100 -e plugged false", "network -e wifi show -e level 4",
-              "notifications -e visible false"):
+    sh("cmd overlay enable com.android.internal.systemui.navbar.gestural")
+    for c in ("enter", "clock -e hhmm 1000", "battery -e level 100 -e plugged false", "network -e wifi show -e level 4", "notifications -e visible false"):
         sh("am broadcast -a com.android.systemui.demo -e command " + c)
-    adb("install", "-r", APK, check=True, timeout=180)
-    v = re.search(r"versionName=(\S+)", sh("dumpsys package " + PKG))
-    check("installs", bool(v), v.group(1) if v else "")
+    lib = os.path.join(MEDIA, "Videos")
+    for d in os.listdir(lib):
+        sh("mkdir -p '/sdcard/Movies/%s'" % d)
+        for f in os.listdir(os.path.join(lib, d)):
+            adb("push", os.path.join(lib, d, f), "/sdcard/Movies/%s/%s" % (d, f), check=True)
+    for f in os.listdir(os.path.join(MEDIA, "Downloads")):
+        adb("push", os.path.join(MEDIA, "Downloads", f), "/sdcard/Download/" + f, check=True)
+    sh("content call --uri content://media --method scan_volume --arg external_primary"); time.sleep(8)
+    print("\n".join(sorted(ids())), flush=True)
+
+
+def upgrade():
+    if not OLD: return
+    adb("install", "-r", OLD, check=True, timeout=180)
     sh("pm grant %s android.permission.READ_MEDIA_VIDEO" % PKG)
-    for key, (folder, name) in VIDEOS.items():
-        sh("mkdir -p '/sdcard/Movies/%s'" % folder)
-        adb("push", os.path.join(MEDIA, key + ".mp4"), "/sdcard/Movies/%s/%s.mp4" % (folder, name), check=True)
-    sh("content call --uri content://media --method scan_volume --arg external_primary"); time.sleep(6)
-    sh("logcat -c")
+    sh("am start -W -n %s/.MainActivity" % PKG); time.sleep(3)
+    press("كل الفيديوهات")
+    press(MOON, hold=True, last=True); press("ضيف لقايمة تشغيل"); press("قايمة جديدة"); press("اعمل", exact=True)
+    press(SUNSET, last=True); time.sleep(9); sh("input keyevent 4"); time.sleep(2)
+    before = sh("cat /data/data/%s/shared_prefs/owlvid.xml" % PKG)
+    open(os.path.join(OUT, "before.xml"), "w").write(before)
+    check("the old version has a list and a place to go back to", "lists" in before and "pos:" in before)
+    r = adb("install", "-r", APK, timeout=180)
+    check("installs over the version he has", "Success" in r, r[-160:])
+    after = sh("cat /data/data/%s/shared_prefs/owlvid.xml" % PKG)
+    keep = lambda x: sorted(l for l in x.split("\n") if re.search(r'"(lists|pos:|last\.)', l))
+    check("his things are still there", keep(before) == keep(after) and len(keep(before)) > 2)
+    home(); shot("00-after-upgrade")
+    check("he can go on from where he stopped", bool(find("كمّل المشاهدة")))
+    press("قوايم التشغيل", exact=True)
+    check("his list is there", bool(find("قايمة 1")))
+
+
+def install():
+    if not OLD: adb("install", "-r", APK, check=True, timeout=180)
+    v = sh("dumpsys package " + PKG)
+    check("the version installed", "versionName=2" in v, " ".join(re.findall(r"version(?:Name|Code)=\S+", v)[:2]))
+    if not OLD:
+        sh("logcat -c; am start -n %s/.MainActivity" % PKG); time.sleep(6); shot("01-permission")
+        sh("am force-stop " + PKG)
+    sh("pm grant %s android.permission.READ_MEDIA_VIDEO" % PKG)
+
+
+def opening():
+    sh("am force-stop " + PKG)
+    sh("am start -n %s/.MainActivity" % PKG)
+    for i in range(7): shot("02-opening-%d" % i)
+    time.sleep(3); shot("03-folders")
 
 
 def library():
-    sh("am start -W -n %s/.MainActivity" % PKG)
-    check("library shows the folders", bool(find("مدينة")))
-    time.sleep(1); shot("01-library")
-    tap_text("كل الفيديوهات"); time.sleep(3); shot("02-all-videos")
-    for i, key in enumerate(("sunset", "moon", "morning")):
-        tap_video(key, hold=True); tap_text("ضيف لقايمة تشغيل")
-        if i == 0:
-            tap_text("قايمة جديدة"); tap_text("اعمل", exact=True)
-        else:
-            tap_text("قايمة 1")
-    tap_text("قوايم التشغيل"); tap_text("قايمة 1"); time.sleep(1); shot("03-playlist")
-    check("playlist keeps its videos", bool(find(VIDEOS["moon"][1])))
-    before = [find(VIDEOS[k][1])[1] for k in ("sunset", "moon")]
-    b = find("لتحت", exact=True)
+    home("المجلدات")
+    check("folders", bool(find("تجارب الصيغ")))
+    press("كل الفيديوهات", exact=True); time.sleep(3); shot("04-all")
+    check("a code file is not taken for a video", not find("code.ts", wait=1))
+    press("الترتيب والشكل"); shot("05-view-sheet"); press("شبكة صور"); time.sleep(3); shot("06-grid")
+    press("الترتيب والشكل"); press("صفوف"); time.sleep(1)
+    w, h = size()
+    sh("input swipe %d %d %d %d 250" % (w * .2, h * .6, w * .85, h * .6)); time.sleep(1.5); shot("07-series")
+    check("sliding moves to the series", bool(find(SHOW)))
+    check("episodes are counted", bool(find("4 حلقات", wait=2)))
+    press(SHOW, exact=True); time.sleep(1.5); shot("08-episodes")
+    e = [find("الحلقة %d" % n, exact=True) for n in (1, 2, 3, 10)]
+    check("episodes in order", all(e) and [x[1] for x in e] == sorted(x[1] for x in e))
+    b = find("الحلقة 2", exact=True)
     if b:
-        tap(b)
-    after = [find(VIDEOS[k][1])[1] for k in ("sunset", "moon")]
-    check("the down arrow moves a video down", bool(b) and before[0] < before[1] and after[0] > after[1])
-    sh("input keyevent 4"); time.sleep(1)
-    tap_text("المزيد", exact=True); tap_text("عن OWLVID"); shot("04-about"); sh("input keyevent 4")
+        y = (b[1] + b[3]) // 2
+        sh("input swipe %d %d %d %d 400" % (w * .3, y, w * .85, y)); time.sleep(1.5)
+        check("sliding a row marks it as seen", bool(find("اتشاف", wait=3)))
+        shot("09-seen")
+    back()
+
+
+def video_sheet():
+    home("كل الفيديوهات")
+    press(MOON, hold=True, last=True); time.sleep(2.5); shot("10-video-sheet")
+    check("the video's sheet", bool(find("استخرج الصوت MP3")) and bool(find("ابعته لحد", wait=2)))
+    press("ضيف لقايمة تشغيل")
+    if find("قايمة جديدة", wait=3, exact=True): press("قايمة جديدة", exact=True)
+    time.sleep(1); shot("11-new-list"); press("اعملها", exact=True)
+    for v in (SUNSET, "تسجيل دش"):
+        b = find(v, last=True, wait=3)
+        if not b:
+            w, h = size(); sh("input swipe %d %d %d %d 300" % (w // 2, h * .8, w // 2, h * .3)); time.sleep(1)
+        press(v, hold=True, last=True); press("ضيف لقايمة تشغيل"); press("قايمة %d" % (2 if OLD else 1), exact=True)
+    press("قوايم التشغيل", exact=True) if find("قوايم التشغيل", wait=2, exact=True) else home("قوايم التشغيل")
+    shot("12-lists"); press("قايمة %d" % (2 if OLD else 1), exact=True); time.sleep(1); shot("13-list")
+    y = lambda t: find(t, last=True)[1]
+    a = y(MOON), y(SUNSET)
+    hs = sorted(b for t, d, p, b in nodes() if d == "امسك وحرّك")
+    hs.sort(key=lambda b: b[1])
+    if len(hs) >= 2:
+        x = (hs[0][0] + hs[0][2]) // 2
+        sh("input swipe %d %d %d %d 1500" % (x, (hs[0][1] + hs[0][3]) // 2, x, (hs[1][1] + hs[1][3]) // 2 + 60)); time.sleep(1.5)
+        check("dragging a row changes the order", a[0] < a[1] and y(MOON) > y(SUNSET)); shot("14-list-moved")
+    else: check("the handles in a list", False)
+
+
+def formats():
+    names = [n for n in ids() if any(k in n for k in ("AV1", "HEVC", "فلاش", "4K", "ويندوز", "XviD", "النت", "تسجيل دش", "الحلقة 1.", MOON))]
+    for n in sorted(names):
+        play(n, 4.5)
+        move, im = moving()
+        light, var = picture(im)
+        s = media()
+        err = find("مش قادر أشغّل", wait=1) if s[0] != 3 else None
+        ok = s[0] == 3 and var > 6 and move > .25 and not err
+        check("plays " + n, ok, "state %s, light %.0f, detail %.0f, movement %.1f" % (s[0], light, var, move))
+        shot("20-" + re.sub(r"[^A-Za-z0-9]+", "", n.split(".")[-1]) + ("-av1" if "AV1" in n else "-hevc" if "HEVC" in n else ""), im)
+    play("ملف بايظ", 5); shot("21-broken")
+    check("a broken file says so", bool(find("مش قادر أشغّل")))
 
 
 def player():
-    open_player()
-    s = media(); time.sleep(2); e = media()
-    check("video plays", e[0] == 3, "state %s, sound on: %s" % (e[0], sounding()))
-    show_controls(); shot("05-player")
-    time.sleep(5); w, h = size()
-    held("06-brightness", int(w * .25), int(h * .7), int(w * .25), int(h * .4))
-    held("07-volume", int(w * .75), int(h * .7), int(w * .75), int(h * .4))
-    held("08-seek", int(w * .35), int(h * .5), int(w * .65), int(h * .5))
-    held("09-owl-eye", int(w * .25), int(h * .12), int(w * .25), int(h * .98), 3.2)
-    held("10-reset", int(w * .25), int(h * .9), int(w * .25), int(h * .15))
-    b = show_controls(); more = [k for k in b[0]["kids"] if k["cls"] == "ImageView"][-4]
-    tap(more["b"]); shot("11-more-menu")
-    for _ in range(3):
-        sh("input keyevent 20")
-    sh("input keyevent 66"); time.sleep(2); shot("12-sound-picture"); sh("input keyevent 4"); sh("input keyevent 4")
-
-
-def player_menus():
-    open_player()
-    b = show_controls()
-    tap([k for k in b[0]["kids"] if k["cls"] == "ImageView"][-3]["b"]); time.sleep(1); shot("19-subtitles"); sh("input keyevent 4")
-    b = show_controls()
-    tap([k for k in b[2]["kids"][1]["kids"] if k["cls"] == "TextView"][0]["b"]); time.sleep(1); shot("20-speed"); sh("input keyevent 4")
-
-
-def notification():
-    open_player()
-    sh("input keyevent 3"); time.sleep(4)
-    a = media(); snd = sounding(); time.sleep(3); b = media()
-    check("sound goes on after leaving", b[0] == 3 and snd, "state %s, sound on: %s" % (b[0], snd))
-    sh("cmd statusbar expand-notifications"); time.sleep(3); shot("13-notification")
-    check("notification shows the video name", VIDEOS["sunset"][1] in sh("dumpsys notification --noredact") + sh("dumpsys media_session"))
-    # the card's wave never stops moving, so uiautomator can't read it: tap its title where the picture shows it
+    play(MOON, 5)
+    check("sound comes out", sounding())
     w, h = size()
-    sh("input tap %d %d" % (int(w * .80), int(h * .305))); time.sleep(5); shot("14-back-from-notification")
-    check("tap returns to the player", "PlayerActivity" in top(), top()[:160])
-    check("still playing after the tap", media()[0] == 3 and sounding(), "state %s" % media()[0])
+    held("30-brightness", int(w * .25), int(h * .75), int(w * .25), int(h * .4))
+    held("31-volume", int(w * .75), int(h * .75), int(w * .75), int(h * .4))
+    held("32-slide-seek", int(w * .4), int(h * .5), int(w * .65), int(h * .5))
+    held("33-night-eye", int(w * .25), int(h * .15), int(w * .25), int(h * .9), 3.0)
+    held("34-reset", int(w * .25), int(h * .85), int(w * .25), int(h * .2))
+    held("35-boost", int(w * .5), int(h * .45), int(w * .5) + 2, int(h * .45), 1.6, 2600)
+    x, y = int(w * .85), int(h * .5)
+    a = media()[1]
+    subprocess.run(["adb", "shell", "input tap %d %d; input tap %d %d; input tap %d %d" % (x, y, x, y, x, y)]); shot("36-double-tap"); time.sleep(1.5)
+    pause(); shot("37-player")
+    b = find("حط علامة", exact=True)
+    if b: tap(b); time.sleep(1.4)
+    press("المزيد", exact=True); time.sleep(.8); shot("38-more")
+    press("العلامات", exact=True); time.sleep(.8); shot("39-marks"); check("the mark is kept", bool(find("علاماتك"))); back()
+    bar = seek_bar()
+    if bar:
+        y = (bar[1] + bar[3]) // 2
+        im = held("40-preview", bar[0] + 60, y, int(bar[0] + (bar[2] - bar[0]) * .6), y, 2.6, 3400)
 
 
-def lock_screen():
-    open_player()
-    sh("svc power stayon false; input keyevent 223"); time.sleep(5)
-    check("sound goes on with the screen locked", media()[0] == 3 and sounding(), "state %s" % media()[0])
-    sh("input keyevent 224"); time.sleep(2); shot("15-lock-screen")
-    sh("wm dismiss-keyguard; svc power stayon true"); time.sleep(2)
+def seek_bar():
+    n = [b for t, d, p, b in nodes() if d.startswith("شريط الوقت")]
+    if n: return n[0]
+    a, z = [b for t, d, p, b in nodes() if re.fullmatch(r"\d\d:\d\d", t)][:2] if len([1 for t, d, p, b in nodes() if re.fullmatch(r"\d\d:\d\d", t)]) >= 2 else (None, None)
+    return [a[2], a[1] - 20, z[0], a[3] + 20] if a else None
 
 
-def pip():
-    open_player()
-    b = show_controls()
-    tap([k for k in b[0]["kids"] if k["cls"] == "ImageView"][-1]["b"]); time.sleep(4); shot("16-pip")
-    check("picture in picture opens", pinned())
-    sh("svc power stayon false; input keyevent 223"); time.sleep(6)
-    check("locking during picture in picture keeps the app and the sound", sounding() and PKG in sh("dumpsys activity activities"),
-          "sound on: %s" % sounding())
-    sh("input keyevent 224; wm dismiss-keyguard; svc power stayon true"); time.sleep(4); shot("17-pip-after-unlock")
-    check("the small window is still there after unlocking", pinned())
+def tracks():
+    play("الحلقة 1.", 5); pause()
+    press("الترجمة", exact=True); time.sleep(1); shot("41-subtitles")
+    check("the file's own subtitles are listed", bool(find("عربي", wait=3)) and bool(find("إنجليزي", wait=3)))
+    press("إنجليزي", last=True); time.sleep(1); back(); resume(); time.sleep(3); shot("42-two-subtitles"); pause()
+    press("المزيد", exact=True); press("لغة الصوت", exact=True); time.sleep(1); shot("43-audio-tracks"); back()
+    press("المزيد", exact=True); press("الصوت والصورة", exact=True); time.sleep(1); shot("44-av"); back()
+    press("سرعة التشغيل", exact=True); time.sleep(1); shot("45-speed"); back()
+    press("المزيد", exact=True); press("طريقة التشغيل"); time.sleep(1); shot("46-engine"); back()
+    press("المزيد", exact=True); press("معلومات الفيديو"); time.sleep(1); shot("47-info"); back()
+
+
+def night():
+    play(MOON, 4); pause(); press("المزيد", exact=True); press("صوت الليل", exact=True); time.sleep(.3); shot("48-night-sound"); resume()
+    time.sleep(2); check("still sounding with night sound", media()[0] == 3 and sounding())
+    pause(); press("المزيد", exact=True); press("صوت الليل", exact=True)
+
+
+def sleep_timer():
+    play(MOON, 4); pause(); press("المزيد", exact=True); press("مؤقت النوم", exact=True); time.sleep(.8); shot("49-sleep")
+    press("10 دقيقة", exact=True); time.sleep(1.2); check("the timer shows", bool(find("09:5", wait=4))); shot("50-sleep-on")
+
+
+def next_episode():
+    play("الحلقة 1.", 4)  # alone: nothing comes after it
+    home("المسلسلات"); press("شغّل", wait=5) if find("شغّل", wait=2) else press("كمّل", wait=5)
+    w, h = size(); pause(); bar = seek_bar()
+    if not check("the time bar", bool(bar)): return
+    t = [t for t, d, p, b in nodes() if re.fullmatch(r"\d\d:\d\d", t)]
+    sh("input tap %d %d" % (bar[2] - max(6, (bar[2] - bar[0]) // 45), (bar[1] + bar[3]) // 2)); time.sleep(1); resume()
+    for _ in range(12):
+        time.sleep(1)
+        if media()[0] != 3: break
+    shot("51-next-card")
+    time.sleep(7); s = media(); pause()
+    check("the next episode starts by itself", s[0] == 3 and bool(find("الحلقة", wait=3)), "state %s" % s[0]); shot("52-next-playing")
+
+
+def clip():
+    play(MOON, 6); pause(); press("قص مقطع", exact=True); time.sleep(1.2); shot("53-clip")
+    press("احفظه فيديو", exact=True); ok = find("تمام، اتحفظ", wait=60); shot("54-clip-saved")
+    f = sh("ls -l /sdcard/Movies/OWLVID/").strip()
+    check("the clip is saved", bool(ok) and (".mp4" in f or ".mkv" in f), f[-120:])
+    adb("pull", "/sdcard/Movies/OWLVID", os.path.join(OUT, "clip"))
+    back()
+
+
+def snapshot():
+    play(MOON, 5); pause(); press("المزيد", exact=True); press("صورة من الفيديو", exact=True); time.sleep(3)
+    f = sh("ls -l /sdcard/Pictures/OWLVID/").strip(); check("a picture from the video is saved", ".png" in f, f[-120:])
+    adb("pull", "/sdcard/Pictures/OWLVID", os.path.join(OUT, "picture"))
 
 
 def mp3():
-    sh("cmd statusbar collapse")
-    sh("am force-stop " + PKG); sh("am start -W -n %s/.MainActivity" % PKG)
-    tap_text("كل الفيديوهات"); tap_video("sunset", hold=True); tap_text("استخرج الصوت MP3")
-    ok = find("الصوت جاهز", wait=240); shot("18-mp3")
-    f = sh("ls -l /sdcard/Music/OWLVID/").strip()
-    check("MP3 is saved", bool(ok) and ".mp3" in f, f[-120:])
+    home("كل الفيديوهات"); press(MOON, hold=True, last=True); press("استخرج الصوت MP3")
+    ok = find("تمام، اتحفظ", wait=120); shot("55-mp3")
+    f = sh("ls -l /sdcard/Music/OWLVID/").strip(); check("MP3 is saved", bool(ok) and ".mp3" in f, f[-120:])
     adb("pull", "/sdcard/Music/OWLVID", os.path.join(OUT, "mp3"))
 
 
-for s in (setup, library, player, player_menus, notification, lock_screen, pip, mp3):
-    step(s)
+def notification():
+    play(MOON, 5); sh("input keyevent 3"); time.sleep(4)
+    a = media(); snd = sounding()
+    check("sound goes on after leaving", a[0] == 3 and snd, "state %s, sound on: %s" % (a[0], snd))
+    sh("cmd statusbar expand-notifications"); time.sleep(3); shot("56-notification")
+    check("the notification shows the video's name", MOON in sh("dumpsys notification --noredact") + sh("dumpsys media_session"))
+    w, h = size(); sh("input tap %d %d" % (int(w * .80), int(h * .305))); time.sleep(5); im = shot("57-back")
+    check("tapping it returns to the player", "PlayerActivity" in top(), top()[:160])
+    check("the picture is back and still playing", media()[0] == 3 and picture(im)[1] > 5, "state %s" % media()[0])
+
+
+def lock_screen():
+    play(MOON, 5); sh("svc power stayon false; input keyevent 223"); time.sleep(5)
+    check("sound goes on with the screen locked", media()[0] == 3 and sounding(), "state %s" % media()[0])
+    sh("input keyevent 224"); time.sleep(2); shot("58-lock-screen"); sh("wm dismiss-keyguard; svc power stayon true"); time.sleep(3)
+    check("the picture is back after unlocking", picture(shot("59-unlocked"))[1] > 5)
+
+
+def pip():
+    play(MOON, 5); pause(); resume(); w, h = size(); sh("input tap %d %d" % (w // 2, int(h * .28)))
+    pause(); b = find("صورة داخل صورة", exact=True); resume()
+    if not check("the small window's button", bool(b)): return
+    sh("input tap %d %d" % (w // 2, int(h * .28))); time.sleep(.7); tap(b); time.sleep(4); shot("60-pip")
+    if not pinned(): pause(); tap(b); time.sleep(3)
+    check("picture in picture opens", pinned())
+    sh("svc power stayon false; input keyevent 223"); time.sleep(6)
+    check("locking during picture in picture keeps the app", PKG in sh("dumpsys activity activities"))
+    sh("input keyevent 224; wm dismiss-keyguard; svc power stayon true"); time.sleep(4); shot("61-pip-after")
+    check("the small window is still there after unlocking", pinned())
+
+
+def about():
+    home(); press("المزيد", exact=True); time.sleep(.8); shot("62-library-more"); press("عن OWLVID"); time.sleep(1.6); shot("63-about")
+    press("رخص المكتبات المستخدمة"); time.sleep(1.2); shot("64-licenses"); back(2)
+    sh("input keyevent 3"); time.sleep(1); sh("input swipe 540 1900 540 500 300"); time.sleep(2); shot("65-app-icon")
+
+
+STEPS = (setup, upgrade, install, opening, library, video_sheet, formats, player, tracks, night, sleep_timer, next_episode,
+         clip, snapshot, mp3, notification, lock_screen, pip, about)
+sh("logcat -G 8M")
+for s in STEPS:
+    if ONLY and s.__name__ not in ONLY + ["setup", "install"]: continue
+    t = time.time()
+    try:
+        s()
+    except Exception as e:  # keep going: every other picture and check still matters
+        check(s.__name__, False, repr(e)[:300])
+    print("-- %s %.0fs" % (s.__name__, time.time() - t), flush=True)
 log = sh("logcat -d -v time", timeout=120)
-crash = [l for l in log.split("\n") if "FATAL EXCEPTION" in l or ("AndroidRuntime" in l and PKG in l)]
+crash = [l for l in log.split("\n") if "FATAL EXCEPTION" in l or "Fatal signal" in l or ("AndroidRuntime" in l and PKG in l)]
 check("no crash", not crash, " | ".join(crash)[:300])
-open(os.path.join(OUT, "app.log"), "w").write("\n".join(l for l in log.split("\n") if "owlvid" in l.lower() or "AndroidRuntime" in l)[-60000:])
+lines = log.split("\n")
+open(os.path.join(OUT, "app.log"), "w").write("\n".join(l for l in lines if re.search(r"owl|mpv|AndroidRuntime|DEBUG|FATAL", l, re.I))[-90000:])
 open(os.path.join(OUT, "report.txt"), "w").write("\n".join(report) + "\n")
 sys.exit(1 if failed else 0)

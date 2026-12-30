@@ -1299,7 +1299,8 @@ public class PlayerActivity extends Activity implements PlaybackService.Controll
             if (!timeBar.scrubbing() && dragMode != SEEK) updateProgress(currentPosition());
             updateSubtitle();
             if (sleepAt > 0) sleepChip.setText(Ui.time(Math.max(0, sleepAt - SystemClock.elapsedRealtime())));
-            clockView.setText(android.text.format.DateFormat.getTimeFormat(PlayerActivity.this).format(new Date()));
+            String clock = android.text.format.DateFormat.getTimeFormat(PlayerActivity.this).format(new Date());
+            if (!clock.contentEquals(clockView.getText())) clockView.setText(clock);
             h.postDelayed(this, 200);
         }
     };

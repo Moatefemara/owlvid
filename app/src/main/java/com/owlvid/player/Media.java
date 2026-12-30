@@ -92,6 +92,7 @@ final class Media {
                 v.width = cur.getInt(7);
                 v.height = cur.getInt(8);
                 if (v.size <= 0 && v.duration <= 0 && v.width <= 0) continue; // ملف لسه بيتنزل أو بايظ
+                if (v.duration <= 0 && v.name.toLowerCase(Locale.ROOT).endsWith(".ts") && !videoTs(c, v.uri)) continue; // ملف كود مش فيديو
                 out.add(v);
             }
         } catch (SecurityException e) {
@@ -100,6 +101,16 @@ final class Media {
             if (cur != null) cur.close();
         }
         return out;
+    }
+
+    private static boolean videoTs(Context c, Uri u) {
+        try (java.io.InputStream in = c.getContentResolver().openInputStream(u)) {
+            byte[] b = new byte[400];
+            int n = in == null ? 0 : in.read(b);
+            return n > 192 && (b[0] == 0x47 && b[188] == 0x47 || b[4] == 0x47 && b[196] == 0x47);
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     static List<Folder> folders(List<Video> all) {
