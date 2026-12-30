@@ -96,7 +96,7 @@ Item {
         id: cont
         readonly property bool shown: p.mode === "library" && library.section === "all" && !library.query && items.length > 0
         anchors { left: parent.left; right: parent.right; top: head.bottom; leftMargin: 28; rightMargin: 28 }
-        height: shown ? 190 : 0
+        height: shown ? 200 : 0
         visible: shown
     }
 

@@ -258,7 +258,7 @@ Item {
         visible: opacity > 0 && p.mode === "full"
         opacity: on && !clipBar.on && !next.shown ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: 180 } }
-        anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 122 }
+        anchors { right: parent.right; rightMargin: 26; bottom: parent.bottom; bottomMargin: 122 }
         width: cr.width + 34; height: 40; radius: 20
         color: cma.containsMouse ? "#F0282C30" : "#E617191B"; border.color: T.leadLight
         Row {
@@ -298,7 +298,7 @@ Item {
         visible: p.locked
         Rectangle {
             width: 56; height: 56; radius: 28
-            anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 40 }
+            anchors { right: parent.right; rightMargin: 26; bottom: parent.bottom; bottomMargin: 40 }
             color: lm.containsMouse ? T.silver : "#D90C0D0E"
             opacity: p.awake ? 1 : 0
             Behavior on opacity { NumberAnimation { duration: 170 } }

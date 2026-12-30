@@ -5,7 +5,7 @@ import QtQuick.Controls
 Item {
     id: c
     property var items: store.unfinished
-    Txt { id: tt; text: "كمّل المشاهدة"; color: T.text2; font.pixelSize: 13; font.weight: Font.Medium; anchors { left: parent.left; top: parent.top; topMargin: 8 } }
+    Txt { id: tt; text: "كمّل المشاهدة"; color: T.text2; font.pixelSize: 13; font.weight: Font.Medium; anchors { left: parent.left; top: parent.top; topMargin: 18 } }
     ListView {
         id: l
         anchors { left: parent.left; right: parent.right; top: tt.bottom; bottom: parent.bottom; topMargin: 8 }
