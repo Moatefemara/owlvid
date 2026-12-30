@@ -202,7 +202,7 @@ def removal():
     os.path.exists(TEST) and os.remove(TEST); subprocess.Popen([EXE]); until(lambda: windows("OWLVID.exe"), 20); time.sleep(2)
     subprocess.Popen([built + "\\OWLVID-Setup.exe", "/S"]).wait(120); ok("installing over an open copy closes and replaces it", os.path.exists(EXE) and not running("OWLVID.exe"))
     subprocess.Popen([INST + "\\uninstall.exe"]); g = until(lambda: [x for e in ("Un.exe", "Un_A.exe", "uninstall.exe", "Au_.exe") for x in windows(e)], 20); time.sleep(1); shot("20-uninstall")
-    if g: front(g[0][0]); key(0x0D); time.sleep(4); shot("21-uninstall-question"); key(0x0D); time.sleep(1.5); shot("22-uninstall-done"); key(0x0D)
+    if g: front(g[0][0]); r = rect(g[0][0]); click((r[0] + r[2]) // 2, r[1] + 14); key(0x0D); time.sleep(4); shot("21-uninstall-question"); key(0x0D); time.sleep(1.5); shot("22-uninstall-done"); key(0x0D)
     ok("removal takes the program away", until(lambda: not os.path.exists(EXE) and not os.path.exists(START) and not os.path.exists(DESK), 15), os.listdir(INST) if os.path.exists(INST) else "")
     ok("and its registry entries", reg(UN, "DisplayName") is None and reg(r"Software\Classes\OWLVID.Video") is None and reg(r"Software\RegisteredApplications", "OWLVID") is None)
     ok("the videos stay", os.path.exists(E1) and os.path.exists(NILE))
