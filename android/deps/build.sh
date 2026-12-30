@@ -82,7 +82,7 @@ step mpv
 meson setup $B/placebo $S/placebo $M -Dvulkan=disabled -Dopengl=disabled -Dd3d11=disabled -Dglslang=disabled -Dshaderc=disabled -Dlcms=disabled -Ddovi=disabled -Dlibdovi=disabled -Dunwind=disabled -Dxxhash=disabled -Ddemos=false -Dtests=false >$B/pl.log || { tail -40 $B/pl.log; exit 1; }
 ninja -C $B/placebo install >>$B/pl.log || { tail -40 $B/pl.log; exit 1; }; sed -i '/^Libs:/s/$/ -lc++_static -lc++abi -lm/' $P/lib/pkgconfig/libplacebo.pc
 meson setup $B/mpv $S/mpv ${M/=static/=shared} --prefer-static -Dgpl=false -Dlibmpv=true -Dcplayer=false -Dlua=disabled -Djavascript=disabled -Diconv=disabled -Dvulkan=disabled -Dlcms2=disabled -Dlibarchive=disabled -Dlibbluray=disabled \
-  -Drubberband=disabled -Duchardet=disabled -Dzimg=disabled -Djpeg=disabled -Dcplugins=disabled -Dmanpage-build=disabled -Dbuild-date=false -Degl-android=enabled -Dandroid-media-ndk=enabled -Daudiotrack=enabled -Dopensles=enabled >$B/mpv.log || { tail -60 $B/mpv.log; exit 1; }
+  -Drubberband=disabled -Duchardet=disabled -Dzimg=disabled -Djpeg=disabled -Dcplugins=disabled -Dmanpage-build=disabled -Dbuild-date=false -Degl-android=enabled -Dandroid-media-ndk=enabled -Dopensles=enabled -Daaudio=disabled >$B/mpv.log || { tail -60 $B/mpv.log; exit 1; }
 ninja -C $B/mpv install >>$B/mpv.log || { tail -60 $B/mpv.log; exit 1; }
 
 step pack
