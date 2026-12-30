@@ -21,7 +21,8 @@ final class GlyphDrawable extends Drawable {
             REPEAT = 28, REPEAT_ONE = 29, PLAYLIST = 30, ADD = 31, TUNE = 32, INFO = 33, UP = 34,
             DOWN = 35, DELETE = 36, REPEAT_OFF = 37, HEADPHONES = 38, SAVE = 39, MARK = 40, CUT = 41,
             CAMERA = 42, TIMER = 43, GRID = 44, ROWS = 45, SERIES = 46, STEP_BACK = 47, STEP_NEXT = 48,
-            VOICE = 49, FLIP = 50, ENGINE = 51, EDGE_A = 52, EDGE_B = 53, TWO_SUBS = 54, SEEN = 55, SHARE = 56;
+            VOICE = 49, FLIP = 50, ENGINE = 51, EDGE_A = 52, EDGE_B = 53, TWO_SUBS = 54, SEEN = 55, SHARE = 56,
+            RENAME = 57, MOVE = 58, COPY = 59, SELECT = 60, FILES = 61;
 
     private final int glyph;
     private final Paint stroke = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -260,6 +261,40 @@ final class GlyphDrawable extends Drawable {
                 break;
             case DOWN:
                 poly(false, 6, 9, 12, 15, 18, 9);
+                c.drawPath(path, stroke);
+                break;
+            case RENAME: // قلم وتحته خط
+                poly(true, 5, 15.5f, 15.2f, 5.3f, 18.7f, 8.8f, 8.5f, 19, 4.6f, 19.4f);
+                path.close();
+                c.drawPath(path, stroke);
+                c.drawLine(12.8f, 7.7f, 16.3f, 11.2f, stroke);
+                c.drawLine(13.5f, 19.8f, 20, 19.8f, stroke);
+                break;
+            case MOVE: // مجلد وسهم داخل
+                poly(true, 3.5f, 18.5f, 3.5f, 5.5f, 9.3f, 5.5f, 11.3f, 8, 20.5f, 8, 20.5f, 18.5f);
+                path.close();
+                c.drawPath(path, stroke);
+                path.reset();
+                c.drawLine(8, 13.3f, 15.5f, 13.3f, stroke);
+                poly(false, 13, 10.8f, 15.6f, 13.3f, 13, 15.8f);
+                c.drawPath(path, stroke);
+                break;
+            case COPY:
+                r.set(8.5f, 8.5f, 20, 20); c.drawRoundRect(r, 2.4f, 2.4f, stroke);
+                poly(false, 5.5f, 15.5f, 4, 15.5f, 4, 4, 15.5f, 4, 15.5f, 5.5f);
+                c.drawPath(path, stroke);
+                break;
+            case SELECT:
+                r.set(4, 4, 20, 20); c.drawRoundRect(r, 5, 5, stroke);
+                poly(false, 8, 12.2f, 11, 15.2f, 16.2f, 9.2f);
+                c.drawPath(path, stroke);
+                break;
+            case FILES: // ملف وقلم صغير: إذن التعديل
+                poly(false, 11, 20, 5, 20, 5, 4, 13, 4, 18, 9, 18, 11);
+                c.drawPath(path, stroke);
+                path.reset();
+                poly(true, 13, 20.3f, 13.4f, 17.8f, 18.4f, 12.8f, 20.6f, 15, 15.6f, 20);
+                path.close();
                 c.drawPath(path, stroke);
                 break;
             case DELETE:

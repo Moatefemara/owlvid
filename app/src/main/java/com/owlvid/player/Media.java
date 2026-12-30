@@ -43,6 +43,7 @@ final class Media {
         long size;
         long dateAdded;
         int width, height;
+        String path;
     }
 
     static final class Folder {
@@ -70,6 +71,7 @@ final class Media {
                 MediaStore.Video.Media.DATE_ADDED,
                 MediaStore.Video.Media.WIDTH,
                 MediaStore.Video.Media.HEIGHT,
+                MediaStore.Video.Media.DATA,
         };
         Cursor cur = null;
         try {
@@ -91,6 +93,7 @@ final class Media {
                 v.dateAdded = cur.getLong(6);
                 v.width = cur.getInt(7);
                 v.height = cur.getInt(8);
+                v.path = cur.getString(9);
                 if (v.size <= 0 && v.duration <= 0 && v.width <= 0) continue; // ملف لسه بيتنزل أو بايظ
                 if (v.duration <= 0 && v.name.toLowerCase(Locale.ROOT).endsWith(".ts") && !videoTs(c, v.uri)) continue; // ملف كود مش فيديو
                 out.add(v);
@@ -263,6 +266,103 @@ final class Media {
     static float subtitleSize(Context c) { return prefs(c).getFloat("sub.size", 20f); }
     static void setSubtitleSize(Context c, float s) { prefs(c).edit().putFloat("sub.size", s).apply(); }
 
+
+    // ---------- لما الملف نفسه يتغيّر ----------
+
+    private static final String[] KEYS = {"pos:", "when:", "seen:", "marks:", "subfile:", "broke:"};
+
+    /** المكان والعلامات وقوايم التشغيل بيمشوا ورا الفيديو لاسمه أو مكانه الجديد. */
+    static void follow(Context c, FileJobs.Moved m) {
+        SharedPreferences p = prefs(c);
+        SharedPreferences.Editor e = p.edit();
+        Map<String, ?> had = p.getAll();
+        if (!m.from.equals(m.to)) for (String k : KEYS) {
+            Object v = had.get(k + m.from);
+            if (v == null) continue;
+            if (v instanceof Long) e.putLong(k + m.to, (Long) v);
+            else if (v instanceof Boolean) e.putBoolean(k + m.to, (Boolean) v);
+            else e.putString(k + m.to, String.valueOf(v));
+            e.remove(k + m.from);
+        }
+        for (Map.Entry<String, String> b : m.beside.entrySet()) {
+            String was = Uri.fromFile(new java.io.File(b.getKey())).toString();
+            if (was.equals(had.get("subfile:" + m.from))) e.putString("subfile:" + m.to, Uri.fromFile(new java.io.File(b.getValue())).toString());
+        }
+        if (m.from.toString().equals(lastUri(c))) e.putString("last.uri", m.to.toString()).putString("last.name", m.name);
+        e.commit();
+        List<UserList> l = lists(c);
+        boolean any = false;
+        for (UserList u : l) for (Video v : u.items) if (m.from.equals(v.uri)) {
+            v.uri = m.to;
+            v.name = m.name;
+            if (m.folder != null) v.folder = m.folder;
+            try { v.id = ContentUris.parseId(m.to); } catch (Exception ignored) {}
+            any = true;
+        }
+        if (any) saveLists(c, l);
+    }
+
+    /** الممسوح بيتشال من القوايم، ومكانه بيتحفظ عشان لو رجع من السلة. */
+    static void leaveLists(Context c, Uri uri) {
+        List<UserList> l = lists(c);
+        JSONArray places = new JSONArray();
+        try {
+            for (UserList u : l) for (int i = u.items.size() - 1; i >= 0; i--) if (uri.equals(u.items.get(i).uri)) {
+                Video v = u.items.remove(i);
+                places.put(new JSONObject().put("l", u.id).put("i", i).put("n", v.name).put("f", v.folder).put("d", v.duration).put("s", v.size)
+                        .put("a", v.dateAdded).put("w", v.width).put("h", v.height));
+            }
+        } catch (Exception ignored) {}
+        if (places.length() == 0) return;
+        prefs(c).edit().putString("was:" + uri, places.toString()).commit();
+        saveLists(c, l);
+    }
+
+    static void backToLists(Context c, Uri uri) {
+        String s = prefs(c).getString("was:" + uri, null);
+        if (s == null) return;
+        List<UserList> l = lists(c);
+        try {
+            JSONArray places = new JSONArray(s);
+            for (int k = places.length() - 1; k >= 0; k--) {
+                JSONObject o = places.getJSONObject(k);
+                for (UserList u : l) if (u.id == o.getLong("l")) {
+                    Video v = new Video();
+                    v.uri = uri;
+                    v.id = ContentUris.parseId(uri);
+                    v.name = o.optString("n", "فيديو");
+                    v.folder = v.folderId = o.optString("f");
+                    v.duration = o.optLong("d");
+                    v.size = o.optLong("s");
+                    v.dateAdded = o.optLong("a");
+                    v.width = o.optInt("w");
+                    v.height = o.optInt("h");
+                    u.items.add(Math.min(o.getInt("i"), u.items.size()), v);
+                }
+            }
+        } catch (Exception ignored) {}
+        prefs(c).edit().remove("was:" + uri).commit();
+        saveLists(c, l);
+    }
+
+    /** مسح نهائي: كل اللي محفوظ عن الفيديو بيروح معاه. */
+    static void forget(Context c, Uri uri) {
+        SharedPreferences.Editor e = prefs(c).edit().remove("was:" + uri);
+        for (String k : KEYS) e.remove(k + uri);
+        e.commit();
+    }
+
+    /** اللي كان آخر فيديو اتفتح ميفضلش في «كمّل المشاهدة» وهو ممسوح. */
+    static void notLast(Context c, Uri uri) {
+        if (uri.toString().equals(lastUri(c))) prefs(c).edit().putLong("last.pos", 0).commit();
+    }
+
+    static String part(Context c) { return prefs(c).getString("part", null); }
+    static void setPart(Context c, String path) {
+        SharedPreferences.Editor e = prefs(c).edit();
+        if (path == null) e.remove("part"); else e.putString("part", path);
+        e.commit();
+    }
 
     // ---------- شكل الترجمة ----------
 

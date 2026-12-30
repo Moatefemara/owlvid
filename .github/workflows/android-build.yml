@@ -47,15 +47,21 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: a, only: "upgrade opening library video_sheet clip snapshot mp3 about gallery" }
-          - { part: b, only: "formats tracks next_episode" }
-          - { part: c, only: "player night sleep_timer notification lock_screen pip" }
+          - { part: a, api: 34, old: downloads/OWLVID.apk, only: "upgrade opening library video_sheet clip snapshot mp3 about gallery" }
+          - { part: b, api: 34, only: "formats tracks next_episode" }
+          - { part: c, api: 34, only: "player night sleep_timer notification lock_screen pip" }
+          - { part: d, api: 34, old: previous/OWLVID-unsigned.apk, only: "upgrade files_ask files files_playing files_card" }
+          - { part: e, api: 30, only: "files files_playing files_card" }
+          - { part: f, api: 29, old: downloads/OWLVID.apk, only: "upgrade files files_playing files_card" }
+          - { part: g, api: 26, only: "files files_playing library" }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
         with: { ref: windows-media, path: media }
       - uses: actions/checkout@v4
         with: { ref: downloads, path: downloads }
+      - uses: actions/checkout@v4
+        with: { ref: android-previous, path: previous }
       - uses: actions/download-artifact@v4
         with: { name: apk }
       - name: Start Android
@@ -65,7 +71,7 @@ jobs:
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
           export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME"
           SDK="$ANDROID_HOME/cmdline-tools/latest/bin"
-          IMG="system-images;android-34;default;x86_64"
+          IMG="system-images;android-${{ matrix.api }};default;x86_64"
           "$SDK/sdkmanager" --install emulator platform-tools "$IMG" < /dev/null > /dev/null
           echo no | "$SDK/avdmanager" create avd -n owl -k "$IMG" -d pixel_6 --force
           nohup "$ANDROID_HOME/emulator/emulator" -avd owl -no-window -no-audio -no-boot-anim \
@@ -79,8 +85,8 @@ jobs:
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | tail -1)
           keytool -genkeypair -keystore t.ks -storepass testing -alias t -dname CN=test -keyalg RSA -validity 9 2>/dev/null
           sign() { $BT/zipalign -p -f 4 "$1" a.apk && $BT/apksigner sign --ks t.ks --ks-pass pass:testing --out "$2" a.apk; }
-          sign OWLVID-unsigned.apk test.apk && sign downloads/OWLVID.apk old.apk
-          case "$ONLY" in upgrade*) OLD=old.apk;; *) OLD=;; esac
+          sign OWLVID-unsigned.apk test.apk
+          OLD="${{ matrix.old }}"; if [ -n "$OLD" ]; then sign "$OLD" old.apk; OLD=old.apk; fi
           python3 tools/emulator_check.py test.apk media out $OLD
       - name: Save the pictures and the report
         if: always()

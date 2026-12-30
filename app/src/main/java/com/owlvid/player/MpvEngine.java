@@ -323,10 +323,8 @@ final class MpvEngine extends Engine implements Native.Events {
     @Override List<Chapter> chapters() { return chapters; }
     @Override void pickAudio(int id) { Native.set("aid", String.valueOf(id)); }
     @Override void pickSub(int id) { Native.set("sid", id > 0 ? String.valueOf(id) : "no"); }
-    private boolean lifted;
-    private int subPos = 100;
 
-    @Override void pickSecondSub(int id) { Native.set("secondary-sid", id > 0 ? String.valueOf(id) : "no"); liftSecond(lifted); }
+    @Override void pickSecondSub(int id) { Native.set("secondary-sid", id > 0 ? String.valueOf(id) : "no"); }
     @Override boolean drawsSubs() { return true; }
 
     /** بتستنى لحد ما الملف يتقرا، فبتتنادى في الخلفية. */
@@ -334,7 +332,6 @@ final class MpvEngine extends Engine implements Native.Events {
 
     @Override
     void subStyle(float scale, int pos, boolean box, boolean visible) {
-        subPos = pos;
         Native.set("sub-scale", String.format(Locale.US, "%.2f", scale));
         Native.set("sub-pos", String.valueOf(pos));
         Native.set("sub-visibility", visible ? "yes" : "no");
@@ -345,15 +342,8 @@ final class MpvEngine extends Engine implements Native.Events {
         Native.set("sub-shadow-offset", box ? "8" : "0.6");
     }
 
-    /** الترجمة التانية بتنزل من تحت اسم الفيديو لما الأزرار تظهر. الهامش بيحرّك الاتنين، فبنعوّض اللي تحت. */
-    @Override
-    void liftSecond(boolean up) {
-        lifted = up;
-        byte[] s = Native.get("secondary-sid"); // رقمها، أو no
-        boolean two = up && s != null && s.length > 0 && s[0] >= '0' && s[0] <= '9';
-        Native.set("sub-margin-y", two ? "100" : "30");
-        Native.set("sub-pos", String.valueOf(two ? subPos + 9 : subPos));
-    }
+    /** نهاية الترجمة التانية من فوق، بالمية من الشاشة. 0 يعني لازقة فوق. */
+    @Override void liftSecond(int pos) { Native.set("secondary-sub-pos", String.valueOf(pos)); }
     @Override void subDelay(long ms) { Native.set("sub-delay", sec(ms)); Native.set("secondary-sub-delay", sec(ms)); }
     @Override void audioDelay(long ms) { Native.set("audio-delay", sec(ms)); }
 

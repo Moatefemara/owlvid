@@ -14,6 +14,7 @@ ONLY = os.environ.get("ONLY", "").split()
 PKG = "com.owlvid.player"
 MOON, SUNSET, SHOW = "ليلة القمر", "غروب على النيل", "المسلسل"
 os.makedirs(OUT, exist_ok=True)
+SDK = int(subprocess.run(["adb", "shell", "getprop ro.build.version.sdk"], capture_output=True).stdout)
 report, failed = [], 0
 
 
@@ -151,6 +152,55 @@ def home(tab=None):
     if tab: press(tab, exact=True)
 
 
+def paths():
+    """What Android knows about, by the file's place: {path: id}"""
+    out = {}
+    for l in sh("content query --uri content://media/external/video/media --projection _id:_data").split("\n"):
+        m = re.search(r"_id=(\d+), _data=(.*)", l)
+        if m: out[m.group(2).strip()] = m.group(1)
+    return out
+
+
+def there(f): return "yes" in sh("[ -f '%s' ] && echo yes" % f)
+
+
+def md5(f): return sh("md5sum '%s'" % f, timeout=200).split(" ")[0].strip()
+
+
+def prefs(): return sh("cat /data/data/%s/shared_prefs/owlvid.xml" % PKG)
+
+
+def write(text, wait=1.0):
+    """Types over the selected text of the open sheet."""
+    time.sleep(.8)
+    sh("input text '%s'" % text.replace(" ", "%s")); time.sleep(wait)
+
+
+def seek_out(text, wait=1.5, **k):
+    """Slides the list or the sheet up until the text shows."""
+    w, h = size()
+    for _ in range(7):
+        b = find(text, wait=wait, **k)
+        if b: return b
+        x = w // 2 if w < h else int(w * .86)
+        sh("input swipe %d %d %d %d 500" % (x, h * .72, x, h * .4)); time.sleep(1)
+    return None
+
+
+def scan():
+    if SDK >= 30:
+        sh("content call --uri content://media --method scan_volume --arg external_primary"); time.sleep(8)
+        return
+    from urllib.parse import quote
+    for f in sh("find /sdcard/Movies /sdcard/Download -type f").split("\n"):
+        if f: sh("am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d 'file://%s'" % quote(f.replace("/sdcard", "/storage/emulated/0")))
+    time.sleep(10)
+
+
+def allow_reading():
+    sh("pm grant %s android.permission.%s" % (PKG, "READ_MEDIA_VIDEO" if SDK >= 33 else "READ_EXTERNAL_STORAGE"))
+
+
 def play(name, wait=4.0, keep=False):
     """Straight into the player, the way another app opens a video."""
     k = next(i for n, i in ids().items() if name in n)
@@ -201,17 +251,19 @@ def setup():
             adb("push", os.path.join(lib, d, f), "/sdcard/Movies/%s/%s" % (d, f), check=True)
     for f in os.listdir(os.path.join(MEDIA, "Downloads")):
         adb("push", os.path.join(MEDIA, "Downloads", f), "/sdcard/Download/" + f, check=True)
-    sh("content call --uri content://media --method scan_volume --arg external_primary"); time.sleep(8)
+    scan()
     print("\n".join(sorted(ids())), flush=True)
 
 
 def upgrade():
     if not OLD: return
     adb("install", "-r", OLD, check=True, timeout=180)
-    sh("pm grant %s android.permission.READ_MEDIA_VIDEO" % PKG)
-    sh("am start -W -n %s/.MainActivity" % PKG); time.sleep(3)
+    allow_reading()
+    sh("am start -W -n %s/.MainActivity" % PKG); time.sleep(5)
     press("كل الفيديوهات")
-    press(MOON, hold=True, last=True); press("ضيف لقايمة تشغيل"); press("قايمة جديدة"); press("اعمل", exact=True)
+    press(MOON, hold=True, last=True); press("ضيف لقايمة تشغيل")
+    if find("قايمة جديدة", wait=2, exact=True): press("قايمة جديدة", exact=True)
+    press("اعملها" if find("اعملها", wait=2, exact=True) else "اعمل", exact=True)
     press(MOON, last=True); time.sleep(9); sh("input keyevent 4"); time.sleep(2)
     before = sh("cat /data/data/%s/shared_prefs/owlvid.xml" % PKG)
     open(os.path.join(OUT, "before.xml"), "w").write(before)
@@ -233,9 +285,9 @@ def install():
     check("the version installed", "versionName=2" in v, " ".join(re.findall(r"version(?:Name|Code)=\S+", v)[:2]))
     if not OLD:
         sh("logcat -c; am start -n %s/.MainActivity" % PKG); time.sleep(6); shot("01-permission")
-        press("السماح بالكل", exact=True); time.sleep(3); check("allowing opens the library", bool(find("أفلام", wait=6)))
+        press("السماح بالكل" if SDK >= 34 else "السماح", exact=True); time.sleep(3); check("allowing opens the library", bool(find("أفلام", wait=6)))
         sh("am force-stop " + PKG)
-    sh("pm grant %s android.permission.READ_MEDIA_VIDEO" % PKG)
+    allow_reading()
 
 
 def opening():
@@ -449,8 +501,155 @@ def gallery():
     home("كل الفيديوهات"); press(MOON, hold=True, last=True); time.sleep(2.5); shot("74-gallery"); check("going on is offered", bool(find("كمّل من", wait=3)))
 
 
+# ---------- the files themselves ----------
+
+FILMS = "/storage/emulated/0/Movies/أفلام/"
+
+
+def sheet_of(name):
+    b = seek_out(name, last=True)
+    if b: tap(b, hold=True)
+    time.sleep(1.5)
+    return bool(b)
+
+
+def yes(): press("السماح", exact=True); time.sleep(2.5)
+
+
+def files_ask():
+    """Without the special permission: Android itself asks about each file."""
+    sh("appops set %s MANAGE_EXTERNAL_STORAGE default" % PKG)
+    f, was = FILMS + MOON + ".mp4", ids()
+    home("كل الفيديوهات"); sheet_of(MOON); shot("80-file-sheet")
+    press("غيّر الاسم", exact=True); write("Moon night"); shot("81-rename"); press("احفظ الاسم", exact=True); time.sleep(1.5); shot("82-android-asks")
+    yes(); shot("83-renamed")
+    check("rename, with Android asking", there(FILMS + "Moon night.mp4") and not there(f), sh("ls " + FILMS))
+    press("رجّعه", exact=True); yes(); check("the old name comes back", there(f) and not there(FILMS + "Moon night.mp4"))
+    time.sleep(3); sheet_of(MOON); press("امسحه", exact=True); time.sleep(1.5); shot("84-android-asks-delete"); yes(); shot("85-deleted")
+    check("delete goes to the bin", not there(f) and MOON + ".mp4" not in ids())
+    press("رجّعه", exact=True); yes(); check("and comes back from the bar", there(f))
+    time.sleep(3); sheet_of(MOON); press("امسحه", exact=True); time.sleep(1.5); yes(); time.sleep(5)
+    press("المزيد", exact=True); time.sleep(.8); shot("86-more"); press("سلة المحذوفات", exact=True); time.sleep(1.5); shot("87-bin")
+    press(MOON); time.sleep(.8); shot("88-bin-item"); press("رجّعه مكانه", exact=True); yes()
+    check("and comes back from the bin", there(f) and ids().get(MOON + ".mp4") == was.get(MOON + ".mp4"))
+    sheet_of(MOON); press("انقله", exact=True); shot("89-permission-sheet"); press("افتح الشاشة", exact=True); time.sleep(3); shot("90-permission-screen")
+    b = find("السماح", wait=4)
+    if b: tap(b, wait=1.5)
+    back(); time.sleep(2); shot("91-places")
+    check("the move goes on after allowing", bool(find("انقله لفين؟", wait=5)))
+    back()
+
+
+def files():
+    """With it, or on older Android: everything is done by the app."""
+    final = SDK < 30
+    if not final: sh("appops set %s MANAGE_EXTERNAL_STORAGE allow" % PKG)
+    f = FILMS + MOON + ".mp4"
+    play(MOON, 9); sh("input keyevent 4"); time.sleep(1.5)
+    home("كل الفيديوهات"); sheet_of(MOON); press("ضيف لقايمة تشغيل", exact=True)
+    if find("قايمة جديدة", wait=2, exact=True): press("قايمة جديدة", exact=True)
+    press("اعملها", exact=True); time.sleep(1.5)
+    i = ids()[MOON + ".mp4"]; place = lambda: re.findall(r'"pos:content://media/external/video/media/(\d+)" value="(\d+)"', prefs())
+    pos = dict(place()).get(i); check("there is a place to keep", bool(pos), str(place()))
+    # name
+    sheet_of(MOON); press("غيّر الاسم", exact=True); write("Moon night"); press("احفظ الاسم", exact=True); time.sleep(3); shot("100-renamed")
+    n = FILMS + "Moon night"
+    check("rename", there(n + ".mp4") and not there(f), sh("ls " + FILMS))
+    check("its subtitles are renamed with it", there(n + ".srt") and not there(FILMS + MOON + ".srt"))
+    j = paths().get(n + ".mp4")
+    check("the place is kept after renaming", dict(place()).get(j) == pos, "%s %s %s" % (j, pos, place()))
+    check("the playlist follows the new name", "Moon night" in prefs() and MOON + ".mp4" not in re.sub(r'name="(?!lists)[^"]*">[^<]*', "", prefs()))
+    # a name that is taken
+    sh("cp '%s.mp4' '%sTaken.mp4'" % (n, FILMS)); taken = md5(FILMS + "Taken.mp4"); scan(); home("كل الفيديوهات")
+    sheet_of("Moon night"); press("غيّر الاسم", exact=True); write("Taken"); press("احفظ الاسم", exact=True); time.sleep(1.5); shot("101-taken")
+    check("a taken name is refused", bool(find("بالاسم ده في نفس المجلد", wait=3)) and there(n + ".mp4") and md5(FILMS + "Taken.mp4") == taken)
+    back(2); time.sleep(1)
+    # move to a new folder, then back
+    home("كل الفيديوهات"); sheet_of("Moon night"); press("انقله", exact=True); time.sleep(2); shot("102-places"); press("مجلد جديد", exact=True); write("Trips"); shot("103-new-folder")
+    press("اعمله وكمّل", exact=True); time.sleep(4); shot("104-moved")
+    t = "/storage/emulated/0/Movies/Trips/Moon night"
+    check("move to a new folder, subtitles too", there(t + ".mp4") and there(t + ".srt") and not there(n + ".mp4") and not there(n + ".srt"))
+    check("the place is kept after moving", dict(place()).get(paths().get(t + ".mp4")) == pos)
+    press("رجّعه", exact=True); time.sleep(3); check("undo brings it back", there(n + ".mp4") and there(n + ".srt") and not there(t + ".mp4"))
+    # several at once
+    home(); press("المزيد", exact=True); press("اختار أكتر من فيديو", exact=True); time.sleep(1); shot("105-pick")
+    for v in ("Taken", "Moon night"): b = seek_out(v, last=True); tap(b)
+    shot("106-picked"); check("two are picked", bool(find("اخترت فيديوهين", wait=2)))
+    press("نسخ", exact=True); time.sleep(2); b = seek_out("Trips", exact=True); tap(b) if b else None; time.sleep(6); shot("107-copied")
+    check("copy several", there(t + ".mp4") and there(n + ".mp4") and there(FILMS + "Taken.mp4") and md5(t + ".mp4") == md5(n + ".mp4") == md5("/sdcard/Movies/Trips/Taken.mp4"))
+    # the same name again
+    home("كل الفيديوهات"); sheet_of("Taken"); press("انسخه", exact=True); time.sleep(2); b = seek_out("Trips", exact=True); tap(b) if b else None; time.sleep(5)
+    check("a copy never replaces a file", there("/sdcard/Movies/Trips/Taken (2).mp4") and there("/sdcard/Movies/Trips/Taken.mp4"), sh("ls /sdcard/Movies/Trips"))
+    # delete
+    home("كل الفيديوهات"); sheet_of("Taken (2)"); press("امسحه", exact=True); time.sleep(1); shot("108-delete")
+    check("deleting says what happens", bool(find("المسح هنا نهائي" if final else "سلة المحذوفات", wait=3)))
+    press("امسح نهائي" if final else "امسح", exact=True); time.sleep(4); shot("109-deleted")
+    check("delete", not there("/sdcard/Movies/Trips/Taken (2).mp4") and "Taken (2).mp4" not in ids())
+    if not final:
+        press("رجّعه", exact=True); time.sleep(3); check("undo a delete", there("/sdcard/Movies/Trips/Taken (2).mp4"))
+        home(); press("المزيد", exact=True); press("اختار أكتر من فيديو", exact=True)
+        b = seek_out("Taken (2)", last=True); tap(b); press("مسح", exact=True); press("امسح", exact=True); time.sleep(4)
+        home(); press("المزيد", exact=True); press("سلة المحذوفات", exact=True); time.sleep(1.5); press("فضّي السلة", exact=True); time.sleep(1); shot("110-empty-bin")
+        press("امسح نهائي", exact=True); time.sleep(3); check("emptying the bin", "Taken (2)" not in sh("ls -a /sdcard/Movies/Trips"))
+    press("كل الفيديوهات", exact=True)
+
+
+def files_playing():
+    """The file is changed while it plays."""
+    if SDK >= 30: sh("appops set %s MANAGE_EXTERNAL_STORAGE allow" % PKG)
+    def menu(what):
+        pause(); press("المزيد", exact=True); more(); more(); press("الاسم والمكان"); time.sleep(1); shot("120-playing-sheet"); press(what, exact=True); time.sleep(1)
+    play("Taken", 5); menu("غيّر الاسم"); write("Playing"); shot("121-playing-rename"); press("احفظ الاسم", exact=True); time.sleep(3); resume(); time.sleep(2)
+    a = media()[1]; m, im = moving(); shot("122-playing-renamed", im)
+    check("goes on after renaming", media()[0] == 3 and m > .2, "state %s movement %.2f" % (media()[0], m)); pause(); check("the player shows the new name", bool(find("Playing", wait=4)))
+    menu("انقله"); time.sleep(1); b = seek_out("Trips", exact=True); tap(b) if b else None; time.sleep(4); resume(); time.sleep(2); m, im = moving()
+    check("goes on after moving", media()[0] == 3 and m > .2 and there("/sdcard/Movies/Trips/Playing.mp4"), "state %s movement %.2f" % (media()[0], m))
+    menu("امسحه"); press("امسح نهائي" if SDK < 30 else "امسح", exact=True); time.sleep(3)
+    check("deleting it closes the player", "PlayerActivity" not in top() and not there("/sdcard/Movies/Trips/Playing.mp4"), top()[:120])
+
+
+def files_card():
+    """To a memory card and back: another disk, so it is a real copy that is read again before the first one goes."""
+    if SDK >= 30: sh("appops set %s MANAGE_EXTERNAL_STORAGE allow" % PKG)
+    sh("sm set-virtual-disk true"); time.sleep(5)
+    disk = sh("sm list-disks").split(); disk = disk[0] if disk else ""
+    sh("sm partition %s public" % disk, timeout=120); time.sleep(8)
+    vol = [l.split() for l in sh("sm list-volumes public").split("\n") if "mounted" in l]
+    if not check("a memory card in the emulator", bool(vol), disk + " " + sh("sm list-volumes all")): return
+    card = "/storage/" + vol[0][2]
+    f = FILMS + "Moon night.mp4"
+    if not there(f): f = FILMS + MOON + ".mp4"
+    name = f.split("/")[-1][:-4]; sub = there(f[:-4] + ".srt"); sum0 = md5(f)
+    play(name, 9); sh("input keyevent 4"); time.sleep(1); pos = re.findall(r'"pos:[^"]*/(\d+)" value="(\d+)"', prefs())
+    home("كل الفيديوهات"); sheet_of(name); press("انقله", exact=True); time.sleep(2); shot("130-places-card")
+    if SDK < 30:
+        check("the card is not offered where Android forbids it", not find("كارت الذاكرة", wait=2)); back(); return
+    b = find("في كارت الذاكرة", wait=4); check("the card is offered", bool(b)); tap(b); write("Card films"); press("اعمله وكمّل", exact=True); time.sleep(8); shot("131-on-card")
+    g = card + "/Movies/Card films/" + name + ".mp4"
+    check("moved to the card, byte for byte", there(g) and md5(g) == sum0 and not there(f), sh("ls -laR %s/Movies" % card)[-300:])
+    check("subtitles went along", there(g[:-4] + ".srt") == sub)
+    now = re.findall(r'"pos:[^"]*/(\d+)" value="(\d+)"', prefs())
+    check("the place followed to the card", bool(pos) and paths().get(g) in dict(now) and dict(now)[paths()[g]] == dict(pos).get(pos[0][0]), "%s -> %s %s" % (pos, now, paths().get(g)))
+    play(name, 5, True); check("plays from the card", media()[0] == 3)
+    # stopping, and dying, in the middle of a big one
+    sh("cp '%s' /sdcard/Movies/Big.mp4; dd if=/dev/zero bs=1048576 count=420 >> /sdcard/Movies/Big.mp4" % g, timeout=200); scan(); big = md5("/sdcard/Movies/Big.mp4")
+    def go():
+        home("كل الفيديوهات"); sheet_of("Big"); press("انقله", exact=True); time.sleep(2); b = seek_out("Card films", exact=True); tap(b, wait=0)
+    go(); time.sleep(1.2); im = shot("132-progress"); w, h = size(); b = find("وقّف", wait=2, exact=True)
+    if b: tap(b)
+    time.sleep(3); left = sh("ls -a '%s/Movies/Card films'" % card)
+    check("stopping leaves the video whole where it was", bool(b) and there("/sdcard/Movies/Big.mp4") and md5("/sdcard/Movies/Big.mp4") == big and "Big" not in left and ".part" not in left, left)
+    go(); time.sleep(1.6); sh("am force-stop " + PKG); left = sh("ls -a '%s/Movies/Card films'" % card); home(); time.sleep(3); after = sh("ls -a '%s/Movies/Card films'" % card)
+    check("the app dying in the middle loses nothing", ".part" in left and ".part" not in after and md5("/sdcard/Movies/Big.mp4") == big, left + " / " + after)
+    sh("dd if=/dev/zero bs=1048576 count=200 >> /sdcard/Movies/Big.mp4", timeout=200); scan(); go(); time.sleep(3); shot("133-full")
+    check("a full card says so", bool(find("المساحة الفاضية هناك مش كفاية", wait=4)) and there("/sdcard/Movies/Big.mp4"))
+    press("تمام", exact=True); home("كل الفيديوهات"); sheet_of(name); press("انقله", exact=True); time.sleep(2); b = seek_out("رحلة أسوان", exact=True); tap(b) if b else None; time.sleep(6)
+    check("and back to the phone", there("/sdcard/Movies/رحلة أسوان/%s.mp4" % name) and md5("/sdcard/Movies/رحلة أسوان/%s.mp4" % name) == sum0 and not there(g))
+    sh("rm /sdcard/Movies/Big.mp4")
+
+
 STEPS = (setup, upgrade, install, opening, library, video_sheet, formats, player, tracks, night, sleep_timer, next_episode,
-         clip, snapshot, mp3, notification, lock_screen, pip, about, gallery)
+         clip, snapshot, mp3, notification, lock_screen, pip, files_ask, files, files_playing, files_card, about, gallery)
 sh("logcat -G 8M")
 for s in STEPS:
     if ONLY and s.__name__ not in ONLY + ["setup", "install"]: continue

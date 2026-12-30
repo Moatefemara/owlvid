@@ -49,7 +49,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /** مكتبة الفيديوهات: المجلدات، كل الفيديوهات، المسلسلات، وقوايم التشغيل. */
-public class MainActivity extends Activity {
+public class MainActivity extends Activity implements FileActions.Host {
     private static final int REQ_PERMISSION = 7;
     private static final int FOLDERS = 0, ALL = 1, LISTS = 2, SERIES = 3;
     /** ترتيب التبويبات على الشاشة. الأرقام نفسها ثابتة من الإصدارات القديمة. */
@@ -88,6 +88,14 @@ public class MainActivity extends Activity {
     private TextView undoText;
     private Runnable undo;
     private final Adapter adapter = new Adapter();
+    private final FileActions files = new FileActions(this, this);
+
+    // اختيار أكتر من فيديو
+    private final java.util.LinkedHashMap<Uri, Media.Video> picked = new java.util.LinkedHashMap<>();
+    private boolean picking;
+    private LinearLayout pickBar, headButtons;
+    private TextView pickAll;
+    private final List<View> pickButtons = new ArrayList<>();
 
     @Override
     protected void onCreate(Bundle state) {
@@ -239,18 +247,31 @@ public class MainActivity extends Activity {
         titles.addView(subtitle);
         header.addView(titles, new LinearLayout.LayoutParams(0, -2, 1));
 
+        pickAll = Ui.text(this, "الكل", 14.5f, Ui.TEXT, Ui.MEDIUM);
+        pickAll.setPadding(dp(16), dp(10), dp(16), dp(10));
+        pickAll.setBackground(Ui.ripple(Ui.stroke(Ui.SURFACE, Ui.LEAD, dp(1), dp(20)), dp(20)));
+        pickAll.setVisibility(View.GONE);
+        pickAll.setOnClickListener(v -> {
+            boolean none = picked.size() >= shown.size();
+            picked.clear();
+            if (!none) for (Media.Video x : shown) if (FileActions.can(x)) picked.put(x.uri, x);
+            render();
+        });
+        header.addView(pickAll);
+        headButtons = new LinearLayout(this);
+        header.addView(headButtons);
         ImageView searchBtn = Ui.iconButton(this, GlyphDrawable.SEARCH, 44, 10, Ui.TEXT);
         searchBtn.setContentDescription("بحث");
         searchBtn.setOnClickListener(v -> toggleSearch());
-        header.addView(searchBtn, new LinearLayout.LayoutParams(dp(44), dp(44)));
+        headButtons.addView(searchBtn, new LinearLayout.LayoutParams(dp(44), dp(44)));
         sortBtn = Ui.iconButton(this, GlyphDrawable.SORT, 44, 10, Ui.TEXT);
         sortBtn.setContentDescription("الترتيب والشكل");
         sortBtn.setOnClickListener(v -> viewSheet());
-        header.addView(sortBtn, new LinearLayout.LayoutParams(dp(44), dp(44)));
+        headButtons.addView(sortBtn, new LinearLayout.LayoutParams(dp(44), dp(44)));
         ImageView moreBtn = Ui.iconButton(this, GlyphDrawable.MORE, 44, 10, Ui.TEXT);
         moreBtn.setContentDescription("المزيد");
         moreBtn.setOnClickListener(v -> moreSheet());
-        header.addView(moreBtn, new LinearLayout.LayoutParams(dp(44), dp(44)));
+        headButtons.addView(moreBtn, new LinearLayout.LayoutParams(dp(44), dp(44)));
         col.addView(header);
 
         // البحث
@@ -339,6 +360,21 @@ public class MainActivity extends Activity {
         body.addView(empty, new FrameLayout.LayoutParams(-1, -1));
         col.addView(body, new LinearLayout.LayoutParams(-1, 0, 1));
 
+        pickBar = new LinearLayout(this);
+        pickBar.setPadding(dp(6), dp(6), dp(6), dp(6));
+        pickBar.setBackground(Ui.stroke(Ui.SURFACE_2, Ui.LEAD_LIGHT, dp(1), dp(22)));
+        pickBar.setElevation(dp(8));
+        pickBar.setClickable(true);
+        pickButton(GlyphDrawable.MOVE, "نقل", l -> files.transfer(l, true));
+        pickButton(GlyphDrawable.COPY, "نسخ", l -> files.transfer(l, false));
+        pickButton(GlyphDrawable.PLAYLIST, "لقايمة", this::addToList);
+        pickButton(GlyphDrawable.SHARE, "إرسال", files::share);
+        pickButton(GlyphDrawable.DELETE, "مسح", files::delete);
+        pickBar.setVisibility(View.GONE);
+        FrameLayout.LayoutParams pp = new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM);
+        pp.setMargins(dp(14), 0, dp(14), dp(16));
+        root.addView(pickBar, pp);
+
         // «رجّعه» بعد أي مسح
         undoBar = new LinearLayout(this);
         undoBar.setGravity(Gravity.CENTER_VERTICAL);
@@ -364,6 +400,86 @@ public class MainActivity extends Activity {
         up.setMargins(dp(16), 0, dp(16), dp(20));
         root.addView(undoBar, up);
         return root;
+    }
+
+    // ---------- اختيار أكتر من فيديو ----------
+
+    private void pickButton(int glyph, String name, java.util.function.Consumer<List<Media.Video>> then) {
+        LinearLayout b = new LinearLayout(this);
+        b.setOrientation(LinearLayout.VERTICAL);
+        b.setGravity(Gravity.CENTER);
+        b.setPadding(0, dp(9), 0, dp(8));
+        b.setBackground(Ui.ripple(null, dp(16)));
+        ImageView i = new ImageView(this);
+        i.setImageDrawable(new GlyphDrawable(glyph, Ui.TEXT));
+        b.addView(i, new LinearLayout.LayoutParams(dp(24), dp(24)));
+        TextView t = Ui.text(this, name, 11.5f, Ui.TEXT, Ui.MEDIUM);
+        t.setPadding(0, dp(5), 0, 0);
+        b.addView(t);
+        b.setContentDescription(name);
+        Ui.springy(b);
+        b.setOnClickListener(v -> {
+            if (picked.isEmpty()) return;
+            List<Media.Video> l = new ArrayList<>(picked.values());
+            Ui.tick(v, false);
+            endPick();
+            then.accept(l);
+        });
+        pickButtons.add(b);
+        pickBar.addView(b, new LinearLayout.LayoutParams(0, -2, 1));
+    }
+
+    private void startPick(Media.Video first) {
+        hideKeyboard();
+        hideUndo();
+        picked.clear();
+        if (first != null) picked.put(first.uri, first);
+        picking = true;
+        // الاختيار من الفيديوهات نفسها، فلو واقفين على المجلدات بنفتح «كل الفيديوهات»
+        if (!inside() && query.isEmpty() && tab != ALL) {
+            tab = ALL;
+            Media.setLastTab(this, ALL);
+            tabs.select(ALL, false);
+            list.setSelection(0);
+        }
+        render();
+        pickBar.setTranslationY(dp(110));
+        pickBar.animate().translationY(0).setDuration(300).setInterpolator(new OvershootInterpolator(1.1f)).start();
+    }
+
+    private void endPick() {
+        picking = false;
+        picked.clear();
+        render();
+    }
+
+    private void pick(Media.Video v) {
+        if (!FileActions.can(v)) return;
+        if (picked.remove(v.uri) == null) picked.put(v.uri, v);
+        Ui.tick(list, false);
+        render();
+    }
+
+    private void addToList(final List<Media.Video> l) {
+        Sheet s = new Sheet(this, "ضيف " + count(l.size(), "فيديو") + " لقايمة");
+        s.go(GlyphDrawable.ADD, "قايمة جديدة", null, () -> {
+            String def = "قايمة " + (lists.size() + 1);
+            ask("قايمة تشغيل جديدة", def, "اعملها", n -> {
+                Media.UserList u = Media.newList(lists, n.isEmpty() ? def : n);
+                u.items.addAll(l);
+                Media.saveLists(this, lists);
+                toast("اتضافوا لـ " + u.name);
+                render();
+            });
+        });
+        for (final Media.UserList u : lists) s.go(GlyphDrawable.PLAYLIST, u.name, count(u.items.size(), "فيديو"), () -> {
+            int n = 0;
+            for (Media.Video v : l) if (!Media.contains(u, v)) { u.items.add(v); n++; }
+            Media.saveLists(this, lists);
+            toast(n == 0 ? "موجودين في " + u.name + " أصلاً" : "اتضاف " + count(n, "فيديو") + " لـ " + u.name);
+            render();
+        });
+        s.show();
     }
 
     /** التبويبات، والخلفية الفضي بتتزحلق للمختار. */
@@ -460,8 +576,24 @@ public class MainActivity extends Activity {
 
     // ---------- البيانات ----------
 
+    @Override
+    public void filesChanged() {
+        lists = Media.lists(this);
+        if (openList != null) {
+            Media.UserList same = null;
+            for (Media.UserList l : lists) if (l.id == openList.id) same = l;
+            openList = same;
+        }
+        if (hasPermission()) load();
+    }
+
+    @Override
+    public void undo(String what, Runnable back) { offerUndo(what, back); }
+
+    private boolean again;
+
     private void load() {
-        if (loading) return;
+        if (loading) { again = true; return; }
         loading = true;
         if (!loadedOnce) {
             empty.setVisibility(View.VISIBLE);
@@ -477,6 +609,11 @@ public class MainActivity extends Activity {
             main.post(() -> {
                 loading = false;
                 if (isFinishing() || isDestroyed()) return;
+                if (again) {
+                    again = false;
+                    load(); // حاجة اتغيّرت وإحنا بنقرا
+                    if (loadedOnce) return;
+                }
                 boolean first = !loadedOnce;
                 loadedOnce = true;
                 all = v;
@@ -491,6 +628,11 @@ public class MainActivity extends Activity {
                     Series same = null;
                     for (Series x : series) if (x.title.equals(openSeries.title)) same = x;
                     openSeries = same;
+                }
+                if (picking) {
+                    java.util.Set<Uri> here = new java.util.HashSet<>();
+                    for (Media.Video x : all) here.add(x.uri);
+                    picked.keySet().retainAll(here);
                 }
                 render();
                 if (first) stagger();
@@ -534,6 +676,7 @@ public class MainActivity extends Activity {
             else if (tab == SERIES) rows.addAll(series);
             else rows.addAll(folders);
         }
+        if (picking) rows.clear();
         boolean grid = Media.grid(this) && openList == null && openSeries == null;
         if (grid) {
             int n = columns();
@@ -546,13 +689,29 @@ public class MainActivity extends Activity {
         adapter.notifyDataSetChanged();
         list.setFastScrollEnabled(rows.size() > 24);
 
-        boolean in = inside() && !searching;
+        boolean in = inside() && !searching || picking;
         headerEye.setVisibility(in ? View.GONE : View.VISIBLE);
         backButton.setVisibility(in ? View.VISIBLE : View.GONE);
         wordmark.setVisibility(in ? View.GONE : View.VISIBLE);
         title.setVisibility(in ? View.VISIBLE : View.GONE);
         tabs.setVisibility(in || searching ? View.GONE : View.VISIBLE);
-        if (openList != null && in) {
+        pickBar.setVisibility(picking ? View.VISIBLE : View.GONE);
+        pickAll.setVisibility(picking ? View.VISIBLE : View.GONE);
+        headButtons.setVisibility(picking ? View.GONE : View.VISIBLE);
+        backButton.setImageDrawable(new GlyphDrawable(picking ? GlyphDrawable.CLOSE : GlyphDrawable.BACK, Ui.TEXT));
+        backButton.setContentDescription(picking ? "اقفل الاختيار" : "رجوع");
+        list.setPadding(0, dp(4), 0, dp(picking ? 100 : 28));
+        if (picking) {
+            long total = 0;
+            for (Media.Video v : picked.values()) total += Math.max(0, v.size);
+            title.setText(picked.isEmpty() ? "اختار فيديوهات" : "اخترت " + count(picked.size(), "فيديو"));
+            subtitle.setText(picked.isEmpty() ? "اضغط على الفيديو عشان تختاره" : Ui.size(total));
+            pickAll.setText(!shown.isEmpty() && picked.size() >= shown.size() ? "ولا واحد" : "الكل");
+            for (View b : pickButtons) {
+                b.setEnabled(!picked.isEmpty());
+                b.setAlpha(picked.isEmpty() ? .35f : 1f);
+            }
+        } else if (openList != null && in) {
             title.setText(openList.name);
             subtitle.setText(count(openList.items.size(), "فيديو") + Ui.DOT + Ui.time(totalDuration(openList.items)));
         } else if (openSeries != null && in) {
@@ -695,6 +854,11 @@ public class MainActivity extends Activity {
     private void moreSheet() {
         Sheet s = new Sheet(this, "المزيد");
         s.go(GlyphDrawable.PLAYLIST, "قايمة تشغيل جديدة", null, () -> createList(null));
+        s.section("ملفاتك");
+        if (!all.isEmpty()) s.go(GlyphDrawable.SELECT, "اختار أكتر من فيديو", "انقلهم أو انسخهم أو امسحهم مرة واحدة", () -> startPick(null));
+        if (FileJobs.hasBin()) s.go(GlyphDrawable.DELETE, "سلة المحذوفات", "رجّع اللي مسحته", files::bin);
+        if (FileJobs.hasBin() && !FileJobs.direct(this)) s.go(GlyphDrawable.FILES, "إذن تعديل الملفات", "عشان النقل والنسخ يشتغلوا",
+                () -> files.access("بيخلّي OWLVID ينقل وينسخ ويمسح من غير ما النظام يسألك عن كل ملف.", null));
         s.section("وإنت بتتفرج");
         s.toggle("شغّل اللي بعده لوحده", "بعد عدّ خمس ثواني", Media.nextCard(this), on -> Media.setNextCard(this, on));
         s.toggle("كمّل الصوت في الخلفية", "ولما تقفل الشاشة كمان", Media.bgAudio(this), on -> Media.setBgAudio(this, on));
@@ -727,7 +891,8 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        if (searchBar.getVisibility() == View.VISIBLE) closeSearch();
+        if (picking) endPick();
+        else if (searchBar.getVisibility() == View.VISIBLE) closeSearch();
         else if (inside()) {
             openList = null;
             openFolder = null;
@@ -892,17 +1057,50 @@ public class MainActivity extends Activity {
             s.go(GlyphDrawable.PLAY, "كمّل من " + Ui.time(pos), null, () -> onVideo(v));
             s.go(GlyphDrawable.REPLAY, "شغّله من الأول", null, () -> { Media.forgetPosition(this, v.uri); onVideo(v); });
         } else s.go(GlyphDrawable.PLAY, "شغّل", null, () -> onVideo(v));
+        if (FileActions.can(v)) {
+            s.section("الملف");
+            s.tile(GlyphDrawable.RENAME, "غيّر الاسم", false, () -> files.rename(v));
+            s.tile(GlyphDrawable.MOVE, "انقله", false, () -> files.transfer(Collections.singletonList(v), true));
+            s.tile(GlyphDrawable.COPY, "انسخه", false, () -> files.transfer(Collections.singletonList(v), false));
+            s.tile(GlyphDrawable.DELETE, "امسحه", false, () -> files.delete(Collections.singletonList(v)));
+        }
         final boolean seen = Media.seen(this, v.uri);
         s.go(GlyphDrawable.SEEN, seen ? "علّم إنك لسه مشوفتوش" : "علّم إنك شفته", null, () -> markSeen(v));
         s.go(GlyphDrawable.ADD, "ضيف لقايمة تشغيل", null, () -> addToList(v));
         s.go(GlyphDrawable.HEADPHONES, "استخرج الصوت MP3", null, () -> Clips.mp3(this, v.uri, v.name));
         if (v.id >= 0) s.go(GlyphDrawable.SHARE, "ابعته لحد", null, () -> Clips.share(this, v.uri, "video/*"));
+        if (FileActions.can(v)) s.go(GlyphDrawable.SELECT, "اختار معاه فيديوهات تانية", null, () -> startPick(v));
+        s.go(GlyphDrawable.INFO, "التفاصيل", null, () -> details(v));
         final int idx = openList != null && query.isEmpty() ? openList.items.indexOf(v) : -1;
         if (idx >= 0) {
             s.section("في القايمة");
             if (idx > 0) s.go(GlyphDrawable.UP, "طلّعه لفوق", null, () -> moveItem(idx, idx - 1));
             if (idx < openList.items.size() - 1) s.go(GlyphDrawable.DOWN, "نزّله لتحت", null, () -> moveItem(idx, idx + 1));
             s.go(GlyphDrawable.DELETE, "شيله من القايمة", null, () -> removeItem(idx));
+        }
+        s.show();
+    }
+
+    private void details(Media.Video v) {
+        Sheet s = new Sheet(this, "التفاصيل");
+        java.io.File f = v.path != null ? new java.io.File(v.path) : FileJobs.file(this, v.uri);
+        String x = FileJobs.ext(v.name).replace(".", "").toUpperCase(Locale.ROOT);
+        String day = "";
+        if (v.dateAdded > 0) {
+            java.util.Calendar c = java.util.Calendar.getInstance();
+            c.setTimeInMillis(v.dateAdded * 1000);
+            day = c.get(java.util.Calendar.DAY_OF_MONTH) + "/" + (c.get(java.util.Calendar.MONTH) + 1) + "/" + c.get(java.util.Calendar.YEAR);
+        }
+        String[][] all = {{"الاسم", Ui.title(v.name)}, {"النوع", x}, {"المدة", v.duration > 0 ? Ui.time(v.duration) : ""},
+                {"المقاس", v.width > 0 ? "\u200e" + v.width + " × " + v.height : ""}, {"الحجم", Ui.size(v.size)}, {"اتضاف يوم", day},
+                {"مكانه", f == null || f.getParent() == null ? "" : "\u200e" + f.getParent()}};
+        for (String[] l : all) {
+            if (l[1].isEmpty()) continue;
+            s.section(l[0]);
+            TextView t = s.note(l[1]);
+            t.setTextColor(Ui.TEXT);
+            t.setTextIsSelectable(true);
+            t.setTextDirection(View.TEXT_DIRECTION_FIRST_STRONG);
         }
         s.show();
     }
@@ -956,7 +1154,10 @@ public class MainActivity extends Activity {
         return m.toString();
     }
 
-    private void onVideo(Media.Video v) { play(new ArrayList<>(shown.contains(v) ? shown : Collections.singletonList(v)), v); }
+    private void onVideo(Media.Video v) {
+        if (picking) pick(v);
+        else play(new ArrayList<>(shown.contains(v) ? shown : Collections.singletonList(v)), v);
+    }
 
     // ---------- الإذن ----------
 
@@ -996,9 +1197,16 @@ public class MainActivity extends Activity {
     public void onRequestPermissionsResult(int code, String[] perms, int[] results) {
         super.onRequestPermissionsResult(code, perms, results);
         Clips.onPermission(this, code, results);
+        files.permission(code, results);
         if (code != REQ_PERMISSION) return;
         if (hasPermission()) load();
         else showPermissionState();
+    }
+
+    @Override
+    protected void onActivityResult(int code, int result, Intent data) {
+        super.onActivityResult(code, result, data);
+        files.result(code, result);
     }
 
     @Override
@@ -1055,7 +1263,7 @@ public class MainActivity extends Activity {
         }
 
         private boolean begin(MotionEvent e) {
-            if (!hasPermission() || !query.isEmpty() && !inside()) return false;
+            if (picking || !hasPermission() || !query.isEmpty() && !inside()) return false;
             if (inside()) {
                 View c = child();
                 if (c == null || !(c.getTag() instanceof VideoRow)) return false;
@@ -1296,6 +1504,7 @@ public class MainActivity extends Activity {
     private final class Thumb extends FrameLayout {
         final ImageView image = new ImageView(MainActivity.this), check = new ImageView(MainActivity.this);
         final TextView time;
+        final ImageView pick = new ImageView(MainActivity.this);
         private float seen;
         private final android.graphics.Paint bar = new android.graphics.Paint();
 
@@ -1322,6 +1531,20 @@ public class MainActivity extends Activity {
             LayoutParams cp = new LayoutParams(dp(22), dp(22), Gravity.TOP | Gravity.RIGHT);
             cp.setMargins(dp(6), dp(6), dp(6), 0);
             addView(check, cp);
+            pick.setPadding(dp(6), dp(6), dp(6), dp(6));
+            LayoutParams kp = new LayoutParams(dp(30), dp(30), Gravity.CENTER);
+            addView(pick, kp);
+            pick.setVisibility(GONE);
+        }
+
+        /** دايرة الاختيار فوق الصورة. */
+        private void pickState(Media.Video v) {
+            boolean on = picking && picked.containsKey(v.uri);
+            pick.setVisibility(picking ? VISIBLE : GONE);
+            if (!picking) return;
+            pick.setBackground(on ? Ui.round(Ui.SILVER, dp(15)) : Ui.stroke(0x99000000, Ui.TEXT, dp(1.6f), dp(15)));
+            pick.setImageDrawable(on ? new GlyphDrawable(GlyphDrawable.CHECK, Ui.BG) : null);
+            image.setAlpha(on ? 1f : .62f);
         }
 
         /** الصورة لوحدها، من غير مدة ولا علامات. */
@@ -1329,6 +1552,7 @@ public class MainActivity extends Activity {
             Media.Thumbs.load(MainActivity.this, v, image);
             time.setVisibility(GONE);
             check.setVisibility(GONE);
+            pick.setVisibility(GONE);
             seen = 0;
             invalidate();
         }
@@ -1341,6 +1565,7 @@ public class MainActivity extends Activity {
             boolean done = Media.seen(MainActivity.this, v.uri);
             check.setVisibility(done && seen == 0 ? VISIBLE : GONE);
             image.setAlpha(done && seen == 0 ? .55f : 1f);
+            pickState(v);
             invalidate();
         }
 
@@ -1371,7 +1596,7 @@ public class MainActivity extends Activity {
         final LinearLayout front = new LinearLayout(MainActivity.this);
         final Thumb thumb = new Thumb(13);
         final TextView name, meta, hintR, hintL;
-        final ImageView handle;
+        final ImageView handle, more;
         int index = -1;
         Media.Video video;
 
@@ -1409,12 +1634,12 @@ public class MainActivity extends Activity {
                 return drag != null;
             });
             front.addView(handle, new LinearLayout.LayoutParams(dp(44), dp(60)));
-            ImageView more = Ui.iconButton(MainActivity.this, GlyphDrawable.MORE, 40, 10, Ui.TEXT_3);
+            more = Ui.iconButton(MainActivity.this, GlyphDrawable.MORE, 40, 10, Ui.TEXT_3);
             more.setContentDescription("خيارات");
             more.setOnClickListener(v -> videoSheet(video));
             front.addView(more, new LinearLayout.LayoutParams(dp(40), dp(44)));
             front.setOnClickListener(v -> onVideo(video));
-            front.setOnLongClickListener(v -> { videoSheet(video); return true; });
+            front.setOnLongClickListener(v -> { if (picking) pick(video); else videoSheet(video); return true; });
             view.addView(front);
             view.setTag(this);
         }
@@ -1431,7 +1656,11 @@ public class MainActivity extends Activity {
             video = v;
             index = listIndex;
             front.setTranslationX(0);
-            handle.setVisibility(listIndex >= 0 ? View.VISIBLE : View.GONE);
+            handle.setVisibility(listIndex >= 0 && !picking ? View.VISIBLE : View.GONE);
+            more.setVisibility(picking ? View.GONE : View.VISIBLE);
+            boolean on = picking && picked.containsKey(v.uri);
+            front.setBackground(Ui.ripple(new android.graphics.drawable.ColorDrawable(on ? Ui.SURFACE_2 : Ui.BG), 0));
+            front.setContentDescription(picking ? (on ? "مختار، " : "") + Ui.title(v.name) : null);
             view.setAlpha(drag != null && drag.at == listIndex ? .15f : 1f);
             name.setText(openSeries != null && query.isEmpty() ? Series.label(v) : Ui.title(v.name));
             meta.setText(meta(v));
@@ -1463,6 +1692,7 @@ public class MainActivity extends Activity {
         final LinearLayout[] cells;
         final Thumb[] thumbs;
         final TextView[] names, metas;
+        final ImageView[] mores;
 
         GridLine(int n) {
             view.setPadding(dp(11), dp(6), dp(11), dp(8));
@@ -1470,6 +1700,7 @@ public class MainActivity extends Activity {
             thumbs = new Thumb[n];
             names = new TextView[n];
             metas = new TextView[n];
+            mores = new ImageView[n];
             for (int i = 0; i < n; i++) {
                 LinearLayout c = cells[i] = new LinearLayout(MainActivity.this);
                 c.setOrientation(LinearLayout.VERTICAL);
@@ -1482,11 +1713,19 @@ public class MainActivity extends Activity {
                 names[i].setEllipsize(TextUtils.TruncateAt.END);
                 names[i].setPadding(dp(3), dp(8), dp(3), 0);
                 Ui.alignStart(names[i]);
-                c.addView(names[i]);
+                LinearLayout under = new LinearLayout(MainActivity.this);
+                LinearLayout words = new LinearLayout(MainActivity.this);
+                words.setOrientation(LinearLayout.VERTICAL);
+                words.addView(names[i]);
+                under.addView(words, new LinearLayout.LayoutParams(0, -2, 1));
+                mores[i] = Ui.iconButton(MainActivity.this, GlyphDrawable.MORE, 34, 8, Ui.TEXT_3);
+                mores[i].setContentDescription("خيارات");
+                under.addView(mores[i], new LinearLayout.LayoutParams(dp(32), dp(38)));
+                c.addView(under);
                 metas[i] = small("", 11.5f, Ui.TEXT_2);
                 metas[i].setSingleLine(true);
                 metas[i].setPadding(dp(3), dp(3), dp(3), 0);
-                c.addView(metas[i]);
+                words.addView(metas[i]);
                 Ui.springy(c);
                 view.addView(c, new LinearLayout.LayoutParams(0, -2, 1));
             }
@@ -1502,7 +1741,10 @@ public class MainActivity extends Activity {
                 names[i].setText(Ui.title(v.name));
                 metas[i].setText(meta(v));
                 cells[i].setOnClickListener(x -> onVideo(v));
-                cells[i].setOnLongClickListener(x -> { videoSheet(v); return true; });
+                cells[i].setOnLongClickListener(x -> { if (picking) pick(v); else videoSheet(v); return true; });
+                cells[i].setContentDescription(picking && picked.containsKey(v.uri) ? "مختار، " + Ui.title(v.name) : null);
+                mores[i].setVisibility(picking ? View.GONE : View.VISIBLE);
+                mores[i].setOnClickListener(x -> videoSheet(v));
             }
         }
     }
@@ -1617,6 +1859,7 @@ public class MainActivity extends Activity {
                     Ui.tick(x, true);
                     Sheet s = new Sheet(MainActivity.this, Ui.title(v.name));
                     s.go(GlyphDrawable.PLAY, "كمّل", null, () -> resume(v));
+                    s.go(GlyphDrawable.MORE, "خيارات الفيديو", null, () -> videoSheet(v));
                     s.go(GlyphDrawable.CLOSE, "شيله من هنا", "الفيديو نفسه مش هيتمسح", () -> { Media.forgetPosition(MainActivity.this, v.uri); render(); });
                     s.show();
                     return true;

@@ -7,5 +7,6 @@ public class App extends Application {
     public void onCreate() {
         super.onCreate();
         Ui.init(this);
+        FileActions.start(this);
     }
 }

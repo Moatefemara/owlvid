@@ -64,7 +64,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /** المشغّل: إيماءات اللمس، القفل، السرعة، الترجمة، المقاطع والعلامات، والصورة داخل الصورة. */
-public class PlayerActivity extends Activity implements PlaybackService.Controller, Engine.Listener {
+public class PlayerActivity extends Activity implements PlaybackService.Controller, Engine.Listener, FileActions.Host {
     static final String EXTRA_NAME = "name";
     private static final int REQ_SUBTITLE = 11;
     private static final String ACTION_PIP = "com.owlvid.player.PIP";
@@ -175,11 +175,70 @@ public class PlayerActivity extends Activity implements PlaybackService.Controll
     private ScaleGestureDetector scaler;
     private BroadcastReceiver pipReceiver;
 
+    private final FileActions files = new FileActions(this, this);
+    private static PlayerActivity live;
+
+    /** الفيديو اللي شغّال (أو اللي في قايمته) اتغيّر اسمه أو مكانه. */
+    static void moved(FileJobs.Moved m) { if (live != null && !live.isDestroyed()) live.onMoved(m); }
+
+    /** فيديو اتمسح. */
+    static void gone(Uri u) { if (live != null && !live.isDestroyed()) live.onGone(u); }
+
+    private void onMoved(FileJobs.Moved m) {
+        for (Media.Video v : playlist) if (m.from.equals(v.uri)) { v.uri = m.to; v.name = m.name; }
+        if (!m.from.equals(uri)) return;
+        name = m.name;
+        titleView.setText(Ui.title(name));
+        if (!m.from.equals(m.to)) {
+            uri = m.to;
+            setIntent(new Intent(getIntent()).setData(uri));
+            frames.open(uri);
+            if (engine != null) { // الملف القديم مبقاش موجود، فبنكمّل من الجديد من نفس المكان
+                pendingSeek = currentPosition();
+                playWhenReady = isPlaying();
+                openCurrent();
+            }
+        }
+        PlaybackService.refresh();
+    }
+
+    private void onGone(Uri u) {
+        int at = -1;
+        for (int k = 0; k < playlist.size(); k++) if (u.equals(playlist.get(k).uri)) at = k;
+        if (!u.equals(uri)) {
+            if (at < 0) return;
+            playlist.remove(at);
+            if (at < index) index--;
+            updateNavButtons();
+            return;
+        }
+        boolean was = isPlaying();
+        releasePlayer(); // قبل أي حفظ، عشان الممسوح ميرجعش في «كمّل المشاهدة»
+        if (at >= 0) playlist.remove(at);
+        if (playlist.isEmpty()) {
+            finish();
+            return;
+        }
+        int next = Math.min(index, playlist.size() - 1);
+        index = -1;
+        playIndex(next);
+        if (!was) {
+            playWhenReady = false;
+            if (engine != null) engine.pause();
+        }
+    }
+
+    @Override public void filesChanged() {}
+
+    @Override
+    public void undo(String what, Runnable back) { showHud(GlyphDrawable.CHECK, what, -1); }
+
     // ---------- دورة الحياة ----------
 
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        live = this;
         audio = (AudioManager) getSystemService(AUDIO_SERVICE);
         setVolumeControlStream(AudioManager.STREAM_MUSIC);
         av = Media.av(this);
@@ -336,6 +395,7 @@ public class PlayerActivity extends Activity implements PlaybackService.Controll
 
     @Override
     protected void onDestroy() {
+        if (live == this) live = null;
         if (PlaybackService.controller == this) {
             PlaybackService.controller = null;
             PlaybackService.stop(this);
@@ -1801,7 +1861,21 @@ public class PlayerActivity extends Activity implements PlaybackService.Controll
         });
         s.section("");
         s.go(GlyphDrawable.ENGINE, "طريقة التشغيل", engineName(), this::engineSheet);
+        if (FileJobs.ours(uri)) s.go(GlyphDrawable.RENAME, "الاسم والمكان", "غيّر اسمه أو انقله أو انسخه أو امسحه", this::fileSheet);
         s.go(GlyphDrawable.INFO, "معلومات الفيديو", null, this::infoSheet);
+        s.show();
+    }
+
+    private void fileSheet() {
+        final Media.Video v = new Media.Video();
+        v.uri = uri;
+        v.name = name;
+        final List<Media.Video> one = java.util.Collections.singletonList(v);
+        Sheet s = sheet(Ui.title(name));
+        s.tile(GlyphDrawable.RENAME, "غيّر الاسم", false, () -> files.rename(v));
+        s.tile(GlyphDrawable.MOVE, "انقله", false, () -> files.transfer(one, true));
+        s.tile(GlyphDrawable.COPY, "انسخه", false, () -> files.transfer(one, false));
+        s.tile(GlyphDrawable.DELETE, "امسحه", false, () -> files.delete(one));
         s.show();
     }
 
@@ -2116,6 +2190,7 @@ public class PlayerActivity extends Activity implements PlaybackService.Controll
     public void onRequestPermissionsResult(int code, String[] perms, int[] results) {
         super.onRequestPermissionsResult(code, perms, results);
         Clips.onPermission(this, code, results);
+        files.permission(code, results);
     }
 
     // ---------- التشغيل في الخلفية ----------
@@ -2345,7 +2420,10 @@ public class PlayerActivity extends Activity implements PlaybackService.Controll
         int pos = Media.subPos(this);
         // الترجمة بتطلع شوية لما الأزرار تظهر، عشان متبقاش تحتها
         engine.subStyle(Media.subtitleSize(this) / 20f, controlsShown && !inPip ? Math.min(pos, clipping ? 68 : 82) : pos, Media.subBox(this), subsVisible);
-        engine.liftSecond(controlsShown && !inPip);
+        // والترجمة التانية بتنزل من تحت اسم الفيديو، بمساحة سطرين
+        int w = root.getWidth(), hh = root.getHeight(), under = 0;
+        if (controlsShown && !inPip && hh > 0) under = Math.min(60, Math.round(100f * (topBar.getBottom() + .17f * Media.subtitleSize(this) / 20f * Math.min(hh, w * 9f / 16)) / hh));
+        engine.liftSecond(under);
         subtitleView.setTextSize(Media.subtitleSize(this));
         subtitleView.setBackground(Media.subBox(this) ? Ui.round(0xB0000000, dp(6)) : null);
     }
@@ -2403,6 +2481,7 @@ public class PlayerActivity extends Activity implements PlaybackService.Controll
     @Override
     protected void onActivityResult(int code, int result, Intent data) {
         super.onActivityResult(code, result, data);
+        if (files.result(code, result)) return;
         if (code != REQ_SUBTITLE || result != RESULT_OK || data == null || data.getData() == null) return;
         Uri u = data.getData();
         try { getContentResolver().takePersistableUriPermission(u, Intent.FLAG_GRANT_READ_URI_PERMISSION); } catch (Exception ignored) {}
