@@ -414,6 +414,7 @@ public class MainActivity extends Activity implements FileActions.Host {
         i.setImageDrawable(new GlyphDrawable(glyph, Ui.TEXT));
         b.addView(i, new LinearLayout.LayoutParams(dp(24), dp(24)));
         TextView t = Ui.text(this, name, 11.5f, Ui.TEXT, Ui.MEDIUM);
+        t.setGravity(Gravity.CENTER);
         t.setPadding(0, dp(5), 0, 0);
         b.addView(t);
         b.setContentDescription(name);
@@ -588,7 +589,11 @@ public class MainActivity extends Activity implements FileActions.Host {
     }
 
     @Override
-    public void undo(String what, Runnable back) { offerUndo(what, back); }
+    public void undo(String what, Runnable back) {
+        offerUndo(what, back);
+        main.removeCallbacks(hideUndo);
+        main.postDelayed(hideUndo, 9000); // ملف اتحرّك فعلًا، فالوقت أطول
+    }
 
     private boolean again;
 

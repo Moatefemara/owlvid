@@ -34,7 +34,7 @@ final class Sheet {
     final LinearLayout body;
     private final LinearLayout panel;
     private final FrameLayout outer;
-    private final boolean side;
+    final boolean side;
     private boolean closing;
     private Runnable onClose;
 
@@ -358,6 +358,24 @@ final class Sheet {
         p.topMargin = dp(12);
         body.addView(b, p);
         return b;
+    }
+
+    /** خانة كتابة وزرارها. والموبايل بالعرض الزرار جنبها، لأن الكيبورد بياخد أغلب الشاشة. */
+    void entry(View field, String name, Runnable done) {
+        if (!side) {
+            body.addView(field, 0, new LinearLayout.LayoutParams(-1, -2));
+            button(name, true, done);
+            return;
+        }
+        LinearLayout l = new LinearLayout(a);
+        l.setGravity(Gravity.CENTER_VERTICAL);
+        l.addView(field, new LinearLayout.LayoutParams(0, -2, 1));
+        TextView b = button(name, true, done);
+        body.removeView(b);
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-2, -2);
+        p.setMarginStart(dp(8));
+        l.addView(b, p);
+        body.addView(l, 0, new LinearLayout.LayoutParams(-1, -2));
     }
 
     TextView note(String s) {

@@ -148,7 +148,6 @@ final class FileActions {
         final String x = FileJobs.ext(v.name);
         Sheet s = new Sheet(a, "غيّر اسم الفيديو");
         final EditText e = field(Ui.title(v.name), "اسم الفيديو");
-        s.body.addView(e, new LinearLayout.LayoutParams(-1, -2));
         final TextView bad = s.note("");
         bad.setTextColor(Ui.TEXT);
         bad.setPadding(0, Ui.dp(a, 8), 0, 0);
@@ -171,6 +170,7 @@ final class FileActions {
                 } catch (FileJobs.Fail f) {
                     MAIN.post(() -> {
                         if (gone() || !s.dialog.isShowing()) { toast(f.getMessage()); return; }
+                        if (s.side) toast(f.getMessage());
                         bad.setText(f.getMessage());
                         bad.setVisibility(View.VISIBLE);
                     });
@@ -178,7 +178,7 @@ final class FileActions {
             }));
         };
         e.setOnEditorActionListener((t, id, k) -> { go.run(); return true; });
-        s.button("احفظ الاسم", true, go);
+        s.entry(e, s.side ? "احفظ" : "احفظ الاسم", go);
         s.show();
         focus(e);
     }
@@ -288,7 +288,6 @@ final class FileActions {
     private void newFolder(final File root, final java.util.function.Consumer<File> then) {
         Sheet s = new Sheet(a, "مجلد جديد");
         final EditText e = field("", "اسم المجلد");
-        s.body.addView(e, new LinearLayout.LayoutParams(-1, -2));
         final Runnable go = () -> {
             String n = FileJobs.clean(e.getText().toString());
             if (n.isEmpty()) return;
@@ -296,7 +295,7 @@ final class FileActions {
             then.accept(new File(new File(root, "Movies"), n));
         };
         e.setOnEditorActionListener((t, id, k) -> { go.run(); return true; });
-        s.button("اعمله وكمّل", true, go);
+        s.entry(e, s.side ? "كمّل" : "اعمله وكمّل", go);
         s.show();
         focus(e);
     }
@@ -357,7 +356,7 @@ final class FileActions {
         String done = (move ? "اتنقل " : "اتنسخ ") + (asked == 1 ? "" : MainActivity.count(n, "فيديو") + " ") + "لـ " + dir.getName();
         if (e.failed > 0) { problem(done + "\n\nوفضل مكانه " + MainActivity.count(e.failed, "فيديو") + ": " + e.why); return; }
         if (e.stopped) { toast(done + "، والباقي فضل مكانه"); return; }
-        boolean same = move && !e.crossed && !gone();
+        boolean same = move && !e.crossed && e.renamed == 0 && !gone();
         for (File f : e.cameFrom) same &= f.equals(e.cameFrom.get(0));
         if (!same) { toast(e.renamed > 0 ? done + ". كان فيه فيديو بنفس الاسم، فاتسمّى باسم مختلف" : done); return; }
         final File home = e.cameFrom.get(0);

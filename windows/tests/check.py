@@ -150,10 +150,11 @@ ok("the player goes on from the new place", until("player.path === %s && player.
 big = D + "كبير.mp4"; shutil.copy2(D + "محجوز.mp4", big)
 with open(big, "ab") as g: [g.write(os.urandom(1 << 20) * 16) for _ in range(60)]
 b0 = os.path.getsize(big); js("mover.transfer([%s],%s,true)" % (q(big), q(other))); until("mover.progress > 0.05", 20); shot("moving"); js("mover.cancel()"); idle(); ok("stopping leaves the video where it was", os.path.getsize(big) == b0 and os.listdir(other) == ["اسم جديد؟.mp4"], os.listdir(other)); shot("stopped")
-with open(D + "ضخم.mp4", "wb") as g:
-    if os.name == "nt": subprocess.run(["fsutil", "sparse", "setflag", (D + "ضخم.mp4").replace("/", "\\")], capture_output=True)
-    g.write(open(D + "محجوز.mp4", "rb").read()); g.truncate(9 << 40)
-js("mover.transfer([%s],%s,false)" % (q(D + "ضخم.mp4"), q(other))); idle(); ok("a full disk is said at once", "المساحة" in str(js("dialog.message")) and os.listdir(other) == ["اسم جديد؟.mp4"], js("dialog.message")); shot("full-disk"); js("dialog.close()"); os.remove(D + "ضخم.mp4"); os.remove(big)
+small = "V:/full" if os.name == "nt" else other; huge = big
+if os.name != "nt":
+    huge = D + "ضخم.mp4"
+    with open(huge, "wb") as g: g.write(open(D + "محجوز.mp4", "rb").read()); g.truncate(9 << 40)
+js("mover.transfer([%s],%s,false)" % (q(huge), q(small))); idle(); time.sleep(.4); ok("a full disk is said at once", "المساحة" in str(js("dialog.message")) and not [x for x in os.listdir(small) if x != "اسم جديد؟.mp4"], js("dialog.message")); shot("full-disk"); js("dialog.close()"); os.remove(huge); os.path.exists(big) and os.remove(big)
 if os.name == "nt":
     g = open(D + "محجوز.mp4", "rb"); js("mover.rename(%s,'ممسوك')" % q(D + "محجوز.mp4")); idle(); g.close(); ok("a file another program holds is left alone", "مفتوح" in str(js("dialog.message")) and md5(D + "محجوز.mp4") == keep, js("dialog.message")); js("dialog.close()")
     js("mover.rename(%s,'CON')" % q(D + "محجوز.mp4")); idle(); ok("a name Windows forbids is mended", os.path.exists(D + "CON_.mp4"), os.listdir(D)); js("mover.rename(%s,'محجوز')" % q(D + "CON_.mp4")); idle()

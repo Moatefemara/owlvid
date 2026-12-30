@@ -90,6 +90,10 @@ def prepare():
     d = DM(); d.size = ctypes.sizeof(d); u.EnumDisplaySettingsW(None, -1, ctypes.byref(d)); d.w, d.h, d.fields = 1920, 1080, 0x180000
     say("display %s -> %dx%d" % (u.ChangeDisplaySettingsW(ctypes.byref(d), 0), u.GetSystemMetrics(0), u.GetSystemMetrics(1))); time.sleep(2)
     for d in ("Videos", "Downloads", "Music"): shutil.copytree(samples + "/" + d, HOME + "/" + d, dirs_exist_ok=True)
+    open("vd.txt", "w").write("create vdisk file=%s maximum=80 type=fixed\nattach vdisk\ncreate partition primary\nformat fs=ntfs quick\nassign letter=V\n" % os.path.abspath("small.vhd"))
+    subprocess.run(["diskpart", "/s", "vd.txt"], capture_output=True); say("small disk: %s" % os.path.isdir("V:/")); time.sleep(3)
+    for h, n in windows("explorer.exe"):
+        if "V:" in n: u.PostMessageW(h, 0x10, 0, 0)
     u.ShowWindow(k32.GetConsoleWindow(), 0); ps("(New-Object -ComObject Shell.Application).MinimizeAll()"); time.sleep(1)
     for h, n in windows("SystemPropertiesAdvanced.exe") + windows("rundll32.exe") + windows("SystemSettingsAdminFlows.exe"): say("closing %s" % n); u.PostMessageW(h, 0x10, 0, 0)
     d = u.FindWindowW(None, "System Properties"); d and u.PostMessageW(d, 0x10, 0, 0); time.sleep(.7); d = u.FindWindowW(None, "Performance Options"); d and u.PostMessageW(d, 0x10, 0, 0); time.sleep(.5); shot("00-desktop")

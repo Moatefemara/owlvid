@@ -8,6 +8,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <android/log.h>
+#include <sys/system_properties.h>
 
 JavaVM *owl_vm;
 static mpv_handle *mpv;
@@ -78,6 +80,9 @@ static void *events(void *arg)
             if (v) (*env)->DeleteLocalRef(env, v);
         } else if (e->event_id == MPV_EVENT_FILE_LOADED || e->event_id == MPV_EVENT_PLAYBACK_RESTART || e->event_id == MPV_EVENT_START_FILE) {
             (*env)->CallStaticVoidMethod(env, cls, on_event, (jint)e->event_id, 0);
+        } else if (e->event_id == MPV_EVENT_LOG_MESSAGE) {
+            mpv_event_log_message *m = e->data;
+            __android_log_print(ANDROID_LOG_INFO, "owlvid", "[%s] %s", m->prefix, m->text);
         } else if (e->event_id == MPV_EVENT_END_FILE) {
             mpv_event_end_file *f = e->data;
             (*env)->CallStaticVoidMethod(env, cls, on_event, (jint)e->event_id, (jint)(f->reason == MPV_END_FILE_REASON_ERROR ? f->error : 0));
@@ -110,7 +115,9 @@ FN(jboolean, create)(JNIEnv *env, jclass c, jobjectArray options)
         mpv_terminate_destroy(h);
         return JNI_FALSE;
     }
-    mpv_request_log_messages(h, "no");
+    char level[PROP_VALUE_MAX] = ""; // للتجارب: setprop debug.owlvid v
+    __system_property_get("debug.owlvid", level);
+    mpv_request_log_messages(h, level[0] ? level : "no");
     mpv_observe_property(h, 0, "time-pos", MPV_FORMAT_DOUBLE);
     mpv_observe_property(h, 0, "duration", MPV_FORMAT_DOUBLE);
     static const char *const text_props[] = {"pause", "eof-reached", "paused-for-cache", "track-list", "video-out-params", "chapter-list", "speed", "hwdec-current", NULL};

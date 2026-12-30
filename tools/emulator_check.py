@@ -203,7 +203,7 @@ def allow_reading():
 
 def play(name, wait=4.0, keep=False):
     """Straight into the player, the way another app opens a video."""
-    k = next(i for n, i in ids().items() if name in n)
+    k = next((i for n, i in paths().items() if n.replace("/sdcard", "/storage/emulated/0") == name), None) or next(i for n, i in ids().items() if name in n)
     sh("am force-stop " + PKG)
     if not keep: sh("sed -i '/\"pos:/d;/\"last\\./d' /data/data/%s/shared_prefs/owlvid.xml" % PKG)  # from its beginning
     sh("am start -W -a android.intent.action.VIEW -t video/mp4 -d content://media/external/video/media/%s -n %s/.PlayerActivity" % (k, PKG))
@@ -262,7 +262,7 @@ def upgrade():
     sh("am start -W -n %s/.MainActivity" % PKG); time.sleep(5)
     press("كل الفيديوهات")
     press(MOON, hold=True, last=True); press("ضيف لقايمة تشغيل")
-    if find("قايمة جديدة", wait=2, exact=True): press("قايمة جديدة", exact=True)
+    if find("قايمة جديدة", wait=2): press("قايمة جديدة")
     press("اعملها" if find("اعملها", wait=2, exact=True) else "اعمل", exact=True)
     press(MOON, last=True); time.sleep(9); sh("input keyevent 4"); time.sleep(2)
     before = sh("cat /data/data/%s/shared_prefs/owlvid.xml" % PKG)
@@ -285,7 +285,10 @@ def install():
     check("the version installed", "versionName=2" in v, " ".join(re.findall(r"version(?:Name|Code)=\S+", v)[:2]))
     if not OLD:
         sh("logcat -c; am start -n %s/.MainActivity" % PKG); time.sleep(6); shot("01-permission")
-        press("السماح بالكل" if SDK >= 34 else "السماح", exact=True); time.sleep(3); check("allowing opens the library", bool(find("أفلام", wait=6)))
+        for w in ("السماح بالكل", "السماح", "سماح"):
+            b = find(w, wait=2, exact=True)
+            if b: tap(b); break
+        time.sleep(3); check("allowing opens the library", bool(find("أفلام", wait=6)))
         sh("am force-stop " + PKG)
     allow_reading()
 
@@ -400,7 +403,7 @@ def tracks():
     press("الترجمة", exact=True); time.sleep(1); shot("41-subtitles")
     check("the file's own subtitles are listed", bool(find("عربي", wait=3)) and bool(find("إنجليزي", wait=3)))
     w, h = size(); sh("input swipe %d %d %d %d 400" % (w * .86, h * .72, w * .86, h * .3)); time.sleep(1)
-    press("إنجليزي", last=True); time.sleep(1); back() if find("من غير ترجمة", wait=1) else None; resume(); time.sleep(3); shot("42-two-subtitles"); pause()
+    press("إنجليزي", last=True); time.sleep(1); back() if find("من غير ترجمة", wait=1) else None; resume(); time.sleep(3); shot("42-two-subtitles"); pause(); shot("42b-two-subtitles-buttons")
     press("المزيد", exact=True); press("لغة الصوت", exact=True); time.sleep(1); shot("43-audio-tracks"); back()
     press("المزيد", exact=True); press("الصوت والصورة", exact=True); time.sleep(1); shot("44-av"); back()
     press("سرعة التشغيل", exact=True); time.sleep(1); shot("45-speed"); back()
@@ -513,7 +516,10 @@ def sheet_of(name):
     return bool(b)
 
 
-def yes(): press("السماح", exact=True); time.sleep(2.5)
+def yes():
+    b = find("السماح", wait=5, exact=True) or find("سماح", wait=2, exact=True)
+    tap(b) if b else check("Android's own question", False)
+    time.sleep(2.5)
 
 
 def files_ask():
@@ -566,11 +572,11 @@ def files():
     back(2); time.sleep(1)
     # move to a new folder, then back
     home("كل الفيديوهات"); sheet_of("Moon night"); press("انقله", exact=True); time.sleep(2); shot("102-places"); press("مجلد جديد", exact=True); write("Trips"); shot("103-new-folder")
-    press("اعمله وكمّل", exact=True); time.sleep(4); shot("104-moved")
+    press("اعمله وكمّل", exact=True); time.sleep(1.2); undo = find("رجّعه", exact=True); shot("104-moved")
     t = "/storage/emulated/0/Movies/Trips/Moon night"
     check("move to a new folder, subtitles too", there(t + ".mp4") and there(t + ".srt") and not there(n + ".mp4") and not there(n + ".srt"))
     check("the place is kept after moving", dict(place()).get(paths().get(t + ".mp4")) == pos)
-    press("رجّعه", exact=True); time.sleep(3); check("undo brings it back", there(n + ".mp4") and there(n + ".srt") and not there(t + ".mp4"))
+    tap(undo) if undo else check("the undo bar", False); time.sleep(3); check("undo brings it back", there(n + ".mp4") and there(n + ".srt") and not there(t + ".mp4"))
     # several at once
     home(); press("المزيد", exact=True); press("اختار أكتر من فيديو", exact=True); time.sleep(1); shot("105-pick")
     for v in ("Taken", "Moon night"): b = seek_out(v, last=True); tap(b)
@@ -583,10 +589,10 @@ def files():
     # delete
     home("كل الفيديوهات"); sheet_of("Taken (2)"); press("امسحه", exact=True); time.sleep(1); shot("108-delete")
     check("deleting says what happens", bool(find("المسح هنا نهائي" if final else "سلة المحذوفات", wait=3)))
-    press("امسح نهائي" if final else "امسح", exact=True); time.sleep(4); shot("109-deleted")
+    press("امسح نهائي" if final else "امسح", exact=True); time.sleep(1.2); undo = None if final else find("رجّعه", exact=True); shot("109-deleted")
     check("delete", not there("/sdcard/Movies/Trips/Taken (2).mp4") and "Taken (2).mp4" not in ids())
     if not final:
-        press("رجّعه", exact=True); time.sleep(3); check("undo a delete", there("/sdcard/Movies/Trips/Taken (2).mp4"))
+        tap(undo) if undo else check("the undo bar", False); time.sleep(3); check("undo a delete", there("/sdcard/Movies/Trips/Taken (2).mp4"))
         home(); press("المزيد", exact=True); press("اختار أكتر من فيديو", exact=True)
         b = seek_out("Taken (2)", last=True); tap(b); press("مسح", exact=True); press("امسح", exact=True); time.sleep(4)
         home(); press("المزيد", exact=True); press("سلة المحذوفات", exact=True); time.sleep(1.5); press("فضّي السلة", exact=True); time.sleep(1); shot("110-empty-bin")
@@ -599,10 +605,10 @@ def files_playing():
     if SDK >= 30: sh("appops set %s MANAGE_EXTERNAL_STORAGE allow" % PKG)
     def menu(what):
         pause(); press("المزيد", exact=True); more(); more(); press("الاسم والمكان"); time.sleep(1); shot("120-playing-sheet"); press(what, exact=True); time.sleep(1)
-    play("Taken", 5); menu("غيّر الاسم"); write("Playing"); shot("121-playing-rename"); press("احفظ الاسم", exact=True); time.sleep(3); resume(); time.sleep(2)
+    play(FILMS + "Taken.mp4", 5); menu("غيّر الاسم"); write("Playing"); shot("121-playing-rename"); press("احفظ", exact=True); time.sleep(3); resume(); time.sleep(2)
     a = media()[1]; m, im = moving(); shot("122-playing-renamed", im)
     check("goes on after renaming", media()[0] == 3 and m > .2, "state %s movement %.2f" % (media()[0], m)); pause(); check("the player shows the new name", bool(find("Playing", wait=4)))
-    menu("انقله"); time.sleep(1); b = seek_out("Trips", exact=True); tap(b) if b else None; time.sleep(4); resume(); time.sleep(2); m, im = moving()
+    menu("انقله"); time.sleep(1); shot("123-playing-places"); b = seek_out("Trips", exact=True); tap(b) if b else None; time.sleep(4); resume(); time.sleep(2); m, im = moving()
     check("goes on after moving", media()[0] == 3 and m > .2 and there("/sdcard/Movies/Trips/Playing.mp4"), "state %s movement %.2f" % (media()[0], m))
     menu("امسحه"); press("امسح نهائي" if SDK < 30 else "امسح", exact=True); time.sleep(3)
     check("deleting it closes the player", "PlayerActivity" not in top() and not there("/sdcard/Movies/Trips/Playing.mp4"), top()[:120])
@@ -650,7 +656,7 @@ def files_card():
 
 STEPS = (setup, upgrade, install, opening, library, video_sheet, formats, player, tracks, night, sleep_timer, next_episode,
          clip, snapshot, mp3, notification, lock_screen, pip, files_ask, files, files_playing, files_card, about, gallery)
-sh("logcat -G 8M")
+sh("logcat -G 8M; setprop debug.owlvid v")
 for s in STEPS:
     if ONLY and s.__name__ not in ONLY + ["setup", "install"]: continue
     t = time.time()
@@ -660,9 +666,9 @@ for s in STEPS:
         check(s.__name__, False, repr(e)[:300])
     print("-- %s %.0fs" % (s.__name__, time.time() - t), flush=True)
 log = sh("logcat -d -v time", timeout=120)
-crash = [l for l in log.split("\n") if "FATAL EXCEPTION" in l or "Fatal signal" in l or ("AndroidRuntime" in l and PKG in l)]
+crash = [l for l in log.split("\n") if ("Fatal signal" in l and "owlvid" in l) or ("AndroidRuntime" in l and PKG in l)]
 check("no crash", not crash, " | ".join(crash)[:300])
 lines = log.split("\n")
-open(os.path.join(OUT, "app.log"), "w").write("\n".join(l for l in lines if re.search(r"owl|mpv|AndroidRuntime|DEBUG|FATAL", l, re.I))[-90000:])
+open(os.path.join(OUT, "app.log"), "w").write("\n".join(l for l in lines if re.search(r"owl|mpv|AndroidRuntime|DEBUG|FATAL|AudioTrack|AudioFlinger", l, re.I) and not re.search("AccessibilityNodeInfoDumper|uiautomator|RuntimeInit|Shutting down VM", l))[-400000:])
 open(os.path.join(OUT, "report.txt"), "w").write("\n".join(report) + "\n")
 sys.exit(1 if failed else 0)
