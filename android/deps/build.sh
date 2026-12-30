@@ -3,6 +3,7 @@
 # deps/build.sh <empty work folder> <abi>        abi: arm64-v8a, armeabi-v7a or x86_64
 # The result is <work folder>/out/<abi>: the shared libraries and their headers.
 set -eo pipefail
+HERE="$(cd "$(dirname "$0")" && pwd)"
 mkdir -p "$1"; ROOT="$(cd "$1" && pwd)"; ABI="$2"; API=24
 NDK="${ANDROID_NDK_LATEST_HOME:-$ANDROID_NDK_HOME}"; TC="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin"
 case $ABI in
@@ -25,6 +26,7 @@ get harfbuzz harfbuzz/harfbuzz 10.4.0
 get libass libass/libass 0.17.3
 get dav1d videolan/dav1d 1.5.1
 get ffmpeg FFmpeg/FFmpeg n7.1.1
+python3 "$HERE/ffmpeg_stuck_decoder.py" $S/ffmpeg/libavcodec/mediacodecdec.c
 get placebo haasn/libplacebo v7.349.0 --recurse-submodules
 get mpv mpv-player/mpv v0.40.0
 [ -d $S/lame ] || { curl -fsSL http://archive.ubuntu.com/ubuntu/pool/main/l/lame/lame_3.100.orig.tar.gz | tar xz -C $S; mv $S/lame-3.100 $S/lame; cp /usr/share/misc/config.{sub,guess} $S/lame/; }

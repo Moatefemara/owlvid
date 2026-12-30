@@ -167,7 +167,10 @@ def there(f): return "yes" in sh("[ -f '%s' ] && echo yes" % f)
 def md5(f): return sh("md5sum '%s'" % f, timeout=200).split(" ")[0].strip()
 
 
-def prefs(): return sh("cat /data/data/%s/shared_prefs/owlvid.xml" % PKG)
+def prefs():
+    f = "/data/data/%s/shared_prefs/owlvid.xml" % PKG
+    x = sh("cat " + f)
+    return x if "<map" in x else sh("su 0 cat " + f)
 
 
 def write(text, wait=1.0):
@@ -413,7 +416,7 @@ def tracks():
     press("المزيد", exact=True); press("الصوت والصورة", exact=True); time.sleep(1); shot("44-av"); back()
     press("سرعة التشغيل", exact=True); time.sleep(1); shot("45-speed"); back()
     press("المزيد", exact=True); more(); press("طريقة التشغيل"); time.sleep(1); shot("46-engine"); back()
-    press("المزيد", exact=True); more(); press("معلومات الفيديو"); time.sleep(1); shot("47-info"); back()
+    press("المزيد", exact=True); more(); more(); press("معلومات الفيديو"); time.sleep(1); shot("47-info"); back()
 
 
 def night():
@@ -563,7 +566,7 @@ def files():
     if find("قايمة جديدة", wait=2, exact=True): press("قايمة جديدة", exact=True)
     press("اعملها", exact=True); time.sleep(1.5)
     i = ids()[MOON + ".mp4"]; place = lambda: re.findall(r'"pos:content://media/external/video/media/(\d+)" value="(\d+)"', prefs())
-    pos = dict(place()).get(i); check("there is a place to keep", bool(pos), str(place()))
+    pos = dict(place()).get(i); check("there is a place to keep", bool(pos), "%s %s %s" % (place(), sh("id")[:60], prefs()[:200]))
     # name
     sheet_of(MOON); press("غيّر الاسم", exact=True); write("Moon night"); press("احفظ الاسم", exact=True); time.sleep(3); shot("100-renamed")
     n = FILMS + "Moon night"
@@ -583,7 +586,7 @@ def files():
     t = "/storage/emulated/0/Movies/Trips/Moon night"
     check("move to a new folder, subtitles too", there(t + ".mp4") and there(t + ".srt") and not there(n + ".mp4") and not there(n + ".srt"))
     check("the place is kept after moving", dict(place()).get(paths().get(t + ".mp4")) == pos)
-    tap(undo) if undo else check("the undo bar", False); time.sleep(3); check("undo brings it back", there(n + ".mp4") and there(n + ".srt") and not there(t + ".mp4"), sh("ls " + FILMS + " /sdcard/Movies/Trips"))
+    tap(undo) if undo else check("the undo bar", False); time.sleep(6); check("undo brings it back", there(n + ".mp4") and there(n + ".srt") and not there(t + ".mp4"), sh("ls " + FILMS + " /sdcard/Movies/Trips"))
     # several at once
     home(); press("المزيد", exact=True); press("اختار أكتر من فيديو", exact=True); time.sleep(1); shot("105-pick")
     for v in ("Taken", "Moon night"): b = seek_out(v, last=True); tap(b)
