@@ -125,6 +125,9 @@ ok("its size fits 192 kbps", os.path.exists(m) and 2.0e6 < os.path.getsize(m) < 
 play(m); ok("the MP3 plays, right length", until(playing + " && Math.abs(player.duration-96)<1"), js("player.duration")); js("closePlayer()")
 js("extractor.start(%s)" % q(X + "فيديو 4K.mkv")); time.sleep(1.5); shot("no-sound"); ok("a video with no sound leaves no file behind", not os.path.exists(home + "/Music/OWLVID/فيديو 4K.mp3"))
 js("open('settings')"); shot("settings"); js("help()"); shot("shortcuts"); js("helpBox.close()"); js("info.show(library.details(%s))" % q(F + "ليلة القمر.mp4")); shot("details"); js("info.close()")
+# صور الدليل
+js("open('all')"); time.sleep(6); js("videoMenu(library.viewPaths()[1],1,false,430,150)"); time.sleep(.5); shot("guide-menu"); js("menu.close()")
+js("[0,2,5].forEach(function(i) { pickOne(library.viewPaths()[i],i,false) })"); time.sleep(.6); shot("guide-pick"); js("endPick()"); time.sleep(.3)
 # الملفات نفسها: اسم ونقل ونسخ ومسح
 import hashlib, shutil
 def md5(p): return hashlib.md5(open(p, "rb").read()).hexdigest()

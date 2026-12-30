@@ -467,7 +467,7 @@ ApplicationWindow {
         visible: opacity > 0
         opacity: on ? 1 : 0
         width: pr.width + 28; height: 58; radius: 20
-        color: "#F51F2225"; border.color: T.leadLight
+        color: "#1F2225"; border.color: T.leadLight
         x: (parent.width - sideBar.width - width) / 2
         y: parent.height - (on ? height + (player.active ? 214 : 20) : 0)
         Behavior on opacity { NumberAnimation { duration: 140 } }
@@ -508,7 +508,7 @@ ApplicationWindow {
                 required property string action
                 required property int uid
                 required property int index
-                width: tr.width + 32; height: 46; radius: 14; color: "#F51F2225"; border.color: T.leadLight
+                width: tr.width + 32; height: 46; radius: 14; color: "#1F2225"; border.color: T.leadLight
                 Row {
                     id: tr
                     LayoutMirroring.enabled: true
@@ -525,7 +525,7 @@ ApplicationWindow {
         }
         Rectangle {
             visible: cutter.busy
-            width: 330; height: 66; radius: 14; color: "#F51F2225"; border.color: T.leadLight
+            width: 330; height: 66; radius: 14; color: "#1F2225"; border.color: T.leadLight
             LayoutMirroring.enabled: true
             LayoutMirroring.childrenInherit: true
             Icon { id: ci; name: "cut"; size: 20; color: T.silver; anchors { left: parent.left; leftMargin: 16; top: parent.top; topMargin: 14 } }
@@ -535,7 +535,7 @@ ApplicationWindow {
         }
         Rectangle {
             visible: mover.showing
-            width: 330; height: 66; radius: 14; color: "#F51F2225"; border.color: T.leadLight
+            width: 330; height: 66; radius: 14; color: "#1F2225"; border.color: T.leadLight
             LayoutMirroring.enabled: true
             LayoutMirroring.childrenInherit: true
             Icon { id: mi; name: "move"; size: 20; color: T.silver; anchors { left: parent.left; leftMargin: 16; top: parent.top; topMargin: 14 } }
@@ -545,7 +545,7 @@ ApplicationWindow {
         }
         Rectangle {
             visible: extractor.busy
-            width: 330; height: 66; radius: 14; color: "#F51F2225"; border.color: T.leadLight
+            width: 330; height: 66; radius: 14; color: "#1F2225"; border.color: T.leadLight
             LayoutMirroring.enabled: true
             LayoutMirroring.childrenInherit: true
             Icon { id: xi; name: "music"; size: 20; color: T.silver; anchors { left: parent.left; leftMargin: 16; top: parent.top; topMargin: 14 } }
