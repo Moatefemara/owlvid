@@ -380,6 +380,13 @@ final class Media {
 
     // ---------- المحرّك ----------
 
+    /** بترجّع true لو الموضوع اتكرر، يعني العيب في الجهاز مش في الفيديو. */
+    static boolean stuck(Context c) {
+        int n = prefs(c).getInt("hw.stuck", 0) + 1;
+        prefs(c).edit().putInt("hw.stuck", n).apply();
+        return n > 1;
+    }
+
     static boolean hardware(Context c) { return prefs(c).getBoolean("hw", true); }
     static void setHardware(Context c, boolean on) { prefs(c).edit().putBoolean("hw", on).apply(); }
     static boolean systemEngine(Context c) { return prefs(c).getBoolean("engine.system", false); }

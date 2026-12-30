@@ -152,6 +152,7 @@ final class MpvEngine extends Engine implements Native.Events {
             if (id == Native.FILE_LOADED) {
                 ready = true;
                 if (listener != null) listener.onReady();
+                watch(now, 6000, true);
             } else if (id == Native.RESTART) {
                 loading = false;
                 seekTarget = -1;
@@ -161,6 +162,24 @@ final class MpvEngine extends Engine implements Native.Events {
                 if (listener != null) listener.onError();
             }
         });
+    }
+
+    /**
+     * فك الصورة بكارت الموبايل ممكن يقف على بعض الأجهزة من غير ما يقول إن فيه مشكلة، والشاشة بتفضل سودا.
+     * لو أول صورة مجتش في وقتها، بنكمّل بالمعالج، ولو برضه مجتش يبقى محرّك الموبايل.
+     */
+    private void watch(int now, int ms, boolean first) {
+        MAIN.postDelayed(() -> {
+            if (now != serial || !opened || !loading || !attached) return;
+            if (first && Media.hardware(ctx)) {
+                if (Media.stuck(ctx)) Media.setHardware(ctx, false);
+                hardware(false);
+                watch(now, 6000, false);
+            } else if (listener != null) {
+                loading = ready = false;
+                listener.onError();
+            }
+        }, ms);
     }
 
     @Override

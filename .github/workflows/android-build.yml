@@ -74,7 +74,8 @@ jobs:
           IMG="system-images;android-${{ matrix.api }};default;x86_64"
           "$SDK/sdkmanager" --install emulator platform-tools "$IMG" < /dev/null > /dev/null
           echo no | "$SDK/avdmanager" create avd -n owl -k "$IMG" -d pixel_6 --force
-          nohup "$ANDROID_HOME/emulator/emulator" -avd owl -no-window -no-audio -no-boot-anim \
+          "$ANDROID_HOME/emulator/mksdcard" 1000M "$HOME/sd.img"
+          nohup "$ANDROID_HOME/emulator/emulator" -avd owl -sdcard "$HOME/sd.img" -no-window -no-audio -no-boot-anim \
             -no-snapshot -gpu swiftshader_indirect -memory 4096 -cores 4 > emulator.log 2>&1 &
           timeout 420 bash -c 'until [ "$($ANDROID_HOME/platform-tools/adb shell getprop sys.boot_completed 2>/dev/null | tr -d "\r")" = 1 ]; do sleep 3; done' || { tail -40 emulator.log; exit 1; }
       - name: Run the app

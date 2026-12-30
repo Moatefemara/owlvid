@@ -239,6 +239,11 @@ final class FileActions {
                 if (d == null || FileJobs.closed(d)) continue;
                 dirs.merge(d.getPath(), 1, Integer::sum);
             }
+            // والمجلدات الفاضية اللي معمولة للأفلام
+            for (File r : roots()) {
+                File[] in = new File(r, "Movies").listFiles();
+                if (in != null) for (File f : in) if (f.isDirectory() && !f.getName().startsWith(".")) dirs.putIfAbsent(f.getPath(), 0);
+            }
             String only = null;
             boolean one = true;
             for (Media.Video v : l) {
@@ -278,7 +283,7 @@ final class FileActions {
         for (Map.Entry<String, Integer> d : dirs.entrySet()) {
             if (d.getKey().equals(here)) continue;
             final File f = new File(d.getKey());
-            String n = d.getValue() == 0 ? "" : MainActivity.count(d.getValue(), "فيديو");
+            String n = d.getValue() == 0 ? "فاضي" : MainActivity.count(d.getValue(), "فيديو");
             if (roots.size() > 1) n += (n.isEmpty() ? "" : Ui.DOT) + where(f);
             s.go(GlyphDrawable.FOLDER, f.getName(), n, () -> run(l, f, move));
         }
@@ -415,10 +420,11 @@ final class FileActions {
         });
     }
 
-    /** لسه ظاهر في المكتبة؟ */
+    /** لسه ظاهر في المكتبة؟ أندرويد بيرجّع سطر الملف حتى وهو في السلة لو سألته عنه بالاسم. */
     private static boolean alive(Context c, Uri u) {
-        try (android.database.Cursor q = c.getContentResolver().query(u, new String[]{MediaStore.MediaColumns._ID}, null, null, null)) {
-            return q != null && q.moveToFirst();
+        String bin = Build.VERSION.SDK_INT >= 30 ? MediaStore.MediaColumns.IS_TRASHED : MediaStore.MediaColumns._ID;
+        try (android.database.Cursor q = c.getContentResolver().query(u, new String[]{bin}, null, null, null)) {
+            return q != null && q.moveToFirst() && (Build.VERSION.SDK_INT < 30 || q.getInt(0) == 0);
         } catch (Exception e) {
             return false;
         }

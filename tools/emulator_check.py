@@ -207,6 +207,10 @@ def play(name, wait=4.0, keep=False):
     sh("am force-stop " + PKG)
     if not keep: sh("sed -i '/\"pos:/d;/\"last\\./d' /data/data/%s/shared_prefs/owlvid.xml" % PKG)  # from its beginning
     sh("am start -W -a android.intent.action.VIEW -t video/mp4 -d content://media/external/video/media/%s -n %s/.PlayerActivity" % (k, PKG))
+    if wait > 8:  # as long as it takes to start, and then the asked time
+        for _ in range(20):
+            if media()[0] == 3 and media()[1] > 200: break
+            time.sleep(1)
     time.sleep(wait)
 
 
@@ -261,10 +265,10 @@ def upgrade():
     allow_reading()
     sh("am start -W -n %s/.MainActivity" % PKG); time.sleep(5)
     press("كل الفيديوهات")
-    press(MOON, hold=True, last=True); press("ضيف لقايمة تشغيل")
+    b = seek_out(MOON, last=True); tap(b, hold=True) if b else None; press("ضيف لقايمة تشغيل")
     if find("قايمة جديدة", wait=2): press("قايمة جديدة")
     press("اعملها" if find("اعملها", wait=2, exact=True) else "اعمل", exact=True)
-    press(MOON, last=True); time.sleep(9); sh("input keyevent 4"); time.sleep(2)
+    press(MOON, last=True); time.sleep(9); sh("input keyevent 4"); time.sleep(4); sh("am force-stop " + PKG); time.sleep(1)
     before = sh("cat /data/data/%s/shared_prefs/owlvid.xml" % PKG)
     open(os.path.join(OUT, "before.xml"), "w").write(before)
     check("the old version has a list and a place to go back to", "lists" in before and "pos:" in before)
@@ -272,7 +276,7 @@ def upgrade():
     check("installs over the version he has", "Success" in r, r[-160:])
     after = sh("cat /data/data/%s/shared_prefs/owlvid.xml" % PKG)
     keep = lambda x: sorted(l for l in x.split("\n") if re.search(r'"(lists|pos:|last\.)', l))
-    check("his things are still there", keep(before) == keep(after) and len(keep(before)) > 2)
+    check("his things are still there", keep(before) == keep(after) and len(keep(before)) > 2, str([x for x in keep(before) if x not in keep(after)])[:300])
     home(); shot("00-after-upgrade")
     check("the update does not ask for the videos again", not find("هل تريد", wait=2) and not find("هل توافق", wait=1))
     check("he can go on from where he stopped", bool(find("كمّل المشاهدة")))
@@ -514,6 +518,8 @@ def sheet_of(name):
     b = seek_out(name, last=True)
     if b: tap(b, hold=True)
     time.sleep(1.5)
+    b = find("خيارات الفيديو", wait=1, exact=True)  # it was held in "go on watching"
+    if b: tap(b); time.sleep(1)
     return bool(b)
 
 
@@ -565,7 +571,7 @@ def files():
     check("its subtitles are renamed with it", there(n + ".srt") and not there(FILMS + MOON + ".srt"))
     j = paths().get(n + ".mp4")
     check("the place is kept after renaming", dict(place()).get(j) == pos, "%s %s %s" % (j, pos, place()))
-    check("the playlist follows the new name", "Moon night" in prefs() and MOON + ".mp4" not in re.sub(r'name="(?!lists)[^"]*">[^<]*', "", prefs()))
+    lists = lambda: "".join(re.findall(r'name="lists">([^<]*)', prefs())); check("the playlist follows the new name", "Moon night" in lists() and MOON not in lists(), lists()[:300])
     # a name that is taken
     sh("cp '%s.mp4' '%sTaken.mp4'" % (n, FILMS)); taken = md5(FILMS + "Taken.mp4"); scan(); home("كل الفيديوهات")
     sheet_of("Moon night"); press("غيّر الاسم", exact=True); write("Taken"); press("احفظ الاسم", exact=True); time.sleep(1.5); shot("101-taken")
@@ -577,7 +583,7 @@ def files():
     t = "/storage/emulated/0/Movies/Trips/Moon night"
     check("move to a new folder, subtitles too", there(t + ".mp4") and there(t + ".srt") and not there(n + ".mp4") and not there(n + ".srt"))
     check("the place is kept after moving", dict(place()).get(paths().get(t + ".mp4")) == pos)
-    tap(undo) if undo else check("the undo bar", False); time.sleep(3); check("undo brings it back", there(n + ".mp4") and there(n + ".srt") and not there(t + ".mp4"))
+    tap(undo) if undo else check("the undo bar", False); time.sleep(3); check("undo brings it back", there(n + ".mp4") and there(n + ".srt") and not there(t + ".mp4"), sh("ls " + FILMS + " /sdcard/Movies/Trips"))
     # several at once
     home(); press("المزيد", exact=True); press("اختار أكتر من فيديو", exact=True); time.sleep(1); shot("105-pick")
     for v in ("Taken", "Moon night"): b = seek_out(v, last=True); tap(b)
@@ -618,10 +624,14 @@ def files_playing():
 def files_card():
     """To a memory card and back: another disk, so it is a real copy that is read again before the first one goes."""
     if SDK >= 30: sh("appops set %s MANAGE_EXTERNAL_STORAGE allow" % PKG)
-    sh("sm set-virtual-disk true"); time.sleep(5)
-    disk = sh("sm list-disks").split(); disk = disk[0] if disk else ""
-    sh("sm partition %s public" % disk, timeout=120); time.sleep(8)
-    vol = [l.split() for l in sh("sm list-volumes public").split("\n") if "mounted" in l]
+    cards = lambda: [l.split() for l in sh("sm list-volumes public").split("\n") if "mounted" in l]
+    vol, disk = cards(), ""
+    if not vol:
+        sh("sm set-virtual-disk true")
+        for _ in range(8):
+            time.sleep(3); disk = (sh("sm list-disks").split() or [""])[0]
+            if disk: break
+        sh("sm partition %s public" % disk, timeout=120); time.sleep(8); vol = cards()
     if not check("a memory card in the emulator", bool(vol), disk + " " + sh("sm list-volumes all")): return
     card = "/storage/" + vol[0][2]
     f = FILMS + "Moon night.mp4"
@@ -648,7 +658,7 @@ def files_card():
     check("stopping leaves the video whole where it was", bool(b) and there("/sdcard/Movies/Big.mp4") and md5("/sdcard/Movies/Big.mp4") == big and "Big" not in left and ".part" not in left, left)
     go(); time.sleep(1.6); sh("am force-stop " + PKG); left = sh("ls -a '%s/Movies/Card films'" % card); home(); time.sleep(3); after = sh("ls -a '%s/Movies/Card films'" % card)
     check("the app dying in the middle loses nothing", ".part" in left and ".part" not in after and md5("/sdcard/Movies/Big.mp4") == big, left + " / " + after)
-    sh("dd if=/dev/zero bs=1048576 count=200 >> /sdcard/Movies/Big.mp4", timeout=200); scan(); go(); time.sleep(3); shot("133-full")
+    sh("dd if=/dev/zero bs=1048576 count=700 >> /sdcard/Movies/Big.mp4", timeout=200); scan(); go(); time.sleep(3); shot("133-full")
     check("a full card says so", bool(find("المساحة الفاضية هناك مش كفاية", wait=4)) and there("/sdcard/Movies/Big.mp4"))
     press("تمام", exact=True); home("كل الفيديوهات"); sheet_of(name); press("انقله", exact=True); time.sleep(2); b = seek_out("رحلة أسوان", exact=True); tap(b) if b else None; time.sleep(6)
     check("and back to the phone", there("/sdcard/Movies/رحلة أسوان/%s.mp4" % name) and md5("/sdcard/Movies/رحلة أسوان/%s.mp4" % name) == sum0 and not there(g))
