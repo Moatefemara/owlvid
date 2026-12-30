@@ -1827,7 +1827,9 @@ public class PlayerActivity extends Activity implements PlaybackService.Controll
 
     private void infoSheet() {
         Sheet s = sheet("معلومات الفيديو");
-        info(s, "الاسم", name);
+        info(s, "الاسم", Ui.title(name));
+        String kind = name == null ? "" : name.substring(Ui.title(name).length()).replace(".", "").toUpperCase(java.util.Locale.ROOT);
+        if (!kind.isEmpty()) info(s, "النوع", kind);
         if (videoW > 0) info(s, "المقاس", videoW + " × " + videoH);
         info(s, "المدة", Ui.time(duration()));
         long size = 0;
@@ -2028,6 +2030,7 @@ public class PlayerActivity extends Activity implements PlaybackService.Controll
         timeBar.setRange(true, clipA, clipB);
         clipLabel();
         setControlsVisible(true);
+        applySubStyle();
         h.removeCallbacks(hideControls);
         showHud(GlyphDrawable.CUT, "اسحب الطرفين على الشريط", -1);
     }
@@ -2039,6 +2042,7 @@ public class PlayerActivity extends Activity implements PlaybackService.Controll
         timeBar.setRange(false, -1, -1);
         clipBar.setVisibility(View.GONE);
         tools.setVisibility(View.VISIBLE);
+        applySubStyle();
         if (tell) scheduleHide();
     }
 
@@ -2330,7 +2334,7 @@ public class PlayerActivity extends Activity implements PlaybackService.Controll
         if (engine == null) return;
         int pos = Media.subPos(this);
         // الترجمة بتطلع شوية لما الأزرار تظهر، عشان متبقاش تحتها
-        engine.subStyle(Media.subtitleSize(this) / 20f, controlsShown && !inPip ? Math.min(pos, 82) : pos, Media.subBox(this), subsVisible);
+        engine.subStyle(Media.subtitleSize(this) / 20f, controlsShown && !inPip ? Math.min(pos, clipping ? 68 : 82) : pos, Media.subBox(this), subsVisible);
         subtitleView.setTextSize(Media.subtitleSize(this));
         subtitleView.setBackground(Media.subBox(this) ? Ui.round(0xB0000000, dp(6)) : null);
     }

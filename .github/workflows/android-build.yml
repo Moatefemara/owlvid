@@ -75,14 +75,13 @@ jobs:
         env: { ONLY: "${{ matrix.only }}" }
         run: |
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
-          if [ -f candidate.apk ]; then
-            python3 tools/emulator_check.py candidate.apk media out downloads/OWLVID.apk   # signed by its owner: also tried as an update
-          else
-            BT=$(ls -d "$ANDROID_HOME"/build-tools/* | tail -1)
-            keytool -genkeypair -keystore t.ks -storepass testing -alias t -dname CN=test -keyalg RSA -validity 9 2>/dev/null
-            $BT/zipalign -p -f 4 OWLVID-unsigned.apk a.apk && $BT/apksigner sign --ks t.ks --ks-pass pass:testing --out test.apk a.apk
-            python3 tools/emulator_check.py test.apk media out
-          fi
+          # both versions get the same throwaway key here, so the new one can be tried as an update of the old one
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | tail -1)
+          keytool -genkeypair -keystore t.ks -storepass testing -alias t -dname CN=test -keyalg RSA -validity 9 2>/dev/null
+          sign() { $BT/zipalign -p -f 4 "$1" a.apk && $BT/apksigner sign --ks t.ks --ks-pass pass:testing --out "$2" a.apk; }
+          sign OWLVID-unsigned.apk test.apk && sign downloads/OWLVID.apk old.apk
+          case "$ONLY" in upgrade*) OLD=old.apk;; *) OLD=;; esac
+          python3 tools/emulator_check.py test.apk media out $OLD
       - name: Save the pictures and the report
         if: always()
         run: |

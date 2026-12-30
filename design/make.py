@@ -51,6 +51,15 @@ def general():
     open(os.path.join(HERE, 'owlvid_mono.svg'), 'w').write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 402">{mono("#0E0F10").inner()}</svg>')
     save(png(BACK + '<rect width="512" height="512" rx="112" fill="url(#tile)"/>' + centred(mark(0), 512, 364), 512, 512, 512), 'design/owlvid_icon_512.png', optimize=True)
 
+def button(text, path):
+    body = ('<rect x="1.5" y="1.5" width="387" height="74" rx="37" fill="#17191B" stroke="#474C52" stroke-width="2"/>' + place(mark(1), 316, 15.5, 48) +
+            f'<text x="300" y="48" text-anchor="end" direction="ltr" font-family="IBM Plex Sans Arabic" font-weight="600" font-size="24" fill="#F2F3F4">{text}</text>'
+            '<g fill="none" stroke="#D3D7DB" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M41 27v17M33.500 37l7.500 7.500 7.500-7.500M31 50.500h20"/></g>')
+    save(png(body, 390, 77, 780), path, optimize=True)
+
+def buttons():
+    button('حمّل نسخة الموبايل', 'docs/download-android.png'); button('حمّل نسخة الكمبيوتر', 'windows/docs/download.png')
+
 def tile(q, r=.21):
     """the mark on its dark tile, as Windows shows it: bigger and simpler the smaller it gets"""
     z = LEVEL(q * .8); w = {0: 72, 1: 74, 2: 78, 3: 74}[z]; m = 1 if q <= 48 else 2
@@ -71,5 +80,5 @@ def windows():
     b = by.resize((150, round(150 * by.height / by.width)), Image.LANCZOS); side.alpha_composite(b, (89, 552)); save(side.convert('RGB'), 'windows/installer/side.bmp')
 
 if __name__ == '__main__':
-    what = sys.argv[1:] or ['android', 'general', 'windows']
+    what = sys.argv[1:] or ['android', 'general', 'buttons', 'windows']
     for w in what: globals()[w]()
