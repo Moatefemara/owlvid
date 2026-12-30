@@ -1,10 +1,12 @@
 OWLVID © 2026 OWLEMAR. All rights reserved.
 
 OWLVID uses the libraries listed here. Each one stays under its own
-license and copyright. The LGPL libraries are used unmodified as separate
-shared libraries (the .so files inside the app), built by the script
+license and copyright. The LGPL libraries are used as separate shared
+libraries (the .so files inside the app), built by the script
 android/deps/build.sh in the app's source, so they can be replaced with
-other builds of the same versions.
+other builds of the same versions. They are unmodified except FFmpeg,
+which has one small change (a decoder that hangs is reported as an error),
+found in android/deps/ffmpeg_stuck_decoder.py in the app's source.
 
 mpv 0.40.0 (libmpv)        LGPL 2.1 or later    mpv.io
 FFmpeg 7.1.1               LGPL 2.1 or later    ffmpeg.org

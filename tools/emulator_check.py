@@ -515,6 +515,11 @@ def gallery():
     for n in (SUNSET, "الحلقة 2.", "صباح"): play(n, 11, True)
     for i, tab in enumerate(("كل الفيديوهات", "المجلدات", "المسلسلات", "قوايم التشغيل")): home(tab); time.sleep(3); shot("%d-gallery" % (70 + i))
     home("كل الفيديوهات"); press(MOON, hold=True, last=True); time.sleep(2.5); shot("74-gallery"); check("going on is offered", bool(find("كمّل من", wait=3)))
+    if SDK >= 30: sh("appops set %s MANAGE_EXTERNAL_STORAGE allow" % PKG)
+    press("انقله", exact=True); time.sleep(2); shot("75-gallery"); back()
+    home("كل الفيديوهات"); press("المزيد", exact=True); press("اختار أكتر من فيديو", exact=True); time.sleep(1)
+    for v in ("مطر", "الحلقة 3", "الحلقة 10"): press(v, last=True)
+    time.sleep(1); shot("76-gallery"); back()
 
 
 # ---------- the files themselves ----------

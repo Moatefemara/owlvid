@@ -4,8 +4,10 @@ OWLVID is © 2026 OWLEMAR, all rights reserved. The libraries it plays video wit
 
 ## Android app
 
-Built from their official sources, unmodified, by [`android/deps/build.sh`](android/deps/build.sh) as separate shared
-libraries (the `.so` files inside the app), so each can be replaced with another build of the same version.
+Built from their official sources by [`android/deps/build.sh`](android/deps/build.sh) as separate shared libraries (the
+`.so` files inside the app), so each can be replaced with another build of the same version. They are unmodified except
+FFmpeg: since 30 December 2026 `libavcodec/mediacodecdec.c` is changed by
+[`android/deps/ffmpeg_stuck_decoder.py`](android/deps/ffmpeg_stuck_decoder.py), so a decoder that hangs is reported as an error.
 
 | Library | Version | Used for | License |
 |---|---|---|---|
