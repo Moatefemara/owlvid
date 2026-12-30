@@ -151,10 +151,11 @@ def home(tab=None):
     if tab: press(tab, exact=True)
 
 
-def play(name, wait=4.0):
+def play(name, wait=4.0, keep=False):
     """Straight into the player, the way another app opens a video."""
     k = next(i for n, i in ids().items() if name in n)
     sh("am force-stop " + PKG)
+    if not keep: sh("sed -i '/\"pos:/d' /data/data/%s/shared_prefs/owlvid.xml" % PKG)  # from its beginning
     sh("am start -W -a android.intent.action.VIEW -t video/mp4 -d content://media/external/video/media/%s -n %s/.PlayerActivity" % (k, PKG))
     time.sleep(wait)
 
@@ -275,9 +276,9 @@ def video_sheet():
     if find("قايمة جديدة", wait=3, exact=True): press("قايمة جديدة", exact=True)
     time.sleep(1); shot("11-new-list"); press("اعملها", exact=True)
     for v in (SUNSET, "تسجيل دش"):
-        b = find(v, last=True, wait=3)
-        if not b:
-            w, h = size(); sh("input swipe %d %d %d %d 300" % (w // 2, h * .8, w // 2, h * .3)); time.sleep(1)
+        for _ in range(5):
+            if find(v, last=True, wait=1.5): break
+            w, h = size(); sh("input swipe %d %d %d %d 500" % (w // 2, h * .75, w // 2, h * .4)); time.sleep(1)
         press(v, hold=True, last=True); press("ضيف لقايمة تشغيل"); press("قايمة %d" % (2 if OLD else 1), exact=True)
     press("قوايم التشغيل", exact=True) if find("قوايم التشغيل", wait=2, exact=True) else home("قوايم التشغيل")
     shot("12-lists"); press("قايمة %d" % (2 if OLD else 1), exact=True); time.sleep(1); shot("13-list")
@@ -338,6 +339,10 @@ def seek_bar():
     return [a[2], a[1] - 20, z[0], a[3] + 20] if a else None
 
 
+def more():
+    w, h = size(); sh("input swipe %d %d %d %d 300" % (w * .86, h * .75, w * .86, h * .25)); time.sleep(1)
+
+
 def tracks():
     play("الحلقة 1.", 5); pause()
     press("الترجمة", exact=True); time.sleep(1); shot("41-subtitles")
@@ -347,8 +352,8 @@ def tracks():
     press("المزيد", exact=True); press("لغة الصوت", exact=True); time.sleep(1); shot("43-audio-tracks"); back()
     press("المزيد", exact=True); press("الصوت والصورة", exact=True); time.sleep(1); shot("44-av"); back()
     press("سرعة التشغيل", exact=True); time.sleep(1); shot("45-speed"); back()
-    press("المزيد", exact=True); press("طريقة التشغيل"); time.sleep(1); shot("46-engine"); back()
-    press("المزيد", exact=True); press("معلومات الفيديو"); time.sleep(1); shot("47-info"); back()
+    press("المزيد", exact=True); more(); press("طريقة التشغيل"); time.sleep(1); shot("46-engine"); back()
+    press("المزيد", exact=True); more(); press("معلومات الفيديو"); time.sleep(1); shot("47-info"); back()
 
 
 def night():
@@ -436,8 +441,16 @@ def about():
     sh("input keyevent 3"); time.sleep(1); sh("input swipe 540 1900 540 500 300"); time.sleep(2); shot("65-app-icon")
 
 
+def gallery():
+    """the pages with something in them, for the pictures"""
+    play(MOON, 14)
+    for n in (SUNSET, "الحلقة 2.", "صباح"): play(n, 11, True)
+    for i, tab in enumerate(("كل الفيديوهات", "المجلدات", "المسلسلات", "قوايم التشغيل")): home(tab); time.sleep(3); shot("%d-gallery" % (70 + i))
+    home("كل الفيديوهات"); press(MOON, hold=True, last=True); time.sleep(2.5); shot("74-gallery"); check("going on is offered", bool(find("كمّل من", wait=3)))
+
+
 STEPS = (setup, upgrade, install, opening, library, video_sheet, formats, player, tracks, night, sleep_timer, next_episode,
-         clip, snapshot, mp3, notification, lock_screen, pip, about)
+         clip, snapshot, mp3, notification, lock_screen, pip, about, gallery)
 sh("logcat -G 8M")
 for s in STEPS:
     if ONLY and s.__name__ not in ONLY + ["setup", "install"]: continue

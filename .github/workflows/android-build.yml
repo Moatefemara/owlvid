@@ -47,7 +47,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: a, only: "upgrade opening library video_sheet clip snapshot mp3 about" }
+          - { part: a, only: "upgrade opening library video_sheet clip snapshot mp3 about gallery" }
           - { part: b, only: "formats tracks next_episode" }
           - { part: c, only: "player night sleep_timer notification lock_screen pip" }
     steps:

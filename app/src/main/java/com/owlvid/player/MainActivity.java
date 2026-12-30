@@ -1216,16 +1216,16 @@ public class MainActivity extends Activity {
             r.view.setOnLongClickListener(null);
             r.view.setLongClickable(false);
             if (o == NEW_LIST) {
-                r.bind(GlyphDrawable.ADD, "قايمة تشغيل جديدة", "اعمل قايمة ورتّبها على مزاجك");
+                r.bind(GlyphDrawable.ADD, "قايمة تشغيل جديدة", "اعمل قايمة ورتّبها على مزاجك", null);
                 r.view.setOnClickListener(v -> createList(null));
             } else if (o instanceof Media.UserList) {
                 final Media.UserList l = (Media.UserList) o;
-                r.bind(GlyphDrawable.PLAYLIST, l.name, count(l.items.size(), "فيديو") + Ui.DOT + Ui.time(totalDuration(l.items)));
+                r.bind(GlyphDrawable.PLAYLIST, l.name, count(l.items.size(), "فيديو") + Ui.DOT + Ui.time(totalDuration(l.items)), l.items.isEmpty() ? null : l.items.get(0));
                 r.view.setOnClickListener(v -> open(l));
                 r.view.setOnLongClickListener(v -> { Ui.tick(v, true); listOptions(l); return true; });
             } else {
                 final Media.Folder f = (Media.Folder) o;
-                r.bind(GlyphDrawable.FOLDER, f.name, count(f.videos.size(), "فيديو") + Ui.DOT + Ui.size(f.totalSize));
+                r.bind(GlyphDrawable.FOLDER, f.name, count(f.videos.size(), "فيديو") + Ui.DOT + Ui.size(f.totalSize), f.videos.isEmpty() ? null : f.videos.get(0));
                 r.view.setOnClickListener(v -> open(f));
             }
             return r.view;
@@ -1242,15 +1242,25 @@ public class MainActivity extends Activity {
     private final class FolderRow {
         final LinearLayout view = new LinearLayout(MainActivity.this);
         final TextView name, meta;
-        final ImageView icon = new ImageView(MainActivity.this);
+        final ImageView icon = new ImageView(MainActivity.this), badge = new ImageView(MainActivity.this);
+        final Thumb cover = new Thumb(13);
 
         FolderRow() {
             view.setGravity(Gravity.CENTER_VERTICAL);
             view.setPadding(dp(16), dp(8), dp(16), dp(8));
             view.setBackground(Ui.ripple(null, 0));
-            icon.setPadding(dp(14), dp(14), dp(14), dp(14));
-            icon.setBackground(Ui.stroke(Ui.SURFACE, Ui.LEAD, dp(1), dp(17)));
-            view.addView(icon, new LinearLayout.LayoutParams(dp(56), dp(56)));
+            // صورة أول فيديو، وعليها علامة مجلد أو قايمة. والفاضي بعلامته بس.
+            FrameLayout pic = new FrameLayout(MainActivity.this);
+            icon.setPadding(dp(17), dp(17), dp(17), dp(17));
+            icon.setBackground(Ui.stroke(Ui.SURFACE, Ui.LEAD, dp(1), dp(13)));
+            pic.addView(icon, new FrameLayout.LayoutParams(-1, -1));
+            pic.addView(cover, new FrameLayout.LayoutParams(-1, -1));
+            badge.setBackground(Ui.round(0xD0101112, dp(8)));
+            badge.setPadding(dp(5), dp(5), dp(5), dp(5));
+            FrameLayout.LayoutParams bp = new FrameLayout.LayoutParams(dp(26), dp(26), Gravity.BOTTOM | Gravity.LEFT);
+            bp.setMargins(dp(5), 0, 0, dp(5));
+            pic.addView(badge, bp);
+            view.addView(pic, new LinearLayout.LayoutParams(dp(104), dp(60)));
             LinearLayout col = new LinearLayout(MainActivity.this);
             col.setOrientation(LinearLayout.VERTICAL);
             col.setPaddingRelative(dp(15), 0, 0, 0);
@@ -1267,8 +1277,12 @@ public class MainActivity extends Activity {
             view.setTag(this);
         }
 
-        void bind(int glyph, String n, String m) {
+        void bind(int glyph, String n, String m, Media.Video first) {
             icon.setImageDrawable(new GlyphDrawable(glyph, Ui.SILVER));
+            badge.setImageDrawable(new GlyphDrawable(glyph, Ui.TEXT));
+            badge.setVisibility(first == null ? View.GONE : View.VISIBLE);
+            cover.setVisibility(first == null ? View.GONE : View.VISIBLE);
+            if (first != null) cover.only(first);
             name.setText(n);
             meta.setText(m);
         }
@@ -1304,6 +1318,15 @@ public class MainActivity extends Activity {
             LayoutParams cp = new LayoutParams(dp(22), dp(22), Gravity.TOP | Gravity.RIGHT);
             cp.setMargins(dp(6), dp(6), dp(6), 0);
             addView(check, cp);
+        }
+
+        /** الصورة لوحدها، من غير مدة ولا علامات. */
+        void only(Media.Video v) {
+            Media.Thumbs.load(MainActivity.this, v, image);
+            time.setVisibility(GONE);
+            check.setVisibility(GONE);
+            seen = 0;
+            invalidate();
         }
 
         void bind(Media.Video v) {
@@ -1452,7 +1475,6 @@ public class MainActivity extends Activity {
                 c.addView(thumbs[i], new LinearLayout.LayoutParams(-1, w * 9 / 16));
                 names[i] = Ui.text(MainActivity.this, "", 13.5f, Ui.TEXT, Ui.MEDIUM);
                 names[i].setMaxLines(2);
-                names[i].setLines(2);
                 names[i].setEllipsize(TextUtils.TruncateAt.END);
                 names[i].setPadding(dp(3), dp(8), dp(3), 0);
                 Ui.alignStart(names[i]);
