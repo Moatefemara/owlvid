@@ -2345,7 +2345,7 @@ public class PlayerActivity extends Activity implements PlaybackService.Controll
         int pos = Media.subPos(this);
         // الترجمة بتطلع شوية لما الأزرار تظهر، عشان متبقاش تحتها
         engine.subStyle(Media.subtitleSize(this) / 20f, controlsShown && !inPip ? Math.min(pos, clipping ? 68 : 82) : pos, Media.subBox(this), subsVisible);
-        engine.secondSubTop(controlsShown && !inPip ? 16 : 3); // والتانية بتنزل من تحت اسم الفيديو
+        engine.liftSecond(controlsShown && !inPip);
         subtitleView.setTextSize(Media.subtitleSize(this));
         subtitleView.setBackground(Media.subBox(this) ? Ui.round(0xB0000000, dp(6)) : null);
     }

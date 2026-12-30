@@ -1576,8 +1576,7 @@ public class MainActivity extends Activity {
             Ui.alignStart(t);
             view.addView(t);
             scroll.setHorizontalScrollBarEnabled(false);
-            scroll.setClipToPadding(false);
-            scroll.setPadding(dp(11), 0, dp(11), 0);
+            line.setPadding(dp(11), 0, dp(11), 0);
             scroll.addView(line);
             view.addView(scroll);
             view.setPadding(0, 0, 0, dp(10));
