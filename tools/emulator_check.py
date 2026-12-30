@@ -525,7 +525,7 @@ FILMS = "/storage/emulated/0/Movies/أفلام/"
 
 
 def sheet_of(name):
-    b = seek_out(name, last=True)
+    b = seek_out(name, last=True, exact=True)
     if b: tap(b, hold=True)
     time.sleep(1.5)
     b = find("خيارات الفيديو", wait=1, exact=True)  # it was held in "go on watching"
@@ -674,10 +674,10 @@ def files_card():
     sh("cp '%s' /sdcard/Movies/Big.mp4; dd if=/dev/zero bs=1048576 count=600 >> /sdcard/Movies/Big.mp4" % g, timeout=200); scan(); big = md5("/sdcard/Movies/Big.mp4")
     def go():
         home("كل الفيديوهات"); sheet_of("Big"); press("انقله", exact=True); time.sleep(2); b = seek_out("Card films", exact=True); tap(b, wait=0)
-    w, h = size(); go(); time.sleep(.9); sh("input tap %d %d" % (w // 2, h * .93)); b = True  # «وقّف»; looking for it would take longer than the move
+    w, h = size(); go(); sh("sleep .2; " + "input tap %d %d; " % (w // 2, h * .925) * 5); b = True  # «وقّف»; looking for it would take longer than the move
     time.sleep(3); left = sh("ls -a '%s/Movies/Card films'" % card)
     check("stopping leaves the video whole where it was", bool(b) and there("/sdcard/Movies/Big.mp4") and md5("/sdcard/Movies/Big.mp4") == big and "Big" not in left and ".part" not in left, left)
-    go(); time.sleep(.5); shot("132-progress"); sh("am force-stop " + PKG); left = sh("ls -a '%s/Movies/Card films'" % card); home(); time.sleep(3); after = sh("ls -a '%s/Movies/Card films'" % card)
+    go(); sh("sleep .4; am force-stop " + PKG); left = sh("ls -a '%s/Movies/Card films'" % card); home(); time.sleep(3); after = sh("ls -a '%s/Movies/Card films'" % card)
     check("the app dying in the middle loses nothing", ".part" in left and ".part" not in after and md5("/sdcard/Movies/Big.mp4") == big, left + " / " + after)
     sh("dd if=/dev/zero bs=1048576 count=700 >> /sdcard/Movies/Big.mp4", timeout=200); scan(); go(); time.sleep(3); shot("133-full")
     check("a full card says so", bool(find("المساحة الفاضية هناك مش كفاية", wait=4)) and there("/sdcard/Movies/Big.mp4"))
