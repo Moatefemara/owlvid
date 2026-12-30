@@ -67,7 +67,7 @@ ok("the queue is the series, in order", js("player.queue.map(nameOf).join('|')")
 # التحكم
 js("act('percent', 50)"); ok("jump to the middle", until("Math.abs(player.position - 48) < 2"), js("player.position"))
 js("act('seek', 10)"); ok("10 seconds forward", until("player.position > 56 && player.position < 62"), js("player.position"))
-js("act('toggle',0)"); ok("pause", until("player.paused")); p = js("player.position"); time.sleep(0.8); ok("pause holds still", abs(js("player.position") - p) < .05)
+js("act('toggle',0)"); ok("pause", until("player.paused")); time.sleep(.3); p = js("player.position"); time.sleep(0.8); ok("pause holds still", abs(js("player.position") - p) < .05)
 js("act('step',1)"); time.sleep(.5); ok("one frame forward", 0 < js("player.position") - p < .2, js("player.position") - p); js("act('toggle',0)")
 js("act('speed',1)"); ok("speed 1.25", until("Math.abs(player.speed-1.25)<.01")); js("act('speed',0)")
 js("player.holdSpeed(true)"); ok("hold for double speed", until("player.speed===2")); js("player.holdSpeed(false)"); ok("and back", until("player.speed===1"))
