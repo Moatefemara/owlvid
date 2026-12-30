@@ -274,6 +274,7 @@ def upgrade():
     keep = lambda x: sorted(l for l in x.split("\n") if re.search(r'"(lists|pos:|last\.)', l))
     check("his things are still there", keep(before) == keep(after) and len(keep(before)) > 2)
     home(); shot("00-after-upgrade")
+    check("the update does not ask for the videos again", not find("هل تريد", wait=2) and not find("هل توافق", wait=1))
     check("he can go on from where he stopped", bool(find("كمّل المشاهدة")))
     press("قوايم التشغيل", exact=True)
     check("his list is there", bool(find("قايمة 1")))
