@@ -188,12 +188,24 @@ final class Media {
         if (uri == null) return;
         SharedPreferences.Editor e = prefs(c).edit();
         boolean finished = duration > 0 && pos > duration - 4000;
+        if (duration > 60000 && pos > duration * 0.92f) e.putBoolean("seen:" + uri, true);
+        else if (finished) e.putBoolean("seen:" + uri, true);
         if (finished || pos < 3000) e.remove("pos:" + uri);
         else e.putLong("pos:" + uri, pos);
         e.putString("last.uri", uri.toString());
         e.putString("last.name", name);
         e.putLong("last.pos", finished ? 0 : pos);
         e.putLong("last.dur", duration);
+        e.apply();
+    }
+
+    /** اتشاف لآخره قبل كده. */
+    static boolean seen(Context c, Uri uri) { return prefs(c).getBoolean("seen:" + uri, false); }
+
+    static void setSeen(Context c, Uri uri, boolean on) {
+        SharedPreferences.Editor e = prefs(c).edit();
+        if (on) e.putBoolean("seen:" + uri, true).remove("pos:" + uri);
+        else e.remove("seen:" + uri);
         e.apply();
     }
 
@@ -208,6 +220,82 @@ final class Media {
     static void setSubtitleSize(Context c, float s) { prefs(c).edit().putFloat("sub.size", s).apply(); }
 
 
+    // ---------- شكل الترجمة ----------
+
+    static int subPos(Context c) { return prefs(c).getInt("sub.pos", 100); }
+    static boolean subBox(Context c) { return prefs(c).getBoolean("sub.box", false); }
+    static void setSubStyle(Context c, float size, int pos, boolean box) {
+        prefs(c).edit().putFloat("sub.size", size).putInt("sub.pos", pos).putBoolean("sub.box", box).apply();
+    }
+
+    static Uri subFile(Context c, Uri video) {
+        String s = prefs(c).getString("subfile:" + video, null);
+        return s == null ? null : Uri.parse(s);
+    }
+    static void setSubFile(Context c, Uri video, Uri sub) { prefs(c).edit().putString("subfile:" + video, String.valueOf(sub)).apply(); }
+
+    // ---------- المحرّك ----------
+
+    static boolean hardware(Context c) { return prefs(c).getBoolean("hw", true); }
+    static void setHardware(Context c, boolean on) { prefs(c).edit().putBoolean("hw", on).apply(); }
+    static boolean systemEngine(Context c) { return prefs(c).getBoolean("engine.system", false); }
+    static void setSystemEngine(Context c, boolean on) { prefs(c).edit().putBoolean("engine.system", on).apply(); }
+
+    /** لو التطبيق وقف فجأة وهو بيفتح فيديو، الفيديو ده يتفتح المرة الجاية بمحرّك الموبايل. */
+    static void opening(Context c, Uri uri) {
+        SharedPreferences.Editor e = prefs(c).edit();
+        if (uri == null) e.remove("opening"); else e.putString("opening", uri.toString());
+        e.commit();
+    }
+
+    static boolean brokeOn(Context c, Uri uri) {
+        String u = uri.toString();
+        if (u.equals(prefs(c).getString("opening", null))) {
+            prefs(c).edit().putBoolean("broke:" + u, true).remove("opening").commit();
+        }
+        return prefs(c).getBoolean("broke:" + u, false);
+    }
+
+    // ---------- العلامات ----------
+
+    static final class Mark {
+        long at;
+        String name;
+    }
+
+    static List<Mark> marks(Context c, Uri uri) {
+        List<Mark> out = new ArrayList<>();
+        try {
+            JSONArray a = new JSONArray(prefs(c).getString("marks:" + uri, "[]"));
+            for (int i = 0; i < a.length(); i++) {
+                Mark m = new Mark();
+                m.at = a.getJSONObject(i).getLong("t");
+                m.name = a.getJSONObject(i).optString("n", "");
+                out.add(m);
+            }
+        } catch (Exception ignored) {}
+        return out;
+    }
+
+    static void saveMarks(Context c, Uri uri, List<Mark> marks) {
+        Collections.sort(marks, (a, b) -> Long.compare(a.at, b.at));
+        JSONArray a = new JSONArray();
+        try {
+            for (Mark m : marks) a.put(new JSONObject().put("t", m.at).put("n", m.name));
+        } catch (Exception ignored) {}
+        if (marks.isEmpty()) prefs(c).edit().remove("marks:" + uri).apply();
+        else prefs(c).edit().putString("marks:" + uri, a.toString()).apply();
+    }
+
+    // ---------- شكل المكتبة ----------
+
+    static boolean grid(Context c) { return prefs(c).getBoolean("grid", false); }
+    static void setGrid(Context c, boolean on) { prefs(c).edit().putBoolean("grid", on).apply(); }
+    static boolean nextCard(Context c) { return prefs(c).getBoolean("auto.next", true); }
+    static void setNextCard(Context c, boolean on) { prefs(c).edit().putBoolean("auto.next", on).apply(); }
+    static int lastTab(Context c) { return prefs(c).getInt("tab", 0); }
+    static void setLastTab(Context c, int t) { prefs(c).edit().putInt("tab", t).apply(); }
+
     // ---------- التكرار ----------
 
     static final int REPEAT_OFF = 0, REPEAT_ALL = 1, REPEAT_ONE = 2;
@@ -221,7 +309,15 @@ final class Media {
 
     // ---------- إعدادات الصوت والصورة ----------
 
+    /** نفس ترتيب أوضاع أندرويد، عشان اللي مختار وضع من قبل كده يفضل عليه. كل وضع 10 درجات من 31 لـ 16000 هرتز. */
+    static final String[] EQ_NAMES = {"عادي", "كلاسيك", "رقص", "مسطّح", "فولك", "ميتال", "هيب هوب", "جاز", "بوب", "روك", "كلام أوضح", "أفلام"};
+    static final float[][] EQ = {
+            {0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, {5, 4, 3, 2, -1, -1, 0, 2, 3, 4}, {6, 5, 2, 0, 0, -2, -1, 1, 3, 4}, {0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+            {3, 3, 1, 0, 0, 0, 0, 2, 2, -1}, {4, 3, 0, 3, 6, 5, 3, 2, 3, 3}, {5, 5, 3, 1, -1, -1, 1, 0, 2, 3}, {4, 3, 1, 2, -2, -2, 0, 1, 3, 4},
+            {-1, 0, 2, 4, 5, 4, 2, 0, -1, -2}, {5, 4, 3, 1, -1, -1, 1, 3, 4, 5}, {-4, -3, -1, 0, 2, 4, 5, 4, 1, -1}, {5, 4, 2, 0, -1, 1, 3, 3, 2, 2}};
+
     static final class AV {
+        boolean night;          // صوت الليل
         int eqPreset = -1;      // -1 = من غير معادل
         int boost = 0;          // تعلية الصوت 0..100
         int balance = 0;        // -100 (شمال) .. 100 (يمين)
@@ -247,6 +343,8 @@ final class Media {
         a.contrast = p.getInt("av.contrast", 0);
         a.saturation = p.getInt("av.sat", 0);
         a.mirror = p.getBoolean("av.mirror", false);
+        a.night = p.getBoolean("av.night", false);
+        if (a.eqPreset >= EQ.length) a.eqPreset = -1;
         return a;
     }
 
@@ -260,6 +358,7 @@ final class Media {
                 .putInt("av.contrast", a.contrast)
                 .putInt("av.sat", a.saturation)
                 .putBoolean("av.mirror", a.mirror)
+                .putBoolean("av.night", a.night)
                 .apply();
     }
 
@@ -373,7 +472,7 @@ final class Media {
             POOL.execute(new Runnable() {
                 @Override
                 public void run() {
-                    final Bitmap b = make(app.getContentResolver(), v);
+                    final Bitmap b = make(app, v);
                     if (b == null) return;
                     CACHE.put(v.id, b);
                     MAIN.post(new Runnable() {
@@ -388,16 +487,29 @@ final class Media {
         }
 
         @SuppressWarnings("deprecation")
-        private static Bitmap make(ContentResolver cr, Video v) {
+        private static Bitmap make(Context app, Video v) {
+            ContentResolver cr = app.getContentResolver();
+            Bitmap b = null;
             try {
-                if (Build.VERSION.SDK_INT >= 29) {
-                    return cr.loadThumbnail(v.uri, new Size(384, 216), null);
-                }
-                return MediaStore.Video.Thumbnails.getThumbnail(cr, v.id,
-                        MediaStore.Video.Thumbnails.MINI_KIND, null);
-            } catch (Throwable t) {
+                if (Build.VERSION.SDK_INT >= 29) b = cr.loadThumbnail(v.uri, new Size(384, 216), null);
+                else b = MediaStore.Video.Thumbnails.getThumbnail(cr, v.id, MediaStore.Video.Thumbnails.MINI_KIND, null);
+            } catch (Throwable ignored) {}
+            if (b != null && b.getWidth() > 1) return b;
+            // الموبايل مش عارف الصيغة دي: ناخد الصورة بنفسنا
+            Native.Grabber g = Native.Grabber.open(app, v.uri);
+            if (g == null) return null;
+            try {
+                if (v.duration <= 0) v.duration = g.duration;
+                if (v.width <= 0) { v.width = g.shownW(); v.height = g.shownH(); }
+                b = g.at(Math.min(g.duration / 10, 60000), 480, 270);
+                return b != null ? b : g.at(0, 480, 270);
+            } catch (Throwable e) {
                 return null;
+            } finally {
+                g.close();
             }
         }
+
+        static Bitmap cached(Video v) { return CACHE.get(v.id); }
     }
 }

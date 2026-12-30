@@ -28,7 +28,7 @@ final class Subtitles {
     private static final Pattern TIME = Pattern.compile(
             "(\\d{1,2}:)?(\\d{1,2}):(\\d{1,2})[,.](\\d{1,3})\\s*-->\\s*(\\d{1,2}:)?(\\d{1,2}):(\\d{1,2})[,.](\\d{1,3})");
 
-    static Subtitles load(Context c, Uri uri) throws Exception {
+    private static byte[] read(Context c, Uri uri) throws Exception {
         InputStream in = c.getContentResolver().openInputStream(uri);
         if (in == null) throw new IllegalStateException("no stream");
         ByteArrayOutputStream bos = new ByteArrayOutputStream();
@@ -42,9 +42,29 @@ final class Subtitles {
         } finally {
             in.close();
         }
-        Subtitles s = parse(decode(bos.toByteArray()));
-        s.name = Media.displayName(c, uri);
-        return s;
+        return bos.toByteArray();
+    }
+
+    static Subtitles load(Context c, Uri uri) throws Exception {
+        return parse(decode(read(c, uri)));
+    }
+
+    /** نسخة بترميز UTF-8 يقدر المحرّك يقراها، مهما كان ترميز الملف الأصلي. */
+    static java.io.File utf8(Context c, Uri uri) throws Exception {
+        byte[] b = read(c, uri);
+        String n = Media.displayName(c, uri).replaceAll("[\\\\/:*?\"<>|\\p{Cntrl}]", "_");
+        if (n.length() > 90) n = n.substring(n.length() - 90);
+        java.io.File dir = new java.io.File(c.getCacheDir(), "subs");
+        java.io.File[] past = dir.listFiles();
+        if (past != null) for (java.io.File f : past) if (System.currentTimeMillis() - f.lastModified() > 86400000L) f.delete();
+        dir.mkdirs();
+        java.io.File f = new java.io.File(dir, n);
+        boolean text = true;
+        for (int i = 0; i < Math.min(b.length, 4096); i++) if (b[i] == 0 && !(b.length > 1 && ((b[0] & 0xFF) >= 0xFE))) text = false;
+        java.io.FileOutputStream o = new java.io.FileOutputStream(f);
+        o.write(text ? decode(b).getBytes("UTF-8") : b);
+        o.close();
+        return f;
     }
 
     static String decode(byte[] b) {

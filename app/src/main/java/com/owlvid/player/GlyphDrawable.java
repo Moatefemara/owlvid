@@ -19,7 +19,9 @@ final class GlyphDrawable extends Drawable {
             FOLDER = 15, CLOSE = 16, REWIND = 17, FORWARD = 18, BRIGHTNESS = 19, VOLUME = 20,
             CHECK = 21, MORE = 22, REPLAY = 23, NIGHT = 24, VIDEO = 25, SEEK = 26, ZOOM = 27,
             REPEAT = 28, REPEAT_ONE = 29, PLAYLIST = 30, ADD = 31, TUNE = 32, INFO = 33, UP = 34,
-            DOWN = 35, DELETE = 36, REPEAT_OFF = 37, HEADPHONES = 38, SAVE = 39;
+            DOWN = 35, DELETE = 36, REPEAT_OFF = 37, HEADPHONES = 38, SAVE = 39, MARK = 40, CUT = 41,
+            CAMERA = 42, TIMER = 43, GRID = 44, ROWS = 45, SERIES = 46, STEP_BACK = 47, STEP_NEXT = 48,
+            VOICE = 49, FLIP = 50, ENGINE = 51, EDGE_A = 52, EDGE_B = 53, TWO_SUBS = 54, SEEN = 55, SHARE = 56;
 
     private final int glyph;
     private final Paint stroke = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -286,6 +288,108 @@ final class GlyphDrawable extends Drawable {
                 poly(false, 4.5f, 15.5f, 4.5f, 19.5f, 19.5f, 19.5f, 19.5f, 15.5f);
                 c.drawPath(path, stroke);
                 path.reset();
+                break;
+            case MARK:
+                poly(true, 6.5f, 3.5f, 17.5f, 3.5f, 17.5f, 20.5f, 12, 16, 6.5f, 20.5f);
+                c.drawPath(path, stroke);
+                break;
+            case CUT:
+                c.drawCircle(6.5f, 7, 2.6f, stroke);
+                c.drawCircle(6.5f, 17, 2.6f, stroke);
+                c.drawLine(8.7f, 8.5f, 20, 16.5f, stroke);
+                c.drawLine(8.7f, 15.5f, 20, 7.5f, stroke);
+                break;
+            case CAMERA:
+                r.set(3, 7, 21, 19.5f); c.drawRoundRect(r, 2.5f, 2.5f, stroke);
+                poly(false, 8, 7, 9.5f, 4.5f, 14.5f, 4.5f, 16, 7); c.drawPath(path, stroke);
+                c.drawCircle(12, 13, 3.2f, stroke);
+                break;
+            case TIMER:
+                c.drawCircle(12, 13.5f, 7.5f, stroke);
+                c.drawLine(12, 13.5f, 12, 9.5f, stroke);
+                c.drawLine(12, 13.5f, 14.8f, 15.2f, stroke);
+                c.drawLine(9.5f, 2.8f, 14.5f, 2.8f, stroke);
+                break;
+            case GRID:
+                for (int i = 0; i < 4; i++) {
+                    float x = i % 2 == 0 ? 4 : 13.5f, y = i < 2 ? 4 : 13.5f;
+                    r.set(x, y, x + 6.5f, y + 6.5f); c.drawRoundRect(r, 1.4f, 1.4f, stroke);
+                }
+                break;
+            case ROWS:
+                for (int i = 0; i < 3; i++) {
+                    float y = 4.5f + i * 6;
+                    r.set(3.5f, y, 8.5f, y + 3.5f); c.drawRoundRect(r, .8f, .8f, fill);
+                    c.drawLine(12, y + 1.8f, 20.5f, y + 1.8f, stroke);
+                }
+                break;
+            case SERIES:
+                r.set(3, 9, 21, 20.5f); c.drawRoundRect(r, 2.2f, 2.2f, stroke);
+                c.drawLine(5.5f, 6, 18.5f, 6, stroke);
+                c.drawLine(8, 3, 16, 3, stroke);
+                poly(true, 10.3f, 12, 10.3f, 17.5f, 15, 14.75f); c.drawPath(path, fill);
+                break;
+            case STEP_BACK:
+            case STEP_NEXT: {
+                int s2 = c.save();
+                if (glyph == STEP_BACK) c.scale(-1, 1, 12, 12);
+                r.set(6, 5, 8.6f, 19); c.drawRoundRect(r, 1, 1, fill);
+                poly(false, 12, 6.5f, 17.5f, 12, 12, 17.5f); c.drawPath(path, stroke);
+                c.restoreToCount(s2);
+                break;
+            }
+            case VOICE:
+                c.drawLine(4, 10, 4, 14, stroke);
+                c.drawLine(8, 6.5f, 8, 17.5f, stroke);
+                c.drawLine(12, 9, 12, 15, stroke);
+                c.drawLine(16, 4.5f, 16, 19.5f, stroke);
+                c.drawLine(20, 9.5f, 20, 14.5f, stroke);
+                break;
+            case FLIP:
+                c.drawLine(12, 3.5f, 12, 20.5f, stroke);
+                poly(true, 9, 7, 9, 17, 3.5f, 17); c.drawPath(path, fill);
+                path.reset();
+                poly(true, 15, 7, 15, 17, 20.5f, 17); c.drawPath(path, stroke);
+                break;
+            case ENGINE:
+                r.set(6, 6, 18, 18); c.drawRoundRect(r, 2, 2, stroke);
+                r.set(10, 10, 14, 14); c.drawRoundRect(r, .8f, .8f, fill);
+                for (int i = 0; i < 2; i++) {
+                    float q = 9.5f + i * 5;
+                    c.drawLine(q, 2.8f, q, 5, stroke); c.drawLine(q, 19, q, 21.2f, stroke);
+                    c.drawLine(2.8f, q, 5, q, stroke); c.drawLine(19, q, 21.2f, q, stroke);
+                }
+                break;
+            case EDGE_A:
+            case EDGE_B: {
+                int s3 = c.save();
+                if (glyph == EDGE_B) c.scale(-1, 1, 12, 12);
+                poly(false, 11, 4.5f, 6.5f, 4.5f, 6.5f, 19.5f, 11, 19.5f); c.drawPath(path, stroke);
+                c.drawLine(12, 12, 19, 12, stroke);
+                path.reset();
+                poly(false, 14.8f, 8.8f, 11.6f, 12, 14.8f, 15.2f); c.drawPath(path, stroke);
+                c.restoreToCount(s3);
+                break;
+            }
+            case TWO_SUBS:
+                r.set(3, 4, 21, 20); c.drawRoundRect(r, 2.5f, 2.5f, stroke);
+                c.drawLine(8, 8, 16, 8, stroke);
+                c.drawLine(6.5f, 16, 17.5f, 16, stroke);
+                break;
+            case SEEN:
+                path.moveTo(2.8f, 12);
+                path.quadTo(12, 2.5f, 21.2f, 12);
+                path.quadTo(12, 21.5f, 2.8f, 12);
+                path.close();
+                c.drawPath(path, stroke);
+                c.drawCircle(12, 12, 2.7f, fill);
+                break;
+            case SHARE:
+                c.drawLine(8, 11, 16, 6.8f, stroke);
+                c.drawLine(8, 13, 16, 17.2f, stroke);
+                c.drawCircle(6, 12, 2.6f, fill);
+                c.drawCircle(17.8f, 6, 2.6f, fill);
+                c.drawCircle(17.8f, 18, 2.6f, fill);
                 break;
         }
         if (glyph == PLAY) c.drawPath(path, fill);

@@ -1,7 +1,6 @@
 package com.owlvid.player;
 
 import android.app.Activity;
-import android.app.AlertDialog;
 import android.content.Context;
 import android.content.res.ColorStateList;
 import android.graphics.Outline;
@@ -23,21 +22,28 @@ import java.util.Locale;
 final class Ui {
     private Ui() {}
 
-    static final int BLACK = 0xFF0B0B0C;
-    static final int BG = 0xFF121315;
-    static final int SURFACE = 0xFF1B1C1F;
-    static final int SURFACE_2 = 0xFF24262A;
-    static final int LEAD = 0xFF3A3D42;       // رصاصي
-    static final int LEAD_LIGHT = 0xFF555A62; // رصاصي فاتح
-    static final int GREY = 0xFF9AA0A6;       // رمادي
-    static final int SILVER = 0xFFD5D8DC;     // فضي
-    static final int TEXT = 0xFFECEDEF;
-    static final int TEXT_2 = 0xFFA4A9B0;
-    static final int TEXT_3 = 0xFF6F747B;
+    static final int BG = 0xFF0E0F10;
+    static final int SURFACE = 0xFF17191B;
+    static final int SURFACE_2 = 0xFF1F2225;
+    static final int LEAD = 0xFF31353A;       // رصاصي
+    static final int LEAD_LIGHT = 0xFF474C52; // رصاصي فاتح
+    static final int GREY = 0xFF8E959D;       // رمادي
+    static final int SILVER = 0xFFD3D7DB;     // حديد
+    static final int TEXT = 0xFFF2F3F4;
+    static final int TEXT_2 = 0xFFA5ABB2;
+    static final int TEXT_3 = 0xFF747B83;
 
-    static final Typeface MEDIUM = Typeface.create("sans-serif-medium", Typeface.NORMAL);
-    static final Typeface REGULAR = Typeface.create("sans-serif", Typeface.NORMAL);
-    static final Typeface BOLD = Typeface.create("sans-serif", Typeface.BOLD);
+    static Typeface MEDIUM = Typeface.create("sans-serif-medium", Typeface.NORMAL);
+    static Typeface REGULAR = Typeface.create("sans-serif", Typeface.NORMAL);
+    static Typeface BOLD = Typeface.create("sans-serif", Typeface.BOLD);
+
+    static void init(Context c) {
+        try {
+            REGULAR = Typeface.createFromAsset(c.getAssets(), "fonts/plex_regular.ttf");
+            MEDIUM = Typeface.createFromAsset(c.getAssets(), "fonts/plex_medium.ttf");
+            BOLD = Typeface.createFromAsset(c.getAssets(), "fonts/plex_semibold.ttf");
+        } catch (Exception ignored) {}
+    }
 
     static int dp(Context c, float v) {
         return Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v,
@@ -76,7 +82,7 @@ final class Ui {
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
         t.setTextColor(color);
         t.setTypeface(tf);
-        t.setIncludeFontPadding(true);
+        t.setIncludeFontPadding(false);
         return t;
     }
 
@@ -149,10 +155,44 @@ final class Ui {
         return s + "p";
     }
 
-    // ---------- حقوق الملكية ----------
+    /** هزة خفيفة تأكّد إن اللمسة وصلت. */
+    static void tick(View v, boolean strong) {
+        v.performHapticFeedback(strong ? android.view.HapticFeedbackConstants.LONG_PRESS : android.view.HapticFeedbackConstants.CLOCK_TICK,
+                android.view.HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING);
+    }
 
-    static final String OWNER = "Eng. Mohamed Atef Emara";
-    static final String COPYRIGHT = "© 2026 " + OWNER;
+    /** اللي بيتلمس بيصغّر سنة وبيرجع. */
+    @android.annotation.SuppressLint("ClickableViewAccessibility")
+    static void springy(final View v) {
+        v.setOnTouchListener((x, e) -> {
+            int a = e.getActionMasked();
+            if (a == android.view.MotionEvent.ACTION_DOWN) v.animate().scaleX(.94f).scaleY(.94f).setDuration(90).start();
+            else if (a == android.view.MotionEvent.ACTION_UP || a == android.view.MotionEvent.ACTION_CANCEL)
+                v.animate().scaleX(1).scaleY(1).setDuration(260).setInterpolator(new android.view.animation.OvershootInterpolator(2.4f)).start();
+            return false;
+        });
+    }
+
+    // ---------- الاسم والحقوق ----------
+
+    static final String OWNER = "Mohamed Atef Emara";
+    static final String COPYRIGHT = "© 2026 OWLEMAR";
+
+    static ImageView wordmark(Context c) {
+        ImageView w = new ImageView(c);
+        w.setImageResource(R.drawable.wordmark);
+        w.setAdjustViewBounds(true);
+        w.setContentDescription("OWLVID");
+        return w;
+    }
+
+    static ImageView by(Context c) {
+        ImageView w = new ImageView(c);
+        w.setImageResource(R.drawable.by_owlemar);
+        w.setAdjustViewBounds(true);
+        w.setContentDescription("by OWLEMAR");
+        return w;
+    }
 
     static String version(Context c) {
         try {
@@ -162,45 +202,60 @@ final class Ui {
         }
     }
 
-    /** سطر الحقوق اللي بيظهر في آخر الإعدادات. */
-    static TextView creditLine(Context c) {
-        TextView t = text(c, "OWLVID " + version(c) + "  ·  " + COPYRIGHT, 11.5f, TEXT_3, REGULAR);
-        t.setGravity(Gravity.CENTER);
-        t.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
-        return t;
-    }
-
     static void about(Activity a) {
-        LinearLayout col = new LinearLayout(a);
-        col.setOrientation(LinearLayout.VERTICAL);
+        Sheet s = new Sheet(a, null);
+        LinearLayout col = s.body;
         col.setGravity(Gravity.CENTER_HORIZONTAL);
-        col.setPadding(dp(a, 24), dp(a, 26), dp(a, 24), dp(a, 10));
-        OwlView owl = new OwlView(a);
-        owl.setAlive(true);
-        col.addView(owl, new LinearLayout.LayoutParams(dp(a, 96), dp(a, 96)));
-        TextView name = text(a, "OWLVID", 24, TEXT, BOLD);
-        name.setLetterSpacing(0.1f);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
-        lp.topMargin = dp(a, 12);
+        EyeView eye = new EyeView(a);
+        eye.setOpen(0, false);
+        eye.setAlive(true);
+        eye.setFollow(true);
+        LinearLayout.LayoutParams e = new LinearLayout.LayoutParams(dp(a, 170), dp(a, 164));
+        e.topMargin = dp(a, 8);
+        col.addView(eye, e);
+        eye.postDelayed(() -> eye.setOpen(1, true), 260);
+        ImageView name = wordmark(a);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(a, 168), -2);
+        lp.topMargin = dp(a, 20);
         col.addView(name, lp);
         TextView ver = text(a, "الإصدار " + version(a), 13, TEXT_2, REGULAR);
-        ver.setGravity(Gravity.CENTER);
-        col.addView(ver);
-        TextView by = text(a, "تصميم وتطوير", 12.5f, TEXT_3, REGULAR);
-        LinearLayout.LayoutParams lp2 = new LinearLayout.LayoutParams(-2, -2);
-        lp2.topMargin = dp(a, 18);
-        col.addView(by, lp2);
-        TextView owner = text(a, OWNER, 17, SILVER, MEDIUM);
-        owner.setGravity(Gravity.CENTER);
-        col.addView(owner);
-        TextView rights = text(a, COPYRIGHT + "\nجميع الحقوق محفوظة", 12, TEXT_3, REGULAR);
-        rights.setGravity(Gravity.CENTER);
-        LinearLayout.LayoutParams lp3 = new LinearLayout.LayoutParams(-2, -2);
-        lp3.topMargin = dp(a, 16);
-        col.addView(rights, lp3);
-        new AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setView(col)
-                .setPositiveButton("تمام", null)
-                .show();
+        LinearLayout.LayoutParams vp = new LinearLayout.LayoutParams(-2, -2);
+        vp.topMargin = dp(a, 12);
+        col.addView(ver, vp);
+        LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(dp(a, 176), -2);
+        bp.topMargin = dp(a, 26);
+        col.addView(by(a), bp);
+        TextView owner = text(a, OWNER, 15, SILVER, MEDIUM);
+        LinearLayout.LayoutParams op = new LinearLayout.LayoutParams(-2, -2);
+        op.topMargin = dp(a, 14);
+        col.addView(owner, op);
+        TextView c1 = text(a, COPYRIGHT, 12, TEXT_3, REGULAR);
+        LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(-2, -2);
+        cp.topMargin = dp(a, 6);
+        col.addView(c1, cp);
+        TextView lic = text(a, "رخص المكتبات المستخدمة", 13, TEXT_2, MEDIUM);
+        lic.setPadding(dp(a, 16), dp(a, 9), dp(a, 16), dp(a, 9));
+        lic.setBackground(ripple(stroke(SURFACE_2, LEAD, dp(a, 1), dp(a, 18)), dp(a, 18)));
+        lic.setOnClickListener(v -> licenses(a));
+        LinearLayout.LayoutParams xp = new LinearLayout.LayoutParams(-2, -2);
+        xp.topMargin = dp(a, 22);
+        xp.bottomMargin = dp(a, 6);
+        col.addView(lic, xp);
+        s.show();
+    }
+
+    private static void licenses(Activity a) {
+        Sheet s = new Sheet(a, "رخص المكتبات المستخدمة");
+        TextView t = text(a, "", 11.5f, TEXT_2, Typeface.MONOSPACE);
+        t.setTextDirection(View.TEXT_DIRECTION_LTR);
+        t.setTextIsSelectable(true);
+        try (java.io.InputStream in = a.getAssets().open("licenses.txt")) {
+            java.io.ByteArrayOutputStream b = new java.io.ByteArrayOutputStream();
+            byte[] k = new byte[8192];
+            for (int n; (n = in.read(k)) > 0; ) b.write(k, 0, n);
+            t.setText(b.toString("UTF-8"));
+        } catch (Exception ignored) {}
+        s.body.addView(t);
+        s.show();
     }
 }
