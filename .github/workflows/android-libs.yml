@@ -1,0 +1,42 @@
+name: Android libraries
+# Builds the playback engine from its sources and keeps it on the android-libs branch.
+on:
+  workflow_dispatch:
+  push:
+    branches: [android-libs-build]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy: { fail-fast: false, matrix: { abi: [arm64-v8a, armeabi-v7a, x86_64] } }
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ninja-build nasm autoconf automake libtool pkg-config python3-jinja2 autotools-dev gperf >/dev/null
+          pipx install meson >/dev/null 2>&1 || pip install --break-system-packages meson
+          meson --version; echo $ANDROID_NDK_LATEST_HOME
+      - run: android/deps/build.sh ~/owl ${{ matrix.abi }} 2>&1 | tee ~/build.log
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: "libs-${{ matrix.abi }}", path: "~/owl/out", if-no-files-found: ignore }
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: "log-${{ matrix.abi }}", path: "~/build.log" }
+  keep:
+    needs: build
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: all }
+      - run: |
+          mkdir keep && cd keep
+          for a in arm64-v8a armeabi-v7a x86_64; do cp ../all/log-$a/build.log log-$a.txt || true; [ -d ../all/libs-$a/$a ] && tar cJf $a.tar.xz -C ../all/libs-$a $a; done
+          ls -la
+          git init -q -b android-libs
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "The playback engine for Android"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" android-libs
