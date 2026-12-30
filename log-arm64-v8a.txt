@@ -1,0 +1,94 @@
+warning: refs/tags/VER-2-13-3 534ad3456055ee1f65ecde3bcf22a656a31514d1 is not a commit!
+warning: refs/tags/v1.0.16 9123b467f080c7ea15509bd7cbd457817544a7e1 is not a commit!
+warning: refs/tags/10.4.0 b39fe1a920f628201b6dad5e4266a5124dc92ef8 is not a commit!
+warning: refs/tags/0.17.3 01ae90a8028545704848fcb19b680ccb3964948d is not a commit!
+warning: refs/tags/1.5.1 3060ebf8dd26952579373084984daf70a54f5368 is not a commit!
+warning: refs/tags/n7.1.1 a1328e68877e12ab5a6e5d92a84aefa566783ea5 is not a commit!
+warning: refs/tags/v7.349.0 9c4b6bbd7a1e223ffdd61affc4e5d463d42d4345 is not a commit!
+warning: refs/tags/v0.40.0 287d7cdb78975ae350d7c2a287eae3c2072c93f7 is not a commit!
+=== arm64-v8a text
+CMake Deprecation Warning at CMakeLists.txt:113 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+
+
+=== arm64-v8a dav1d
+=== arm64-v8a lame
+=== arm64-v8a ffmpeg
+License: LGPL version 2.1 or later
+=== arm64-v8a mpv
+=== arm64-v8a pack
+total 24220
+-rwxr-xr-x 1 runner runner 12351904 Dec 30 18:37 libavcodec.so
+-rwxr-xr-x 1 runner runner  3917848 Dec 30 18:37 libavfilter.so
+-rwxr-xr-x 1 runner runner  1699864 Dec 30 18:37 libavformat.so
+-rwxr-xr-x 1 runner runner   711296 Dec 30 18:37 libavutil.so
+-rwxr-xr-x 1 runner runner  5248648 Dec 30 18:37 libmpv.so
+-rwxr-xr-x 1 runner runner    96288 Dec 30 18:37 libswresample.so
+-rwxr-xr-x 1 runner runner   758456 Dec 30 18:37 libswscale.so
+  LOAD           0x000000 0x0000000000000000 0x0000000000000000 0xb7e660 0xb7e660 R E 0x4000
+  LOAD           0xb7e660 0x0000000000b82660 0x0000000000b82660 0x047b10 0x0489a0 RW  0x4000
+  LOAD           0xbc6170 0x0000000000bce170 0x0000000000bce170 0x0010f8 0x4ae2b8 RW  0x4000
+  0x0000000000000001 (NEEDED)       Shared library: [libswresample.so]
+  0x0000000000000001 (NEEDED)       Shared library: [libavutil.so]
+  0x0000000000000001 (NEEDED)       Shared library: [libm.so]
+  0x0000000000000001 (NEEDED)       Shared library: [libandroid.so]
+  0x0000000000000001 (NEEDED)       Shared library: [libmediandk.so]
+  0x0000000000000001 (NEEDED)       Shared library: [libz.so]
+  0x0000000000000001 (NEEDED)       Shared library: [libdl.so]
+  0x0000000000000001 (NEEDED)       Shared library: [libc.so]
+  LOAD           0x000000 0x0000000000000000 0x0000000000000000 0x34b400 0x34b400 R E 0x4000
+  LOAD           0x34b400 0x000000000034f400 0x000000000034f400 0x070d70 0x071c00 RW  0x4000
+  LOAD           0x3bc170 0x00000000003c4170 0x00000000003c4170 0x000000 0x003e98 RW  0x4000
+  0x0000000000000001 (NEEDED)       Shared library: [libswscale.so]
+  0x0000000000000001 (NEEDED)       Shared library: [libavformat.so]
+  0x0000000000000001 (NEEDED)       Shared library: [libavcodec.so]
+  0x0000000000000001 (NEEDED)       Shared library: [libswresample.so]
+  0x0000000000000001 (NEEDED)       Shared library: [libavutil.so]
+  0x0000000000000001 (NEEDED)       Shared library: [libm.so]
+  0x0000000000000001 (NEEDED)       Shared library: [libc.so]
+  LOAD           0x000000 0x0000000000000000 0x0000000000000000 0x1818e0 0x1818e0 R E 0x4000
+  LOAD           0x1818e0 0x00000000001858e0 0x00000000001858e0 0x01d090 0x01d720 RW  0x4000
+  LOAD           0x19e970 0x00000000001a6970 0x00000000001a6970 0x000000 0x000050 RW  0x4000
+  0x0000000000000001 (NEEDED)       Shared library: [libavcodec.so]
+  0x0000000000000001 (NEEDED)       Shared library: [libavutil.so]
+  0x0000000000000001 (NEEDED)       Shared library: [libm.so]
+  0x0000000000000001 (NEEDED)       Shared library: [libz.so]
+  0x0000000000000001 (NEEDED)       Shared library: [libc.so]
+  LOAD           0x000000 0x0000000000000000 0x0000000000000000 0x09c220 0x09c220 R E 0x4000
+  LOAD           0x09c220 0x00000000000a0220 0x00000000000a0220 0x011100 0x011de0 RW  0x4000
+  LOAD           0x0ad320 0x00000000000b5320 0x00000000000b5320 0x000028 0x100ecc8 RW  0x4000
+  0x0000000000000001 (NEEDED)       Shared library: [libm.so]
+  0x0000000000000001 (NEEDED)       Shared library: [libandroid.so]
+  0x0000000000000001 (NEEDED)       Shared library: [libdl.so]
+  0x0000000000000001 (NEEDED)       Shared library: [libc.so]
+  LOAD           0x000000 0x0000000000000000 0x0000000000000000 0x4af840 0x4af840 R E 0x10000
+  LOAD           0x4af840 0x00000000004b3840 0x00000000004b3840 0x04bd40 0x04c7c0 RW  0x4000
+  LOAD           0x4fb580 0x0000000000503580 0x0000000000503580 0x005730 0x0074c0 RW  0x4000
+  0x0000000000000001 (NEEDED)       Shared library: [libm.so]
+  0x0000000000000001 (NEEDED)       Shared library: [libavcodec.so]
+  0x0000000000000001 (NEEDED)       Shared library: [libandroid.so]
+  0x0000000000000001 (NEEDED)       Shared library: [libswresample.so]
+  0x0000000000000001 (NEEDED)       Shared library: [libavutil.so]
+  0x0000000000000001 (NEEDED)       Shared library: [libavfilter.so]
+  0x0000000000000001 (NEEDED)       Shared library: [libswscale.so]
+  0x0000000000000001 (NEEDED)       Shared library: [libavformat.so]
+  0x0000000000000001 (NEEDED)       Shared library: [libOpenSLES.so]
+  0x0000000000000001 (NEEDED)       Shared library: [libEGL.so]
+  0x0000000000000001 (NEEDED)       Shared library: [libdl.so]
+  0x0000000000000001 (NEEDED)       Shared library: [libc.so]
+  LOAD           0x000000 0x0000000000000000 0x0000000000000000 0x0155b0 0x0155b0 R E 0x4000
+  LOAD           0x0155b0 0x00000000000195b0 0x00000000000195b0 0x001c10 0x002a50 RW  0x4000
+  0x0000000000000001 (NEEDED)       Shared library: [libavutil.so]
+  0x0000000000000001 (NEEDED)       Shared library: [libm.so]
+  0x0000000000000001 (NEEDED)       Shared library: [libc.so]
+  LOAD           0x000000 0x0000000000000000 0x0000000000000000 0x0b75e0 0x0b75e0 R E 0x4000
+  LOAD           0x0b75e0 0x00000000000bb5e0 0x00000000000bb5e0 0x0015e8 0x001a20 RW  0x4000
+  LOAD           0x0b8bc8 0x00000000000c0bc8 0x00000000000c0bc8 0x000000 0x008138 RW  0x4000
+  0x0000000000000001 (NEEDED)       Shared library: [libavutil.so]
+  0x0000000000000001 (NEEDED)       Shared library: [libm.so]
+  0x0000000000000001 (NEEDED)       Shared library: [libc.so]
