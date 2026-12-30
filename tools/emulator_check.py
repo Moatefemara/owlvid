@@ -65,8 +65,9 @@ def nodes():
 
 
 def find(text, wait=10, exact=False, last=False):
-    end = time.time() + wait
-    while time.time() < end:
+    end, tries = time.time() + wait, 0
+    while time.time() < end or tries < (3 if wait > 2 else 1):  # a slow emulator can take seconds for one look
+        tries += 1
         hits = [b for t, d, p, b in nodes() if ((text in (t, d)) if exact else (text in t or text in d)) and b[2] > b[0] and b[3] > b[1]]
         if hits:
             return hits[-1] if last else hits[0]
@@ -258,7 +259,11 @@ def setup():
             adb("push", os.path.join(lib, d, f), "/sdcard/Movies/%s/%s" % (d, f), check=True)
     for f in os.listdir(os.path.join(MEDIA, "Downloads")):
         adb("push", os.path.join(MEDIA, "Downloads", f), "/sdcard/Download/" + f, check=True)
-    scan()
+    want = {f for _, _, fs in os.walk(MEDIA) for f in fs if f.endswith((".mp4", ".mkv")) and "Videos" in _}
+    for _ in range(4):  # Android sometimes passes over a file the first time
+        scan()
+        if not want - set(ids()): break
+        print("not listed yet:", want - set(ids()))
     print("\n".join(sorted(ids())), flush=True)
 
 
