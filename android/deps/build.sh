@@ -58,7 +58,7 @@ ninja -C $B/freetype install >>$B/ft.log
 meson setup $B/fribidi $S/fribidi $M -Ddocs=false -Dtests=false -Dbin=false >$B/fb.log; ninja -C $B/fribidi install >>$B/fb.log
 meson setup $B/harfbuzz $S/harfbuzz $M -Dtests=disabled -Ddocs=disabled -Dutilities=disabled -Dglib=disabled -Dgobject=disabled -Dcairo=disabled -Dicu=disabled -Dfreetype=disabled >$B/hb.log
 ninja -C $B/harfbuzz install >>$B/hb.log; sed -i '/^Libs:/s/$/ -lc++_static -lc++abi -lm/' $P/lib/pkgconfig/harfbuzz.pc
-meson setup $B/libass $S/libass $M -Dfontconfig=disabled -Drequire-system-font-provider=false -Dlibunibreak=disabled -Dtest=disabled -Dcompare=disabled -Dprofile=disabled -Dfuzz=disabled $([ $ABI = x86_64 ] && echo -Dasm=disabled) >$B/ass.log || { tail -40 $B/ass.log; exit 1; }
+meson setup $B/libass $S/libass $M -Dfontconfig=disabled -Drequire-system-font-provider=false -Dlibunibreak=disabled $([ $ABI = x86_64 ] && echo -Dasm=disabled) >$B/ass.log || { tail -40 $B/ass.log; exit 1; }
 ninja -C $B/libass install >>$B/ass.log
 
 step dav1d

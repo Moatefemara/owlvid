@@ -17,7 +17,8 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq ninja-build nasm autoconf automake libtool pkg-config python3-jinja2 autotools-dev gperf >/dev/null
           pipx install meson >/dev/null 2>&1 || pip install --break-system-packages meson
           meson --version; echo $ANDROID_NDK_LATEST_HOME
-      - run: android/deps/build.sh ~/owl ${{ matrix.abi }} 2>&1 | tee ~/build.log
+      - shell: bash
+        run: set -o pipefail; android/deps/build.sh ~/owl ${{ matrix.abi }} 2>&1 | tee ~/build.log
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: "libs-${{ matrix.abi }}", path: "~/owl/out", if-no-files-found: ignore }
