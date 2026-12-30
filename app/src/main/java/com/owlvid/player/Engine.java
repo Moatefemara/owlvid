@@ -65,6 +65,7 @@ abstract class Engine {
     /** المحرّك بيرسم الترجمة بنفسه؟ */
     boolean drawsSubs() { return false; }
     void subStyle(float scale, int pos, boolean box, boolean visible) {}
+    void secondSubTop(int percent) {}
     void subDelay(long ms) {}
     void audioDelay(long ms) {}
     void loop(long a, long b) {}

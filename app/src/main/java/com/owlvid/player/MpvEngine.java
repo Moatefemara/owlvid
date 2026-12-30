@@ -341,6 +341,7 @@ final class MpvEngine extends Engine implements Native.Events {
         Native.set("sub-shadow-offset", box ? "8" : "0.6");
     }
 
+    @Override void secondSubTop(int percent) { Native.set("secondary-sub-pos", String.valueOf(percent)); }
     @Override void subDelay(long ms) { Native.set("sub-delay", sec(ms)); Native.set("secondary-sub-delay", sec(ms)); }
     @Override void audioDelay(long ms) { Native.set("audio-delay", sec(ms)); }
 

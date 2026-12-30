@@ -205,6 +205,7 @@ private:
     bool m_loading = false, m_paused = false, m_ended = false, m_hasVideo = false, m_audioOnly = false, m_hidden = false;
     double m_position = 0, m_duration = 0, m_speed = 1, m_subDelay = 0, m_zoom = 1, m_panX = 0, m_panY = 0;
     double m_loopA = -1, m_loopB = -1;
+    bool m_lift = false;
     int m_volume = 100, m_subSize = 100, m_subPos = 100, m_aspect = 0, m_rotation = 0;
     bool m_muted = false, m_subVisible = true, m_subBox = false;
     QVariantList m_subs, m_audios;

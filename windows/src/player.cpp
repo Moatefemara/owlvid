@@ -682,6 +682,7 @@ void Player::selectSecondSub(int id)
 {
     setProp("secondary-sid", id > 0 ? QString::number(id) : QStringLiteral("no"));
     if (id > 0 && !m_subVisible) setSubVisible(true);
+    liftSubs(m_lift);
 }
 
 void Player::setAudioDelay(double d) { m_audioDelay = std::round(std::clamp(d, -10.0, 10.0) * 10) / 10; setProp("audio-delay", m_audioDelay); emit subChanged(); }
@@ -725,7 +726,13 @@ void Player::setSubPos(int p)
 // الترجمة بتطلع شوية لما الأزرار تظهر، عشان متبقاش تحتها
 void Player::liftSubs(bool up)
 {
-    setProp("sub-pos", up ? std::min(m_subPos, 86) : m_subPos);
+    m_lift = up;
+    // ومعاها الترجمة التانية بتنزل شوية من تحت اسم الفيديو. الهامش بيحرّك الاتنين، فبنعوّض اللي تحت
+    char *s = m_mpv ? mpv_get_property_string(m_mpv, "secondary-sid") : nullptr;
+    bool two = up && s && qstrcmp(s, "no") != 0 && qstrcmp(s, "auto") != 0;
+    mpv_free(s);
+    setProp("sub-margin-y", two ? 92 : 34);
+    setProp("sub-pos", up ? std::min(m_subPos, two ? 94 : 86) : m_subPos);
 }
 
 void Player::setSubBox(bool b)
