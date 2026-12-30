@@ -569,7 +569,7 @@ def files():
     final = SDK < 30
     if not final: sh("appops set %s MANAGE_EXTERNAL_STORAGE allow" % PKG)
     f = FILMS + MOON + ".mp4"
-    play(MOON, 9); sh("input keyevent 4"); time.sleep(1.5)
+    play(MOON, 9); sh("input keyevent 4"); time.sleep(4)
     home("كل الفيديوهات"); sheet_of(MOON); press("ضيف لقايمة تشغيل", exact=True)
     if find("قايمة جديدة", wait=2, exact=True): press("قايمة جديدة", exact=True)
     press("اعملها", exact=True); time.sleep(1.5)
@@ -660,7 +660,7 @@ def files_card():
     f = FILMS + "Moon night.mp4"
     if not there(f): f = FILMS + MOON + ".mp4"
     name = f.split("/")[-1][:-4]; sub = there(f[:-4] + ".srt"); sum0 = md5(f)
-    play(name, 9); sh("input keyevent 4"); time.sleep(1); pos = re.findall(r'"pos:[^"]*/(\d+)" value="(\d+)"', prefs())
+    play(name, 9); sh("input keyevent 4"); time.sleep(4); pos = re.findall(r'"pos:[^"]*/(\d+)" value="(\d+)"', prefs())
     home("كل الفيديوهات"); sheet_of(name); press("انقله", exact=True); time.sleep(2); shot("130-places-card")
     if SDK < 30:
         check("the card is not offered where Android forbids it", not find("كارت الذاكرة", wait=2)); back(); return
