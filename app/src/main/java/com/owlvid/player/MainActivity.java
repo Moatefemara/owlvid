@@ -554,15 +554,15 @@ public class MainActivity extends Activity {
         tabs.setVisibility(in || searching ? View.GONE : View.VISIBLE);
         if (openList != null && in) {
             title.setText(openList.name);
-            subtitle.setText(count(openList.items.size(), "فيديو") + " · " + Ui.time(totalDuration(openList.items)));
+            subtitle.setText(count(openList.items.size(), "فيديو") + Ui.DOT + Ui.time(totalDuration(openList.items)));
         } else if (openSeries != null && in) {
             title.setText(openSeries.title);
             subtitle.setText(count(openSeries.items.size(), "حلقة") + " · شفت " + openSeries.seen(this));
         } else if (in) {
             title.setText(openFolder.name);
-            subtitle.setText(count(openFolder.videos.size(), "فيديو") + " · " + Ui.size(openFolder.totalSize));
+            subtitle.setText(count(openFolder.videos.size(), "فيديو") + Ui.DOT + Ui.size(openFolder.totalSize));
         } else {
-            subtitle.setText(all.isEmpty() ? "مشغّل الفيديو بتاعك" : count(all.size(), "فيديو") + " · " + count(folders.size(), "مجلد"));
+            subtitle.setText(all.isEmpty() ? "مشغّل الفيديو بتاعك" : count(all.size(), "فيديو") + Ui.DOT + count(folders.size(), "مجلد"));
         }
 
         boolean none = rows.isEmpty() || rows.size() == 1 && rows.get(0) == CONTINUE && tab == SERIES;
@@ -879,7 +879,7 @@ public class MainActivity extends Activity {
         final boolean[] gone = {false};
         s.onClose(() -> gone[0] = true);
         preview(v, a, b, gone);
-        TextView n = Ui.text(this, v.name, 16, Ui.TEXT, Ui.MEDIUM);
+        TextView n = Ui.text(this, Ui.title(v.name), 16, Ui.TEXT, Ui.MEDIUM);
         n.setMaxLines(3);
         Ui.alignStart(n);
         n.setPadding(0, dp(14), 0, dp(4));
@@ -950,7 +950,7 @@ public class MainActivity extends Activity {
         StringBuilder m = new StringBuilder();
         for (String x : new String[]{v.duration > 0 ? Ui.time(v.duration) : "", Ui.resolution(v.width, v.height), Ui.size(v.size)}) {
             if (x.isEmpty()) continue;
-            if (m.length() > 0) m.append(" · ");
+            if (m.length() > 0) m.append(Ui.DOT);
             m.append(x);
         }
         return m.toString();
@@ -1220,12 +1220,12 @@ public class MainActivity extends Activity {
                 r.view.setOnClickListener(v -> createList(null));
             } else if (o instanceof Media.UserList) {
                 final Media.UserList l = (Media.UserList) o;
-                r.bind(GlyphDrawable.PLAYLIST, l.name, count(l.items.size(), "فيديو") + " · " + Ui.time(totalDuration(l.items)));
+                r.bind(GlyphDrawable.PLAYLIST, l.name, count(l.items.size(), "فيديو") + Ui.DOT + Ui.time(totalDuration(l.items)));
                 r.view.setOnClickListener(v -> open(l));
                 r.view.setOnLongClickListener(v -> { Ui.tick(v, true); listOptions(l); return true; });
             } else {
                 final Media.Folder f = (Media.Folder) o;
-                r.bind(GlyphDrawable.FOLDER, f.name, count(f.videos.size(), "فيديو") + " · " + Ui.size(f.totalSize));
+                r.bind(GlyphDrawable.FOLDER, f.name, count(f.videos.size(), "فيديو") + Ui.DOT + Ui.size(f.totalSize));
                 r.view.setOnClickListener(v -> open(f));
             }
             return r.view;
@@ -1235,6 +1235,7 @@ public class MainActivity extends Activity {
     private TextView small(String s, float size, int color) {
         TextView t = Ui.text(this, s, size, color, Ui.REGULAR);
         Ui.alignStart(t);
+        t.setTextDirection(View.TEXT_DIRECTION_RTL);
         return t;
     }
 
@@ -1331,10 +1332,10 @@ public class MainActivity extends Activity {
         StringBuilder m = new StringBuilder();
         String res = Ui.resolution(v.width, v.height), sz = Ui.size(v.size);
         m.append(res);
-        if (!sz.isEmpty()) m.append(m.length() > 0 ? " · " : "").append(sz);
+        if (!sz.isEmpty()) m.append(m.length() > 0 ? Ui.DOT : "").append(sz);
         float p = Media.progress(this, v);
         String s = p > 0 ? "شفت " + Math.max(1, Math.round(p * 100)) + "%" : Media.seen(this, v.uri) ? "اتشاف" : "";
-        if (!s.isEmpty()) m.append(m.length() > 0 ? " · " : "").append(s);
+        if (!s.isEmpty()) m.append(m.length() > 0 ? Ui.DOT : "").append(s);
         return m.toString();
     }
 
@@ -1405,7 +1406,7 @@ public class MainActivity extends Activity {
             front.setTranslationX(0);
             handle.setVisibility(listIndex >= 0 ? View.VISIBLE : View.GONE);
             view.setAlpha(drag != null && drag.at == listIndex ? .15f : 1f);
-            name.setText(openSeries != null && query.isEmpty() ? Series.label(v) : v.name);
+            name.setText(openSeries != null && query.isEmpty() ? Series.label(v) : Ui.title(v.name));
             meta.setText(meta(v));
             thumb.bind(v);
         }
@@ -1472,7 +1473,7 @@ public class MainActivity extends Activity {
                 cells[i].setVisibility(v == null ? View.INVISIBLE : View.VISIBLE);
                 if (v == null) continue;
                 thumbs[i].bind(v);
-                names[i].setText(v.name);
+                names[i].setText(Ui.title(v.name));
                 metas[i].setText(meta(v));
                 cells[i].setOnClickListener(x -> onVideo(v));
                 cells[i].setOnLongClickListener(x -> { videoSheet(v); return true; });
@@ -1578,18 +1579,18 @@ public class MainActivity extends Activity {
                 play.setPadding(dp(11), dp(11), dp(11), dp(11));
                 th.addView(play, new FrameLayout.LayoutParams(dp(40), dp(40), Gravity.CENTER));
                 c.addView(th, new LinearLayout.LayoutParams(dp(196), dp(110)));
-                TextView n = Ui.text(MainActivity.this, v.name, 13, Ui.TEXT, Ui.MEDIUM);
+                TextView n = Ui.text(MainActivity.this, Ui.title(v.name), 13, Ui.TEXT, Ui.MEDIUM);
                 n.setSingleLine(true);
                 n.setEllipsize(TextUtils.TruncateAt.END);
                 n.setPadding(dp(4), dp(8), dp(4), dp(2));
                 Ui.alignStart(n);
                 c.addView(n, new LinearLayout.LayoutParams(dp(196), -2));
                 Ui.springy(c);
-                c.setContentDescription("كمّل " + v.name);
+                c.setContentDescription("كمّل " + Ui.title(v.name));
                 c.setOnClickListener(x -> resume(v));
                 c.setOnLongClickListener(x -> {
                     Ui.tick(x, true);
-                    Sheet s = new Sheet(MainActivity.this, v.name);
+                    Sheet s = new Sheet(MainActivity.this, Ui.title(v.name));
                     s.go(GlyphDrawable.PLAY, "كمّل", null, () -> resume(v));
                     s.go(GlyphDrawable.CLOSE, "شيله من هنا", "الفيديو نفسه مش هيتمسح", () -> { Media.forgetPosition(MainActivity.this, v.uri); render(); });
                     s.show();

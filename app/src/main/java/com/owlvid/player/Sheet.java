@@ -364,6 +364,7 @@ final class Sheet {
         TextView t = Ui.text(a, s, 13.5f, Ui.TEXT_2, Ui.REGULAR);
         t.setLineSpacing(0, 1.25f);
         t.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
+        t.setTextDirection(View.TEXT_DIRECTION_RTL);
         body.addView(t, new LinearLayout.LayoutParams(-1, -2));
         return t;
     }

@@ -232,6 +232,7 @@ def install():
     check("the version installed", "versionName=2" in v, " ".join(re.findall(r"version(?:Name|Code)=\S+", v)[:2]))
     if not OLD:
         sh("logcat -c; am start -n %s/.MainActivity" % PKG); time.sleep(6); shot("01-permission")
+        press("السماح بالكل", exact=True); time.sleep(3); check("allowing opens the library", bool(find("أفلام", wait=6)))
         sh("am force-stop " + PKG)
     sh("pm grant %s android.permission.READ_MEDIA_VIDEO" % PKG)
 
@@ -247,7 +248,7 @@ def library():
     home("المجلدات")
     check("folders", bool(find("تجارب الصيغ")))
     press("كل الفيديوهات", exact=True); time.sleep(3); shot("04-all")
-    check("a code file is not taken for a video", not find("code.ts", wait=1))
+    check("a code file is not taken for a video", not find("code", wait=1, exact=True))
     press("الترتيب والشكل"); shot("05-view-sheet"); press("شبكة صور"); time.sleep(3); shot("06-grid")
     press("الترتيب والشكل"); press("صفوف"); time.sleep(1)
     w, h = size()

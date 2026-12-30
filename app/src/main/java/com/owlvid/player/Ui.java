@@ -136,12 +136,22 @@ final class Ui {
         return (ms < 0 ? "−" : "+") + time(Math.abs(ms));
     }
 
+    /** فاصل بين معلومتين. العلامة المخفية بتمنع الرقم من إنه يلزق في اللي قبله ويتقلب مكانه. */
+    static final String DOT = " · \u200f";
+
+    /** اسم الملف زي ما بيتعرض: من غير الامتداد، عشان الإنجليزي ميدخلش في العربي. */
+    static String title(String file) {
+        if (file == null) return "";
+        int d = file.lastIndexOf('.');
+        return d > 0 && file.length() - d <= 6 && file.substring(d + 1).matches("[A-Za-z0-9]*[A-Za-z][A-Za-z0-9]*") ? file.substring(0, d) : file;
+    }
+
     static String size(long bytes) {
         if (bytes <= 0) return "";
         double kb = bytes / 1024.0, mb = kb / 1024.0, gb = mb / 1024.0;
-        if (gb >= 1) return String.format(Locale.US, "%.2f GB", gb);
-        if (mb >= 1) return String.format(Locale.US, "%.1f MB", mb);
-        return String.format(Locale.US, "%.0f KB", kb);
+        if (gb >= 1) return String.format(Locale.US, "%.1f جيجا", gb);
+        if (mb >= 1) return String.format(Locale.US, mb < 100 ? "%.1f ميجا" : "%.0f ميجا", mb);
+        return String.format(Locale.US, "%.0f كيلو", kb);
     }
 
     static String resolution(int w, int h) {

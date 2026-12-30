@@ -113,7 +113,7 @@ final class Series {
 
     static String label(Media.Video v) {
         Episode e = parse(v.name);
-        if (e == null) return v.name;
+        if (e == null) return Ui.title(v.name);
         return (e.season > 1 ? "الموسم " + e.season + "، " : "") + "الحلقة " + e.number;
     }
 

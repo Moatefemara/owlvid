@@ -247,7 +247,7 @@ public class PlayerActivity extends Activity implements PlaybackService.Controll
 
     /** كل حاجة بتخص الفيديو اللي فات ترجع لأصلها. */
     private void fresh() {
-        titleView.setText(Clips.clean(name));
+        titleView.setText(Ui.title(name));
         fallback = false;
         subs = null;
         subOffset = audioDelay = 0;
@@ -669,7 +669,7 @@ public class PlayerActivity extends Activity implements PlaybackService.Controll
 
     private void showNext() {
         Media.Video v = playlist.get(index + 1);
-        nextName.setText(Series.parse(v.name) != null ? Series.label(v) : Clips.clean(v.name));
+        nextName.setText(Series.parse(v.name) != null ? Series.label(v) : Ui.title(v.name));
         setControlsVisible(false);
         nextCard.setVisibility(View.VISIBLE);
         nextCard.setAlpha(0);
@@ -2148,7 +2148,7 @@ public class PlayerActivity extends Activity implements PlaybackService.Controll
         else playIndex(index - 1);
     }
     @Override public void seekNow(long ms) { seekTo(ms, true); PlaybackService.refresh(); }
-    @Override public String titleNow() { return name == null ? "OWLVID" : name; }
+    @Override public String titleNow() { return name == null ? "OWLVID" : Ui.title(name); }
     @Override public long positionNow() { return currentPosition(); }
     @Override public long durationNow() { return duration(); }
     @Override public boolean hasNext() { return index + 1 < playlist.size(); }
