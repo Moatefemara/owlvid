@@ -209,7 +209,7 @@ def play(name, wait=4.0, keep=False):
     """Straight into the player, the way another app opens a video."""
     k = next((i for n, i in paths().items() if n.replace("/sdcard", "/storage/emulated/0") == name), None) or next(i for n, i in ids().items() if name in n)
     sh("am force-stop " + PKG)
-    if not keep: sh("sed -i '/\"pos:/d;/\"last\\./d' /data/data/%s/shared_prefs/owlvid.xml" % PKG)  # from its beginning
+    if not keep: sh("sed -i '/\"pos:/d;/\"last\\./d' /data/data/%s/shared_prefs/owlvid.xml; restorecon -R /data/data/%s/shared_prefs" % (PKG, PKG))  # from its beginning
     sh("am start -W -a android.intent.action.VIEW -t video/mp4 -d content://media/external/video/media/%s -n %s/.PlayerActivity" % (k, PKG))
     if wait > 8:  # as long as it takes to start, and then the asked time
         for _ in range(20):
@@ -594,7 +594,11 @@ def files():
     tap(undo) if undo else check("the undo bar", False); time.sleep(6); check("undo brings it back", there(n + ".mp4") and there(n + ".srt") and not there(t + ".mp4"), sh("ls " + FILMS + " /sdcard/Movies/Trips"))
     # several at once
     home(); press("المزيد", exact=True); press("اختار أكتر من فيديو", exact=True); time.sleep(1); shot("105-pick")
-    for v in ("Taken", "Moon night"): b = seek_out(v, last=True); tap(b)
+    for v in ("Taken", "Moon night"):
+        b = seek_out(v, last=True); w, h = size()
+        if b[3] > h * .78:  # behind the bar of buttons
+            sh("input swipe %d %d %d %d 500" % (w // 2, h * .7, w // 2, h * .4)); time.sleep(1); b = find(v, last=True)
+        tap(b)
     shot("106-picked"); check("two are picked", bool(find("اخترت فيديوهين", wait=2)))
     press("نسخ", exact=True); time.sleep(2); b = seek_out("Trips", exact=True); tap(b) if b else None; time.sleep(6); shot("107-copied")
     check("copy several", there(t + ".mp4") and there(n + ".mp4") and there(FILMS + "Taken.mp4") and md5(t + ".mp4") == md5(n + ".mp4") == md5("/sdcard/Movies/Trips/Taken.mp4"))
@@ -619,7 +623,12 @@ def files_playing():
     """The file is changed while it plays."""
     if SDK >= 30: sh("appops set %s MANAGE_EXTERNAL_STORAGE allow" % PKG)
     def menu(what):
-        pause(); press("المزيد", exact=True); more(); more(); press("الاسم والمكان"); time.sleep(1); shot("120-playing-sheet"); press(what, exact=True); time.sleep(1)
+        pause()
+        for _ in range(4):  # the buttons hide by themselves
+            b = find("المزيد", wait=1, exact=True)
+            if b: tap(b); break
+            w, h = size(); sh("input tap %d %d" % (w // 4, h // 3)); time.sleep(.6)
+        more(); more(); press("الاسم والمكان"); time.sleep(1); shot("120-playing-sheet"); press(what, exact=True); time.sleep(1)
     play(FILMS + "Taken.mp4", 5); menu("غيّر الاسم"); write("Playing"); shot("121-playing-rename"); press("احفظ", exact=True); time.sleep(3); resume(); time.sleep(2)
     a = media()[1]; m, im = moving(); shot("122-playing-renamed", im)
     check("goes on after renaming", media()[0] == 3 and m > .2, "state %s movement %.2f" % (media()[0], m)); pause(); check("the player shows the new name", bool(find("Playing", wait=4)))
@@ -649,7 +658,7 @@ def files_card():
     home("كل الفيديوهات"); sheet_of(name); press("انقله", exact=True); time.sleep(2); shot("130-places-card")
     if SDK < 30:
         check("the card is not offered where Android forbids it", not find("كارت الذاكرة", wait=2)); back(); return
-    b = find("في كارت الذاكرة", wait=4); check("the card is offered", bool(b)); tap(b); write("Card films"); press("اعمله وكمّل", exact=True); time.sleep(8); shot("131-on-card")
+    b = find("في كارت الذاكرة", wait=4, exact=True); check("the card is offered", bool(b)); tap(b); write("Card films"); press("اعمله وكمّل", exact=True); time.sleep(8); shot("131-on-card")
     g = card + "/Movies/Card films/" + name + ".mp4"
     check("moved to the card, byte for byte", there(g) and md5(g) == sum0 and not there(f), sh("ls -laR %s/Movies" % card)[-300:])
     check("subtitles went along", there(g[:-4] + ".srt") == sub)
