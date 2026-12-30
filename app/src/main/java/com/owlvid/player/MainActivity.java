@@ -1024,7 +1024,12 @@ public class MainActivity extends Activity {
 
         @Override
         public boolean onInterceptTouchEvent(MotionEvent e) {
-            if (drag != null) return true;
+            if (drag != null) {
+                int a = e.getActionMasked();
+                if (a != MotionEvent.ACTION_UP && a != MotionEvent.ACTION_CANCEL) return true;
+                drag.move(e); // اترفع من غير ما يتحرّك
+                return false;
+            }
             switch (e.getActionMasked()) {
                 case MotionEvent.ACTION_DOWN:
                     x0 = e.getX();
@@ -1148,7 +1153,6 @@ public class MainActivity extends Activity {
             ghost.setTranslationY(r.view.getTop());
             ghost.animate().scaleX(1.03f).scaleY(1.03f).setDuration(120).start();
             Ui.tick(ghost, true);
-            list.requestDisallowInterceptTouchEvent(true);
         }
 
         void move(MotionEvent e) {

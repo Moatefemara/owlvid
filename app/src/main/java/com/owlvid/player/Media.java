@@ -205,7 +205,7 @@ final class Media {
         else e.putLong("pos:" + uri, pos).putLong("when:" + uri, System.currentTimeMillis());
         e.putString("last.uri", uri.toString());
         e.putString("last.name", name);
-        e.putLong("last.pos", finished ? 0 : pos);
+        e.putLong("last.pos", finished || pos < 3000 ? 0 : pos);
         e.putLong("last.dur", duration);
         e.apply();
     }

@@ -206,6 +206,7 @@ public class PlayerActivity extends Activity implements PlaybackService.Controll
             orientationChosen = state.getBoolean("orient", false);
         }
         takeIntent(getIntent());
+        h.postDelayed(keeper, 4000);
     }
 
     @Override
@@ -645,6 +646,15 @@ public class PlayerActivity extends Activity implements PlaybackService.Controll
         fresh();
         openCurrent();
     }
+
+    /** كل كام ثانية، عشان المكان ميضيعش لو الموبايل قفل التطبيق فجأة. */
+    private final Runnable keeper = new Runnable() {
+        @Override
+        public void run() {
+            if (isPlaying()) savePosition();
+            h.postDelayed(this, 4000);
+        }
+    };
 
     private void savePosition() {
         if (uri == null || !prepared() || completed) return;
@@ -1830,7 +1840,7 @@ public class PlayerActivity extends Activity implements PlaybackService.Controll
         info(s, "الاسم", Ui.title(name));
         String kind = name == null ? "" : name.substring(Ui.title(name).length()).replace(".", "").toUpperCase(java.util.Locale.ROOT);
         if (!kind.isEmpty()) info(s, "النوع", kind);
-        if (videoW > 0) info(s, "المقاس", videoW + " × " + videoH);
+        if (videoW > 0) info(s, "المقاس", "\u200e" + videoW + " × " + videoH);
         info(s, "المدة", Ui.time(duration()));
         long size = 0;
         try (android.os.ParcelFileDescriptor f = Native.open(this, uri)) { size = f.getStatSize(); } catch (Exception ignored) {}

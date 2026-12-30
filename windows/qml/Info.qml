@@ -21,7 +21,7 @@ Popup {
         spacing: 10
         Txt { text: i.d.name || ""; font.pixelSize: 17; font.weight: Font.DemiBold; width: parent.width; wrapMode: Text.Wrap; maximumLineCount: 3; elide: Text.ElideRight; bottomPadding: 6 }
         Repeater {
-            model: [["المدة", i.d.duration ? T.time(i.d.duration) : "مش معروفة"], ["المقاس", i.d.w ? i.d.w + " × " + i.d.h : "مش معروف"], ["الحجم", T.size(i.d.size)], ["التاريخ", i.d.date || ""], ["اسم الملف", i.d.file || ""], ["المكان", i.d.folder || ""]]
+            model: [["المدة", i.d.duration ? T.time(i.d.duration) : "مش معروفة"], ["المقاس", i.d.w ? "\u200e" + i.d.w + " × " + i.d.h : "مش معروف"], ["الحجم", T.size(i.d.size)], ["التاريخ", i.d.date || ""], ["اسم الملف", i.d.file || ""], ["المكان", i.d.folder || ""]]
             Item {
                 id: r
                 required property var modelData

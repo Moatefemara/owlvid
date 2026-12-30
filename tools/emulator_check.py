@@ -155,7 +155,7 @@ def play(name, wait=4.0, keep=False):
     """Straight into the player, the way another app opens a video."""
     k = next(i for n, i in ids().items() if name in n)
     sh("am force-stop " + PKG)
-    if not keep: sh("sed -i '/\"pos:/d' /data/data/%s/shared_prefs/owlvid.xml" % PKG)  # from its beginning
+    if not keep: sh("sed -i '/\"pos:/d;/\"last\\./d' /data/data/%s/shared_prefs/owlvid.xml" % PKG)  # from its beginning
     sh("am start -W -a android.intent.action.VIEW -t video/mp4 -d content://media/external/video/media/%s -n %s/.PlayerActivity" % (k, PKG))
     time.sleep(wait)
 
@@ -212,7 +212,7 @@ def upgrade():
     sh("am start -W -n %s/.MainActivity" % PKG); time.sleep(3)
     press("كل الفيديوهات")
     press(MOON, hold=True, last=True); press("ضيف لقايمة تشغيل"); press("قايمة جديدة"); press("اعمل", exact=True)
-    press(SUNSET, last=True); time.sleep(9); sh("input keyevent 4"); time.sleep(2)
+    press(MOON, last=True); time.sleep(9); sh("input keyevent 4"); time.sleep(2)
     before = sh("cat /data/data/%s/shared_prefs/owlvid.xml" % PKG)
     open(os.path.join(OUT, "before.xml"), "w").write(before)
     check("the old version has a list and a place to go back to", "lists" in before and "pos:" in before)
@@ -275,7 +275,7 @@ def video_sheet():
     press("ضيف لقايمة تشغيل")
     if find("قايمة جديدة", wait=3, exact=True): press("قايمة جديدة", exact=True)
     time.sleep(1); shot("11-new-list"); press("اعملها", exact=True)
-    for v in (SUNSET, "تسجيل دش"):
+    for v in ("تسجيل دش", SUNSET):
         for _ in range(5):
             if find(v, last=True, wait=1.5): break
             w, h = size(); sh("input swipe %d %d %d %d 500" % (w // 2, h * .75, w // 2, h * .4)); time.sleep(1)
@@ -283,13 +283,13 @@ def video_sheet():
     press("قوايم التشغيل", exact=True) if find("قوايم التشغيل", wait=2, exact=True) else home("قوايم التشغيل")
     shot("12-lists"); press("قايمة %d" % (2 if OLD else 1), exact=True); time.sleep(1); shot("13-list")
     y = lambda t: find(t, last=True)[1]
-    a = y(MOON), y(SUNSET)
+    a = y(MOON), y("تسجيل دش")
     hs = sorted(b for t, d, p, b in nodes() if d == "امسك وحرّك")
     hs.sort(key=lambda b: b[1])
     if len(hs) >= 2:
         x = (hs[0][0] + hs[0][2]) // 2
         sh("input swipe %d %d %d %d 1500" % (x, (hs[0][1] + hs[0][3]) // 2, x, (hs[1][1] + hs[1][3]) // 2 + 60)); time.sleep(1.5)
-        check("dragging a row changes the order", a[0] < a[1] and y(MOON) > y(SUNSET)); shot("14-list-moved")
+        check("dragging a row changes the order", a[0] < a[1] and y(MOON) > y("تسجيل دش")); shot("14-list-moved")
     else: check("the handles in a list", False)
 
 
