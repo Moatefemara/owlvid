@@ -191,7 +191,7 @@ final class Media {
         if (duration > 60000 && pos > duration * 0.92f) e.putBoolean("seen:" + uri, true);
         else if (finished) e.putBoolean("seen:" + uri, true);
         if (finished || pos < 3000) e.remove("pos:" + uri);
-        else e.putLong("pos:" + uri, pos);
+        else e.putLong("pos:" + uri, pos).putLong("when:" + uri, System.currentTimeMillis());
         e.putString("last.uri", uri.toString());
         e.putString("last.name", name);
         e.putLong("last.pos", finished ? 0 : pos);
@@ -206,6 +206,39 @@ final class Media {
         SharedPreferences.Editor e = prefs(c).edit();
         if (on) e.putBoolean("seen:" + uri, true).remove("pos:" + uri);
         else e.remove("seen:" + uri);
+        e.apply();
+    }
+
+    /** اللي لسه مخلصش، وآخر واحد اتفتح في الأول. */
+    static List<Video> unfinished(final Context c, List<Video> all) {
+        final SharedPreferences p = prefs(c);
+        final String last = lastUri(c);
+        List<Video> out = new ArrayList<>();
+        boolean found = false;
+        for (Video v : all) {
+            if (p.getLong("pos:" + v.uri, 0) <= 0) continue;
+            boolean l = v.uri.toString().equals(last);
+            if (!l && !p.contains("when:" + v.uri)) continue;
+            found |= l;
+            out.add(v);
+        }
+        final Map<Video, Long> when = new java.util.IdentityHashMap<>();
+        for (Video v : out) when.put(v, v.uri.toString().equals(last) ? Long.MAX_VALUE : p.getLong("when:" + v.uri, 0));
+        Collections.sort(out, (a, b) -> Long.compare(when.get(b), when.get(a)));
+        if (!found && last != null && lastPos(c) > 0) {
+            Video v = new Video(); // فيديو اتفتح من تطبيق تاني
+            v.id = -last.hashCode() - 1L;
+            v.uri = Uri.parse(last);
+            v.name = lastName(c) == null ? "فيديو" : lastName(c);
+            v.duration = lastDuration(c);
+            out.add(0, v);
+        }
+        return out.size() > 12 ? new ArrayList<>(out.subList(0, 12)) : out;
+    }
+
+    static void forgetPosition(Context c, Uri uri) {
+        SharedPreferences.Editor e = prefs(c).edit().remove("pos:" + uri).remove("when:" + uri);
+        if (uri.toString().equals(lastUri(c))) e.putLong("last.pos", 0);
         e.apply();
     }
 

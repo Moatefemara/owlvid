@@ -2530,12 +2530,7 @@ public class PlayerActivity extends Activity implements PlaybackService.Controll
             subtitleView.setTextSize(Media.subtitleSize(this));
             showControls();
         }
-        texture.post(new Runnable() {
-            @Override
-            public void run() {
-                applyTransform();
-            }
-        });
+        texture.post(this::applyShape);
     }
 
     private void registerPipReceiver() {

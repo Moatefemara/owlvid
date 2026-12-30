@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Owl" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:colorPrimary">#FF0E0F10</item>
+        <item name="android:colorPrimaryDark">#FF0E0F10</item>
+        <item name="android:colorAccent">#FFD3D7DB</item>
+        <item name="android:windowBackground">@color/bg</item>
+        <item name="android:navigationBarColor">@color/bg</item>
+        <item name="android:textColorHighlight">#668E959D</item>
+    </style>
+    <style name="Owl.Open">
+        <item name="android:windowBackground">@drawable/opening</item>
+    </style>
+</resources>

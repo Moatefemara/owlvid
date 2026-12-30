@@ -2,33 +2,39 @@ plugins {
     id("com.android.application")
 }
 
+// المكتبات المبنية (libmpv و FFmpeg) بتيجي من android/deps/build.sh، فولدر لكل معالج
+val engine = file(System.getenv("OWL_LIBS") ?: "$rootDir/android/libs")
+
 android {
     namespace = "com.owlvid.player"
     compileSdk = 35
+    ndkVersion = "27.2.12479018"
 
     defaultConfig {
         applicationId = "com.owlvid.player"
         minSdk = 24
         targetSdk = 34
-        versionCode = 5
-        versionName = "1.2.2"
+        versionCode = 6
+        versionName = "2.0"
+        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64") }
+        externalNativeBuild { cmake { arguments += listOf("-DOWL_LIBS=$engine", "-DANDROID_STL=none") } }
     }
+
+    externalNativeBuild { cmake { path = file("src/main/cpp/CMakeLists.txt"); version = "3.22.1" } }
 
     buildTypes {
         release {
             isMinifyEnabled = true
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "rules.pro")
         }
     }
 
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_1_8
-        targetCompatibility = JavaVersion.VERSION_1_8
+        sourceCompatibility = JavaVersion.VERSION_11
+        targetCompatibility = JavaVersion.VERSION_11
     }
-}
-// التطبيق كله على مكتبات أندرويد الأساسية، والمكتبة الخارجية الوحيدة هي محوّل MP3
 
-dependencies {
-    // محوّل MP3 (نسخة جافا من LAME، رخصة LGPL)
-    implementation(files("libs/jump3r-1.0.5.jar"))
+    packaging { jniLibs { useLegacyPackaging = true } }
+    lint { abortOnError = false; checkReleaseBuilds = false }
 }

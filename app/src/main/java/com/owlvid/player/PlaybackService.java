@@ -181,7 +181,7 @@ public class PlaybackService extends Service {
                 .putString(MediaMetadata.METADATA_KEY_TITLE, title)
                 .putString(MediaMetadata.METADATA_KEY_ARTIST, "OWLVID")
                 .putLong(MediaMetadata.METADATA_KEY_DURATION, dur)
-                .putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART, Art.owl(this, 512))
+                .putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART, cover(this))
                 .build());
         long actions = PlaybackState.ACTION_PLAY | PlaybackState.ACTION_PAUSE | PlaybackState.ACTION_PLAY_PAUSE
                 | PlaybackState.ACTION_SEEK_TO | PlaybackState.ACTION_STOP
@@ -193,15 +193,15 @@ public class PlaybackService extends Service {
 
         Notification.Builder b = Build.VERSION.SDK_INT >= 26
                 ? new Notification.Builder(this, CHANNEL) : new Notification.Builder(this);
-        b.setSmallIcon(Icon.createWithBitmap(GlyphDrawable.bitmap(GlyphDrawable.HEADPHONES, Color.WHITE, 72)))
-                .setLargeIcon(Art.owl(this, 256))
+        b.setSmallIcon(Icon.createWithResource(this, R.drawable.ic_note))
+                .setLargeIcon(cover(this))
                 .setContentTitle(title)
                 .setContentText("OWLVID · " + (playing ? "شغّال في الخلفية" : "واقف"))
                 .setContentIntent(session.getController().getSessionActivity())
                 .setVisibility(Notification.VISIBILITY_PUBLIC)
                 .setOngoing(playing)
                 .setShowWhen(false)
-                .setColor(0xFF3A3D42)
+                .setColor(Ui.LEAD)
                 .setDeleteIntent(cmd(CMD_STOP));
         b.addAction(action(GlyphDrawable.PREV, "السابق", CMD_PREV));
         b.addAction(action(playing ? GlyphDrawable.PAUSE : GlyphDrawable.PLAY, playing ? "إيقاف" : "تشغيل", CMD_TOGGLE));
@@ -223,22 +223,11 @@ public class PlaybackService extends Service {
         return new Notification.Action.Builder(icon, title, cmd(c)).build();
     }
 
-    /** صورة البومة للإشعار وشاشة القفل. */
-    static final class Art {
-        private static android.graphics.Bitmap cache;
+    private static android.graphics.Bitmap cover;
 
-        static android.graphics.Bitmap owl(Context ctx, int px) {
-            if (cache != null && cache.getWidth() >= px) return cache;
-            android.graphics.Bitmap b = android.graphics.Bitmap.createBitmap(px, px, android.graphics.Bitmap.Config.ARGB_8888);
-            android.graphics.Canvas c = new android.graphics.Canvas(b);
-            c.drawColor(Ui.BG);
-            OwlView v = new OwlView(ctx);
-            int pad = Math.round(px * 0.12f);
-            v.setPadding(pad, pad, pad, pad);
-            v.layout(0, 0, px, px);
-            v.draw(c);
-            cache = b;
-            return b;
-        }
+    /** صورة العلامة للإشعار وشاشة القفل. */
+    private static android.graphics.Bitmap cover(Context c) {
+        if (cover == null) cover = android.graphics.BitmapFactory.decodeResource(c.getResources(), R.drawable.cover);
+        return cover;
     }
 }

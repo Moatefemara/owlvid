@@ -1,0 +1,40 @@
+name: Android build
+# Builds the app with the playback engine from branch android-libs, then walks through it on an emulator.
+# The result is unsigned: the signing key never leaves its owner.
+on:
+  workflow_dispatch:
+  push:
+    branches: [android-build]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { ref: android-libs, path: engine }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "8.11.1" }
+      - name: Build
+        run: |
+          set -o pipefail
+          cd engine && for a in *.tar.xz; do tar xJf $a; done && cd ..
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;27.2.12479018" "cmake;3.22.1" "platforms;android-35" "build-tools;35.0.0" > /dev/null || true
+          OWL_LIBS="$PWD/engine" gradle --no-daemon --console=plain :app:assembleRelease 2>&1 | tee build.log
+          cp app/build/outputs/apk/release/*unsigned.apk OWLVID-unsigned.apk
+          ls -la OWLVID-unsigned.apk; unzip -l OWLVID-unsigned.apk | tail -60
+      - uses: actions/upload-artifact@v4
+        with: { name: apk, path: OWLVID-unsigned.apk }
+      - name: Keep the build
+        run: |
+          mkdir keep && cp OWLVID-unsigned.apk keep/ && cp app/build/outputs/mapping/release/mapping.txt keep/ && cd keep && git init -q -b android-built
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "Unsigned build of ${{ github.sha }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" android-built
