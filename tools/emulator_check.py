@@ -804,7 +804,7 @@ def files_card():
     sh("cp '%s' /sdcard/Movies/Big.mp4; dd if=/dev/zero bs=1048576 count=800 >> /sdcard/Movies/Big.mp4" % g, timeout=200); scan(); big = md5("/sdcard/Movies/Big.mp4")
     def go():
         home("كل الفيديوهات"); sheet_of("Big"); press("انقله", exact=True); time.sleep(2); b = seek_out("Card films", exact=True); tap(b, wait=0)
-    w, h = sorted(size()); go(); sh("for i in 1 2 3 4 5 6 7 8 9 10 11 12; do input tap %d %d; done" % (w // 2, h * .925)); b = True  # «وقّف»; looking for it would take longer than the move
+    w, h = sorted(size()); go(); sh("sleep .5; for i in 1 2 3 4; do input tap %d %d; done" % (w // 2, h * .925)); b = True  # «وقّف»; looking for it would take longer than the move
     time.sleep(3); left = sh("ls -a '%s/Movies/Card films'" % card)
     check("stopping leaves the video whole where it was", bool(b) and there("/sdcard/Movies/Big.mp4") and md5("/sdcard/Movies/Big.mp4") == big and "Big" not in left and ".part" not in left, left)
     go(); sh("sleep .4; am force-stop " + PKG); left = sh("ls -a '%s/Movies/Card films'" % card); home(); time.sleep(3); after = sh("ls -a '%s/Movies/Card films'" % card)
