@@ -565,7 +565,7 @@ def settings():
     """Every setting on its page does what it says, and is still so after closing."""
     play(MOON, 9); sh("input keyevent 4"); time.sleep(3)
     open_settings(); shot("140-settings"); down(); shot("141-settings"); down(); shot("142-settings"); down(); shot("143-settings")
-    check("the settings page", bool(find("سلة المحذوفات", wait=2)) and bool(find("عن OWLVID", wait=1)))
+    check("the settings page", (SDK < 30 or bool(find("سلة المحذوفات", wait=2))) and bool(find("عن OWLVID", wait=1)))
     open_settings(); press("شكل الفيديوهات في المكتبة"); time.sleep(.6); shot("144-settings-view"); press("شبكة صور", exact=True)
     check("the page shows the new choice", bool(find("شبكة صور", wait=3, exact=True)) and setting("grid") == "true", str(setting("grid")))
     press("الترتيب", exact=True); press("الاسم", exact=True); back(); time.sleep(1.5); press("كل الفيديوهات", exact=True); time.sleep(2); shot("145-grid-by-name")
@@ -582,7 +582,7 @@ def settings():
     open_settings(); b = seek_out("طريقة التشغيل", exact=True); tap(b); press("تلقائي", exact=True)
     press("كمّل كل فيديو من آخر مكان وقفت عنده", exact=True); check("going on is off", setting("resume") == "false")
     home("كل الفيديوهات"); b = seek_out(MOON, exact=True, last=True); tap(b); time.sleep(3.5); a = media()[1]
-    check("a video starts from its beginning when it is off", 0 < a < 7500, "at %s" % a); time.sleep(5); sh("input keyevent 4"); time.sleep(3)
+    check("a video starts from its beginning when it is off", media()[0] == 3 and a < 7500, "at %s" % a); time.sleep(5); sh("input keyevent 4"); time.sleep(3)
     home("كل الفيديوهات"); sheet_of(MOON); press("كمّل من"); time.sleep(3); b = media()[1]; check("and still goes on when asked to", b > 8000, "at %s" % b)
     sh("input keyevent 4"); time.sleep(2); open_settings(); press("كمّل كل فيديو من آخر مكان وقفت عنده", exact=True); check("and on again", setting("resume") == "true")
     sh("settings put system accelerometer_rotation 0; settings put system user_rotation 1"); time.sleep(3); shot("149-settings-wide")
@@ -605,7 +605,7 @@ def english():
     home(); check("still English after closing", bool(find("المجلدات", wait=5, exact=True)) and setting("lang") == "en")
     press("المزيد", exact=True); time.sleep(.6); shot("155-more"); back()
     w, h = size(); a = find("كل الفيديوهات", exact=True); sh("input swipe %d %d %d %d 250" % (w * .85, h * .6, w * .2, h * .6)); time.sleep(1.5); shot("156-slid")
-    press("كل الفيديوهات", exact=True); sheet_of(MOON); press("التفاصيل", exact=True); time.sleep(1); shot("157-details"); back()
+    press("كل الفيديوهات", exact=True); sheet_of(MOON); b = seek_out("التفاصيل", exact=True); tap(b); time.sleep(1); shot("157-details"); back()
     sheet_of(MOON); press("غيّر الاسم", exact=True); time.sleep(1); shot("158-rename"); back(2); time.sleep(1)
     if SDK >= 30: sh("appops set %s MANAGE_EXTERNAL_STORAGE allow" % PKG)
     home("كل الفيديوهات"); sheet_of(MOON); press("انقله", exact=True); time.sleep(2); shot("159-places"); back()
@@ -614,7 +614,8 @@ def english():
         home(); press("المزيد", exact=True); press("سلة المحذوفات", exact=True); time.sleep(1.5); shot("162-bin"); press("رجّع الكل" if find("رجّع الكل", wait=1, exact=True) else SUNSET); time.sleep(.8)
         if find("رجّعه مكانه", wait=1, exact=True): press("رجّعه مكانه", exact=True)
         time.sleep(3); check("the bin in English gives it back", SUNSET + ".mp4" in ids())
-    play("ملف بايظ", 5); shot("163-broken"); play(MOON, 5); sh("input keyevent 3"); time.sleep(3); sh("cmd statusbar expand-notifications"); time.sleep(3); shot("164-notification")
+    if any("بايظ" in n for n in list(paths()) + list(ids())): play("ملف بايظ", 5); shot("163-broken")
+    play(MOON, 5); sh("input keyevent 3"); time.sleep(3); sh("cmd statusbar expand-notifications"); time.sleep(3); shot("164-notification")
     n = sh("dumpsys notification --noredact"); check("the notification is in English", "Playing in the background" in n and "Background playback" in n); sh("cmd statusbar collapse")
 
 
@@ -712,7 +713,7 @@ def files():
     # a name that is taken
     sh("cp '%s.mp4' '%sTaken.mp4'" % (n, FILMS)); taken = md5(FILMS + "Taken.mp4"); scan(); home("كل الفيديوهات")
     sheet_of("Moon night"); press("غيّر الاسم", exact=True); write("Taken"); press("احفظ الاسم", exact=True); time.sleep(1.5); shot("101-taken")
-    check("a taken name is refused", bool(find("بالاسم ده في نفس المجلد", wait=3)) and there(n + ".mp4") and md5(FILMS + "Taken.mp4") == taken)
+    check("a taken name is refused", bool(find("فيه فيديو تاني بالاسم ده في نفس المجلد", wait=3)) and there(n + ".mp4") and md5(FILMS + "Taken.mp4") == taken)
     back(2); time.sleep(1)
     # move to a new folder, then back
     home("كل الفيديوهات"); sheet_of("Moon night"); press("انقله", exact=True); time.sleep(2); shot("102-places"); press("مجلد جديد", exact=True); write("Trips"); shot("103-new-folder")
@@ -736,7 +737,7 @@ def files():
     check("a copy never replaces a file", there("/sdcard/Movies/Trips/Taken (2).mp4") and there("/sdcard/Movies/Trips/Taken.mp4"), sh("ls /sdcard/Movies/Trips"))
     # delete
     home("كل الفيديوهات"); sheet_of("Taken (2)"); press("امسحه", exact=True); time.sleep(1); shot("108-delete")
-    check("deleting says what happens", bool(find("المسح هنا نهائي" if final else "سلة المحذوفات", wait=3)))
+    check("deleting says what happens", bool(find("المسح هنا نهائي، ومش هينفع يرجع تاني." if final else "هيروح سلة المحذوفات. تقدر ترجّعه منها خلال 30 يوم، وبعدها بيتمسح نهائي.", wait=3)))
     press("امسح نهائي" if final else "امسح", exact=True); time.sleep(1.2); undo = None if final else find("رجّعه", exact=True); shot("109-deleted")
     check("delete", not there("/sdcard/Movies/Trips/Taken (2).mp4") and "Taken (2).mp4" not in ids())
     if not final:

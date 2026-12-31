@@ -500,6 +500,7 @@ ApplicationWindow {
         function add(t, i, a, f) { model.append({text: t, icon: i, action: a, uid: ++n}); fns[n] = f; if (model.count > 3) model.remove(0) }
         property int n: 0
         property var fns: ({})
+        Connections { target: T; function onArChanged() { model.clear() } } // الكلام القديم بلغته القديمة
         z: 7
         visible: !win.isMini
         LayoutMirroring.enabled: !T.ar // دايمًا بعيد عن القايمة الجانبية

@@ -255,6 +255,8 @@ final class English {
             "واقف", "Paused",
             "السابق", "Previous",
             "إيقاف", "Pause",
+            "مفعّل", "On",
+            "مقفول", "Off",
             "تشغيل", "Play",
             "التالي", "Next",
             "قفل", "Close",

@@ -94,8 +94,11 @@ class Panel {
         android.widget.Switch s = new android.widget.Switch(a);
         s.setChecked(on);
         s.setClickable(false);
-        ColorStateList track = new ColorStateList(new int[][]{{android.R.attr.state_checked}, {}}, new int[]{Ui.GREY, Ui.LEAD_LIGHT});
-        s.setThumbTintList(tint(0xFFFFFFFF));
+        s.setTextOn(L.t("مفعّل"));
+        s.setTextOff(L.t("مقفول"));
+        int[][] states = {{android.R.attr.state_checked}, {}};
+        ColorStateList track = new ColorStateList(states, new int[]{Ui.SILVER, Ui.LEAD_LIGHT});
+        s.setThumbTintList(new ColorStateList(states, new int[]{0xFFFFFFFF, Ui.GREY}));
         s.setTrackTintList(track);
         l.addView(s);
         l.setOnClickListener(v -> { s.toggle(); to.on(s.isChecked()); });
