@@ -44,8 +44,14 @@ final class GlyphDrawable extends Drawable {
         text.setTextAlign(Paint.Align.CENTER);
         text.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
         text.setTextSize(6.5f);
-        setAutoMirrored(glyph == BACK);
     }
+
+    /** سهم الرجوع بيبص ناحية بداية الواجهة. Drawable الأصلي بيتجاهل setAutoMirrored، فلازم نرد هنا. */
+    @Override
+    public boolean isAutoMirrored() { return glyph == BACK; }
+
+    @Override
+    public boolean onLayoutDirectionChanged(int direction) { return glyph == BACK; }
 
     static Bitmap bitmap(int glyph, int color, int px) {
         Bitmap b = Bitmap.createBitmap(px, px, Bitmap.Config.ARGB_8888);

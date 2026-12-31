@@ -14,8 +14,8 @@ android {
         applicationId = "com.owlvid.player"
         minSdk = 24
         targetSdk = 34
-        versionCode = 8
-        versionName = "2.2"
+        versionCode = 9
+        versionName = "2.2.1"
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64") }
         externalNativeBuild { cmake { arguments += listOf("-DOWL_LIBS=$engine", "-DANDROID_STL=none") } }
     }

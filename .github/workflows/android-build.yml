@@ -48,9 +48,9 @@ jobs:
       matrix:
         include:
           - { part: a, api: 34, old: downloads/OWLVID.apk, only: "upgrade opening library video_sheet clip snapshot mp3 about gallery" }
-          - { part: b, api: 34, only: "formats tracks next_episode" }
+          - { part: b, api: 34, old: previous/OWLVID-2.1.apk, only: "upgrade formats tracks next_episode" }
           - { part: c, api: 34, only: "player night sleep_timer notification lock_screen pip" }
-          - { part: d, api: 34, old: previous/OWLVID-2.1.apk, only: "upgrade files_ask files files_playing files_card" }
+          - { part: d, api: 34, old: previous/OWLVID-2.2.apk, only: "upgrade files_ask files files_playing files_card" }
           - { part: e, api: 30, only: "files files_playing files_card" }
           - { part: f, api: 29, old: downloads/OWLVID.apk, only: "upgrade files files_playing files_card" }
           - { part: g, api: 26, old: previous/OWLVID-2.0.apk, only: "upgrade files files_playing library" }

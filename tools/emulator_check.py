@@ -41,6 +41,17 @@ def shot(name, im=None):
     return im
 
 
+def arrow(im, way):
+    """The back arrow stands on one side of the screen and points out of it: which way does it point in the picture?"""
+    b = find("رجوع", exact=True, wait=3)
+    if not b: return check("the back arrow points %s" % way, False, "no arrow")
+    g = im.crop(b).convert("L").point(lambda v: 255 if v > 150 else 0); x = g.getbbox()
+    tall = lambda l, r: (lambda k: k[3] - k[1] if k else 0)(g.crop((l, 0, r, g.height)).getbbox())
+    w = (x[2] - x[0]) // 3; left, right = tall(x[0], x[0] + w), tall(x[2] - w, x[2])
+    side = "left" if (b[0] + b[2]) / 2 < im.width / 2 else "right"
+    check("the back arrow points %s" % way, side == way and (left > right * 2 if way == "left" else right > left * 2), "at the %s, head %d on the left and %d on the right" % (side, left, right))
+
+
 # ---------- the app in English ----------
 
 EN, LEFT, DATA = False, [], []
@@ -372,7 +383,7 @@ def library():
     sh("input swipe %d %d %d %d 250" % (w * x, h * .6, w * z, h * .6)); time.sleep(1.5); shot("07-series")
     check("sliding moves to the series", bool(find(SHOW)))
     check("episodes are counted", bool(find("4 حلقات", wait=2)))
-    press(SHOW, exact=True); time.sleep(1.5); shot("08-episodes")
+    press(SHOW, exact=True); time.sleep(1.5); arrow(shot("08-episodes"), "left" if EN else "right")
     e = [find("الحلقة %d" % n, exact=True) for n in (1, 2, 3, 10)]
     check("episodes in order", all(e) and [x[1] for x in e] == sorted(x[1] for x in e))
     b = find("الحلقة 2", exact=True)
@@ -434,7 +445,7 @@ def player():
     x, y = int(w * .85), int(h * .5)
     a = media()[1]
     subprocess.run(["adb", "shell", "input tap %d %d; input tap %d %d; input tap %d %d" % (x, y, x, y, x, y)]); shot("36-double-tap"); time.sleep(1.5)
-    pause(); shot("37-player")
+    pause(); arrow(shot("37-player"), "left")  # the player is laid out from the left in both
     b = find("حط علامة", exact=True)
     if b: tap(b); time.sleep(1.4)
     press("المزيد", exact=True); time.sleep(.8); shot("38-more")
@@ -565,7 +576,7 @@ def down(n=1):
 def settings():
     """Every setting on its page does what it says, and is still so after closing."""
     play(MOON, 9); sh("input keyevent 4"); time.sleep(3)
-    open_settings(); shot("140-settings"); down(); shot("141-settings"); down(); shot("142-settings"); down(); shot("143-settings")
+    open_settings(); arrow(shot("140-settings"), "right"); down(); shot("141-settings"); down(); shot("142-settings"); down(); shot("143-settings")
     check("the settings page", (SDK < 30 or bool(find("سلة المحذوفات", wait=2))) and bool(find("عن OWLVID", wait=1)))
     open_settings(); press("شكل الفيديوهات في المكتبة"); time.sleep(.6); shot("144-settings-view"); press("شبكة صور", exact=True)
     check("the page shows the new choice", bool(find("شبكة صور", wait=3, exact=True)) and setting("grid") == "true", str(setting("grid")))
@@ -600,7 +611,7 @@ def english():
     DATA = sorted(names, key=len, reverse=True)
     play(MOON, 5); pause(); sh("input keyevent 3"); time.sleep(1)
     sh("am start -n %s/.MainActivity" % PKG); time.sleep(3)
-    open_settings(); x = find("English", exact=True)[0]; a = find("رجوع", exact=True)[0]; press("English", exact=True); EN = True; time.sleep(1.5); shot("150-settings"); b = find("رجوع", exact=True)[0]
+    open_settings(); x = find("English", exact=True)[0]; a = find("رجوع", exact=True)[0]; press("English", exact=True); EN = True; time.sleep(1.5); arrow(shot("150-settings"), "left"); b = find("رجوع", exact=True)[0]
     check("the page changes at once and turns around", bool(find("الإعدادات", wait=3, exact=True)) and a > size()[0] // 2 > b, "back button at %s, then %s" % (a, b))
     down(); shot("151-settings"); down(); shot("152-settings"); down(); shot("153-settings"); back(); time.sleep(1.5); shot("154-library")
     check("and the library behind it", bool(find("المجلدات", wait=4, exact=True)) and bool(find("المزيد", exact=True, wait=2)))
@@ -625,7 +636,7 @@ def arabic_again():
     """The last one: no Arabic was left on the English screens, and going back is one tap."""
     global EN
     check("nothing of the app's own is left in Arabic", not LEFT, str(sorted(set(LEFT)))[:600])
-    open_settings(); press("العربية", exact=True); EN = False; time.sleep(1.2); shot("170-arabic-again")
+    open_settings(); press("العربية", exact=True); EN = False; time.sleep(1.2); arrow(shot("170-arabic-again"), "right")
     check("back to Arabic", bool(find("الإعدادات", wait=3, exact=True)) and setting("lang") == "ar"); home(); check("and it stays", bool(find("المجلدات", wait=5, exact=True)))
 
 
