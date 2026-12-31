@@ -1,0 +1,60 @@
+PASS  the old version has a list and a place to go back to
+PASS  installs over the version he has  (Serving...
+Performing Incremental Install
+Unknown command: install-incremental
+Performing Streamed Install
+Success
+)
+PASS  his things are still there  ([])
+PASS  the update does not ask for the videos again
+PASS  he can go on from where he stopped
+PASS  his list is there
+PASS  the app is still in Arabic after the update
+PASS  the version installed  (versionCode=9 versionName=2.2.1)
+PASS  there is a place to keep  ([('25', '10417')] uid=0(root) gid=0(root) groups=0(root),1004(input),1007(log) <?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <int name="tab" value="1" />
+    <string name="lists">[{&quot;id&quot;:1798725037492,&quot;name&quot;:&quot;قايمة 1&quot;,&quot;items)
+PASS  rename  (Moon night.mp4
+Moon night.srt
+المسلسل - الحلقة 1.mkv
+المسلسل - الحلقة 10.mkv
+المسلسل - الحلقة 2.mkv
+المسلسل - الحلقة 3.mkv
+)
+PASS  its subtitles are renamed with it
+PASS  the place is kept after renaming  (25 10417 [('25', '10417')])
+PASS  the playlist follows the new name  ([{&quot;id&quot;:1798725037492,&quot;name&quot;:&quot;قايمة 1&quot;,&quot;items&quot;:[{&quot;id&quot;:25,&quot;uri&quot;:&quot;content:\/\/media\/external\/video\/media\/25&quot;,&quot;name&quot;:&quot;Moon night.mp4&quot;,&quot;folder&quot;:&quot;أفلام&quot;,&quot;dur&quot;:96023,&quot;size&quot;:)
+PASS  a taken name is refused
+PASS  move to a new folder, subtitles too
+PASS  the place is kept after moving
+PASS  undo brings it back  (/sdcard/Movies/Trips:
+
+/storage/emulated/0/Movies/أفلام/:
+Moon night.mp4
+Moon night.srt
+Taken.mp4
+المسلسل - الحلقة 1.mkv
+المسلسل - الحلقة 10.mkv
+المسلسل - الحلقة 2.mkv
+المسلسل - الحلقة 3.mkv
+)
+PASS  two are picked
+PASS  copy several
+PASS  a copy never replaces a file  (Moon night.mp4
+Moon night.srt
+Taken (2).mp4
+Taken.mp4
+)
+PASS  deleting says what happens
+PASS  delete
+PASS  goes on after renaming  (state 3 movement 2.52)
+PASS  the player shows the new name
+PASS  goes on after moving  (state 3 movement 0.54)
+PASS  deleting it closes the player  (mResumedActivity: ActivityRecord{7fee718 u0 com.android.launcher3/.Launcher t2} ResumedActivity:ActivityRecord{7fee718 u)
+PASS  a memory card in the emulator  ( private mounted null
+public:253,80 mounted 0000-0000
+emulated mounted null
+)
+PASS  the card is not offered where Android forbids it
+PASS  no crash

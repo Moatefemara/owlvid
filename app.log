@@ -1,0 +1,1713 @@
+12-31 13:48:39.453 I/apexd   ( 1696): Found /system/apex/com.android.runtime.debug
+12-31 13:48:39.456 I/apexd   ( 1696): Skipping activation of /system/apex/com.android.runtime.debug same package with higher version 1 is already active
+12-31 13:48:40.453 D/AndroidRuntime( 1720): >>>>>> START com.android.internal.os.ZygoteInit uid 0 <<<<<<
+12-31 13:48:40.477 I/RenderEngine( 1766): extensions: GL_EXT_debug_marker GL_EXT_robustness GL_OES_EGL_sync GL_OES_EGL_image GL_OES_EGL_image_external GL_OES_depth24 GL_OES_depth32 GL_OES_element_index_uint GL_OES_texture_float GL_OES_texture_float_linear GL_OES_compressed_paletted_texture GL_OES_compressed_ETC1_RGB8_texture GL_OES_depth_texture GL_OES_texture_half_float GL_OES_texture_half_float_linear GL_OES_packed_depth_stencil GL_OES_vertex_half_float GL_OES_standard_derivatives GL_OES_texture_npot GL_OES_rgb8_rgba8 GL_EXT_color_buffer_float GL_EXT_color_buffer_half_float GL_EXT_texture_format_BGRA8888 GL_APPLE_texture_format_BGRA8888 ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data AN
+12-31 13:48:40.581 I/AndroidRuntime( 1720): Using default boot image
+12-31 13:48:40.581 I/AndroidRuntime( 1720): Leaving lock profiling enabled
+12-31 13:48:40.598 I/zygote64( 1720): option[43]=--generate-mini-debug-info
+12-31 13:48:40.598 I/zygote64( 1720): option[45]=-Xfingerprint:Android/sdk_phone_x86_64/generic_x86_64:10/QSR1.210820.001/7663313:userdebug/test-keys
+12-31 13:48:40.633 D/AndroidRuntime( 1721): >>>>>> START com.android.internal.os.ZygoteInit uid 0 <<<<<<
+12-31 13:48:40.711 I/AndroidRuntime( 1721): Using default boot image
+12-31 13:48:40.711 I/AndroidRuntime( 1721): Leaving lock profiling enabled
+12-31 13:48:40.717 I/zygote  ( 1721): option[43]=--generate-mini-debug-info
+12-31 13:48:40.717 I/zygote  ( 1721): option[45]=-Xfingerprint:Android/sdk_phone_x86_64/generic_x86_64:10/QSR1.210820.001/7663313:userdebug/test-keys
+12-31 13:48:40.840 I/AudioFlinger( 1752): Using default 3000 mSec as standby time.
+12-31 13:48:40.878 I/AudioFlinger( 1752): loadHwModule() Loaded primary audio interface, handle 10
+12-31 13:48:40.878 I/AudioFlinger( 1752): openOutput() this 0x72b240e3d600, module 10 Device 0x2, SamplingRate 44100, Format 0x000001, Channels 0x3, flags 0x2
+12-31 13:48:40.880 W/AudioFlinger( 1752): HAL output buffer size is 661 frames but AudioMixer requires multiples of 16 frames
+12-31 13:48:40.880 I/AudioFlinger( 1752): HAL output buffer size 661 frames, normal sink buffer size 1056 frames
+12-31 13:48:40.891 I/AudioFlinger( 1752): Using module 10 as the primary audio interface
+12-31 13:48:40.900 I/AudioFlinger( 1752): AudioFlinger's thread 0x72b240edb700 tid=1939 ready to run
+12-31 13:48:40.900 W/AudioFlinger( 1752): no wake lock to update, system not ready yet
+12-31 13:48:40.902 W/AudioFlinger( 1752): no wake lock to update, system not ready yet
+12-31 13:48:40.903 W/AudioFlinger( 1752): moveEffects() bad srcOutput 0
+12-31 13:48:40.914 I/AudioFlinger( 1752): AudioFlinger's thread 0x72b23c192500 tid=1941 ready to run
+12-31 13:48:40.914 W/AudioFlinger( 1752): no wake lock to update, system not ready yet
+12-31 13:48:40.915 W/AudioFlinger( 1752): no wake lock to update, system not ready yet
+12-31 13:48:40.917 I/AudioFlinger( 1752): loadHwModule() Loaded r_submix audio interface, handle 18
+12-31 13:48:40.918 I/AudioFlinger( 1752): AudioFlinger's thread 0x72b23c192a40 tid=1943 ready to run
+12-31 13:48:40.919 W/AudioFlinger( 1752): no wake lock to update, system not ready yet
+12-31 13:48:40.921 W/AudioFlinger( 1752): no wake lock to update, system not ready yet
+12-31 13:48:42.223 W/android.os.Debug( 1976): failed to get memory consumption info: -1
+12-31 13:48:43.619 I/dex2oat ( 2070): /apex/com.android.runtime/bin/dex2oat --input-vdex-fd=-1 --output-vdex-fd=10 --resolve-startup-const-strings=true --max-image-block-size=524288 --compiler-filter=quicken --classpath-dir=/system/product/app/ModuleMetadata --class-loader-context=PCL[]{PCL[/system/framework/android.hidl.manager-V1.0-java.jar]{PCL[/system/framework/android.hidl.base-V1.0-java.jar]}#PCL[/system/framework/android.hidl.base-V1.0-java.jar]} --generate-mini-debug-info --compact-dex-level=none --compilation-reason=first-boot
+12-31 13:48:44.046 E/SupplicantStaIfaceHal( 1976): Can't call setDebugParams, ISupplicant is null
+12-31 13:48:44.125 W/AudioFlinger( 1752): no wake lock to update, system not ready yet
+12-31 13:48:44.152 D/AudioFlinger( 1752): isLowRamDevice:false totalMemory:4132401152 mClientSharedHeapSize:16777216
+12-31 13:48:44.230 D/AutofillManagerService( 1976): setLogLevelFromSettings(): level=2, debug=true, verbose=false
+12-31 13:48:44.788 I/AudioFlinger( 1752): systemReady
+12-31 13:48:45.426 I/AndroidRuntime( 2272): VM exiting with result code 0, cleanup skipped.
+12-31 13:48:45.434 I/AndroidRuntime( 2258): VM exiting with result code 0, cleanup skipped.
+12-31 13:48:45.610 I/GnssHAL_GnssInterface( 1738): getExtensionGnssDebug: GnssDebug interface not implemented by HAL
+12-31 13:48:45.897 W/android.os.Debug( 1976): failed to get memory consumption info: -1
+12-31 13:48:46.421 E/SupplicantStaIfaceHal( 1976): ISupplicantStaIface.setPowerSave failed: {.code = FAILURE_UNKNOWN, .debugMessage = }
+12-31 13:48:48.883 W/android.os.Debug( 1976): failed to get memory consumption info: -1
+12-31 13:48:48.887 W/android.os.Debug( 1976): failed to get memory consumption info: -1
+12-31 13:48:48.887 W/android.os.Debug( 1976): failed to get memory consumption info: -1
+12-31 13:48:48.887 W/android.os.Debug( 1976): failed to get memory consumption info: -1
+12-31 13:48:48.888 W/android.os.Debug( 1976): failed to get memory consumption info: -1
+12-31 13:48:48.889 W/android.os.Debug( 1976): failed to get memory consumption info: -1
+12-31 13:48:48.889 W/android.os.Debug( 1976): failed to get memory consumption info: -1
+12-31 13:48:48.889 W/android.os.Debug( 1976): failed to get memory consumption info: -1
+12-31 13:48:48.889 W/android.os.Debug( 1976): failed to get memory consumption info: -1
+12-31 13:48:48.894 W/android.os.Debug( 1976): failed to get memory consumption info: -1
+12-31 13:48:48.894 W/android.os.Debug( 1976): failed to get memory consumption info: -1
+12-31 13:48:48.894 W/android.os.Debug( 1976): failed to get memory consumption info: -1
+12-31 13:48:48.894 W/android.os.Debug( 1976): failed to get memory consumption info: -1
+12-31 13:48:48.896 W/android.os.Debug( 1976): failed to get memory consumption info: -1
+12-31 13:48:48.916 W/android.os.Debug( 1976): failed to get memory consumption info: -1
+12-31 13:48:48.916 W/android.os.Debug( 1976): failed to get memory consumption info: -1
+12-31 13:48:48.916 W/android.os.Debug( 1976): failed to get memory consumption info: -1
+12-31 13:48:48.918 W/android.os.Debug( 1976): failed to get memory consumption info: -1
+12-31 13:48:48.919 W/android.os.Debug( 1976): failed to get memory consumption info: -1
+12-31 13:48:48.919 W/android.os.Debug( 1976): failed to get memory consumption info: -1
+12-31 13:48:48.920 W/android.os.Debug( 1976): failed to get memory consumption info: -1
+12-31 13:48:48.923 W/android.os.Debug( 1976): failed to get memory consumption info: -1
+12-31 13:48:48.923 W/android.os.Debug( 1976): failed to get memory consumption info: -1
+12-31 13:48:48.923 W/android.os.Debug( 1976): failed to get memory consumption info: -1
+12-31 13:48:48.924 W/android.os.Debug( 1976): failed to get memory consumption info: -1
+12-31 13:48:48.950 D/TelephonyDebugService( 2385): TelephonyDebugService()
+12-31 13:48:48.950 W/android.os.Debug( 1976): failed to get memory consumption info: -1
+12-31 13:48:48.950 W/android.os.Debug( 1976): failed to get memory consumption info: -1
+12-31 13:48:48.950 W/android.os.Debug( 1976): failed to get memory consumption info: -1
+12-31 13:48:48.950 D/CarrierConfigLoader( 2385): Build fingerprint changed. old: null new: Android/sdk_phone_x86_64/generic_x86_64:10/QSR1.210820.001/7663313:userdebug/test-keys
+12-31 13:48:48.952 W/android.os.Debug( 1976): failed to get memory consumption info: -1
+12-31 13:48:48.952 W/android.os.Debug( 1976): failed to get memory consumption info: -1
+12-31 13:48:48.952 W/android.os.Debug( 1976): failed to get memory consumption info: -1
+12-31 13:48:48.953 W/android.os.Debug( 1976): failed to get memory consumption info: -1
+12-31 13:48:48.953 W/android.os.Debug( 1976): failed to get memory consumption info: -1
+12-31 13:48:48.953 W/android.os.Debug( 1976): failed to get memory consumption info: -1
+12-31 13:48:48.953 W/android.os.Debug( 1976): failed to get memory consumption info: -1
+12-31 13:48:48.953 W/android.os.Debug( 1976): failed to get memory consumption info: -1
+12-31 13:48:48.953 W/android.os.Debug( 1976): failed to get memory consumption info: -1
+12-31 13:48:48.954 W/android.os.Debug( 1976): failed to get memory consumption info: -1
+12-31 13:48:48.954 W/android.os.Debug( 1976): failed to get memory consumption info: -1
+12-31 13:48:48.954 W/android.os.Debug( 1976): failed to get memory consumption info: -1
+12-31 13:48:48.955 W/android.os.Debug( 1976): failed to get memory consumption info: -1
+12-31 13:48:48.963 W/android.os.Debug( 1976): failed to get memory consumption info: -1
+12-31 13:48:48.963 W/android.os.Debug( 1976): failed to get memory consumption info: -1
+12-31 13:48:48.963 W/android.os.Debug( 1976): failed to get memory consumption info: -1
+12-31 13:48:48.964 W/android.os.Debug( 1976): failed to get memory consumption info: -1
+12-31 13:48:48.964 W/android.os.Debug( 1976): failed to get memory consumption info: -1
+12-31 13:48:48.964 W/android.os.Debug( 1976): failed to get memory consumption info: -1
+12-31 13:48:48.964 W/android.os.Debug( 1976): failed to get memory consumption info: -1
+12-31 13:48:48.993 W/android.os.Debug( 1976): failed to get memory consumption info: -1
+12-31 13:48:48.994 W/android.os.Debug( 1976): failed to get memory consumption info: -1
+12-31 13:48:48.994 W/android.os.Debug( 1976): failed to get memory consumption info: -1
+12-31 13:48:48.995 W/android.os.Debug( 1976): failed to get memory consumption info: -1
+12-31 13:48:48.995 W/android.os.Debug( 1976): failed to get memory consumption info: -1
+12-31 13:48:48.995 W/android.os.Debug( 1976): failed to get memory consumption info: -1
+12-31 13:48:48.998 W/android.os.Debug( 1976): failed to get memory consumption info: -1
+12-31 13:48:48.999 W/android.os.Debug( 1976): failed to get memory consumption info: -1
+12-31 13:48:49.000 W/android.os.Debug( 1976): failed to get memory consumption info: -1
+12-31 13:48:49.003 W/android.os.Debug( 1976): failed to get memory consumption info: -1
+12-31 13:48:49.003 W/android.os.Debug( 1976): failed to get memory consumption info: -1
+12-31 13:48:49.003 W/android.os.Debug( 1976): failed to get memory consumption info: -1
+12-31 13:48:49.004 W/android.os.Debug( 1976): failed to get memory consumption info: -1
+12-31 13:48:49.004 W/android.os.Debug( 1976): failed to get memory consumption info: -1
+12-31 13:48:49.004 W/android.os.Debug( 1976): failed to get memory consumption info: -1
+12-31 13:48:49.004 W/android.os.Debug( 1976): failed to get memory consumption info: -1
+12-31 13:48:49.005 W/android.os.Debug( 1976): failed to get memory consumption info: -1
+12-31 13:48:49.005 W/android.os.Debug( 1976): failed to get memory consumption info: -1
+12-31 13:48:49.005 W/android.os.Debug( 1976): failed to get memory consumption info: -1
+12-31 13:48:49.005 W/android.os.Debug( 1976): failed to get memory consumption info: -1
+12-31 13:48:49.005 W/android.os.Debug( 1976): failed to get memory consumption info: -1
+12-31 13:48:49.005 W/android.os.Debug( 1976): failed to get memory consumption info: -1
+12-31 13:48:49.006 W/android.os.Debug( 1976): failed to get memory consumption info: -1
+12-31 13:48:49.006 W/android.os.Debug( 1976): failed to get memory consumption info: -1
+12-31 13:48:49.008 W/android.os.Debug( 1976): failed to get memory consumption info: -1
+12-31 13:48:49.010 W/android.os.Debug( 1976): failed to get memory consumption info: -1
+12-31 13:48:49.014 W/android.os.Debug( 1976): failed to get memory consumption info: -1
+12-31 13:48:49.016 W/android.os.Debug( 1976): failed to get memory consumption info: -1
+12-31 13:48:49.017 W/android.os.Debug( 1976): failed to get memory consumption info: -1
+12-31 13:48:49.019 W/android.os.Debug( 1976): failed to get memory consumption info: -1
+12-31 13:48:49.022 W/android.os.Debug( 1976): failed to get memory consumption info: -1
+12-31 13:48:49.031 W/android.os.Debug( 1976): failed to get memory consumption info: -1
+12-31 13:48:49.038 W/android.os.Debug( 1976): failed to get memory consumption info: -1
+12-31 13:48:53.081 E/SupplicantStaIfaceHal( 1976): ISupplicantStaIface.setPowerSave failed: {.code = FAILURE_UNKNOWN, .debugMessage = }
+12-31 13:48:53.471 E/SupplicantStaIfaceHal( 1976): ISupplicantStaIface.setPowerSave failed: {.code = FAILURE_UNKNOWN, .debugMessage = }
+12-31 13:49:01.878 D/AndroidRuntime( 3612): >>>>>> START com.android.internal.os.ZygoteInit uid 0 <<<<<<
+12-31 13:49:01.880 I/AndroidRuntime( 3612): Using default boot image
+12-31 13:49:01.880 I/AndroidRuntime( 3612): Leaving lock profiling enabled
+12-31 13:49:01.881 I/zygote64( 3612): option[43]=--generate-mini-debug-info
+12-31 13:49:01.881 I/zygote64( 3612): option[45]=-Xfingerprint:Android/sdk_phone_x86_64/generic_x86_64:10/QSR1.210820.001/7663313:userdebug/test-keys
+12-31 13:49:01.927 I/RenderEngine( 3611): extensions: GL_EXT_debug_marker GL_EXT_robustness GL_OES_EGL_sync GL_OES_EGL_image GL_OES_EGL_image_external GL_OES_depth24 GL_OES_depth32 GL_OES_element_index_uint GL_OES_texture_float GL_OES_texture_float_linear GL_OES_compressed_paletted_texture GL_OES_compressed_ETC1_RGB8_texture GL_OES_depth_texture GL_OES_texture_half_float GL_OES_texture_half_float_linear GL_OES_packed_depth_stencil GL_OES_vertex_half_float GL_OES_standard_derivatives GL_OES_texture_npot GL_OES_rgb8_rgba8 GL_EXT_color_buffer_float GL_EXT_color_buffer_half_float GL_EXT_texture_format_BGRA8888 GL_APPLE_texture_format_BGRA8888 ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data AN
+12-31 13:49:01.932 D/AndroidRuntime( 3613): >>>>>> START com.android.internal.os.ZygoteInit uid 0 <<<<<<
+12-31 13:49:01.934 I/AndroidRuntime( 3613): Using default boot image
+12-31 13:49:01.934 I/AndroidRuntime( 3613): Leaving lock profiling enabled
+12-31 13:49:01.935 I/zygote  ( 3613): option[43]=--generate-mini-debug-info
+12-31 13:49:01.935 I/zygote  ( 3613): option[45]=-Xfingerprint:Android/sdk_phone_x86_64/generic_x86_64:10/QSR1.210820.001/7663313:userdebug/test-keys
+12-31 13:49:02.437 E/AndroidRuntime( 3636): *** FATAL EXCEPTION IN SYSTEM PROCESS: main
+12-31 13:49:02.437 E/AndroidRuntime( 3636): DeadSystemException: The system died; earlier logs will point to the root cause
+12-31 13:49:02.810 I/AudioFlinger( 3673): Using default 3000 mSec as standby time.
+12-31 13:49:02.815 I/AudioFlinger( 3673): loadHwModule() Loaded primary audio interface, handle 10
+12-31 13:49:02.815 I/AudioFlinger( 3673): openOutput() this 0x711380508600, module 10 Device 0x2, SamplingRate 44100, Format 0x000001, Channels 0x3, flags 0x2
+12-31 13:49:02.816 W/AudioFlinger( 3673): HAL output buffer size is 661 frames but AudioMixer requires multiples of 16 frames
+12-31 13:49:02.816 I/AudioFlinger( 3673): HAL output buffer size 661 frames, normal sink buffer size 1056 frames
+12-31 13:49:02.817 I/AudioFlinger( 3673): Using module 10 as the primary audio interface
+12-31 13:49:02.818 I/AudioFlinger( 3673): AudioFlinger's thread 0x7113805a1e40 tid=3694 ready to run
+12-31 13:49:02.818 W/AudioFlinger( 3673): no wake lock to update, system not ready yet
+12-31 13:49:02.820 W/AudioFlinger( 3673): no wake lock to update, system not ready yet
+12-31 13:49:02.826 W/AudioFlinger( 3673): moveEffects() bad srcOutput 0
+12-31 13:49:02.833 I/AudioFlinger( 3673): AudioFlinger's thread 0x71137b895900 tid=3696 ready to run
+12-31 13:49:02.833 W/AudioFlinger( 3673): no wake lock to update, system not ready yet
+12-31 13:49:02.834 W/AudioFlinger( 3673): no wake lock to update, system not ready yet
+12-31 13:49:02.835 I/AudioFlinger( 3673): loadHwModule() Loaded r_submix audio interface, handle 18
+12-31 13:49:02.836 I/AudioFlinger( 3673): AudioFlinger's thread 0x71137b8959c0 tid=3699 ready to run
+12-31 13:49:02.836 W/AudioFlinger( 3673): no wake lock to update, system not ready yet
+12-31 13:49:02.837 W/AudioFlinger( 3673): no wake lock to update, system not ready yet
+12-31 13:49:02.929 F/libc    ( 3611): Fatal signal 6 (SIGABRT), code -1 (SI_QUEUE) in tid 3611 (surfaceflinger), pid 3611 (surfaceflinger)
+12-31 13:49:02.937 I/crash_dump64( 3703): obtaining output fd from tombstoned, type: kDebuggerdTombstone
+12-31 13:49:02.939 F/DEBUG   ( 3703): *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+12-31 13:49:02.939 F/DEBUG   ( 3703): Build fingerprint: 'Android/sdk_phone_x86_64/generic_x86_64:10/QSR1.210820.001/7663313:userdebug/test-keys'
+12-31 13:49:02.939 F/DEBUG   ( 3703): Revision: '0'
+12-31 13:49:02.939 F/DEBUG   ( 3703): ABI: 'x86_64'
+12-31 13:49:02.939 F/DEBUG   ( 3703): Timestamp: 2026-12-31 13:49:02+0000
+12-31 13:49:02.939 F/DEBUG   ( 3703): pid: 3611, tid: 3611, name: surfaceflinger  >>> /system/bin/surfaceflinger <<<
+12-31 13:49:02.939 F/DEBUG   ( 3703): uid: 1000
+12-31 13:49:02.939 F/DEBUG   ( 3703): signal 6 (SIGABRT), code -1 (SI_QUEUE), fault addr --------
+12-31 13:49:02.940 F/DEBUG   ( 3703): Abort message: 'failed to create composer client'
+12-31 13:49:02.940 F/DEBUG   ( 3703):     rax 0000000000000000  rbx 0000000000000e1b  rcx 00007d6f7671b3f8  rdx 0000000000000006
+12-31 13:49:02.940 F/DEBUG   ( 3703):     r8  00007d6f781de3c0  r9  0000000000000000  r10 00007fff861e7a90  r11 0000000000000246
+12-31 13:49:02.940 F/DEBUG   ( 3703):     r12 00007d6f781de3c0  r13 0000000000000000  r14 00007fff861e7b18  r15 0000000000000e1b
+12-31 13:49:02.940 F/DEBUG   ( 3703):     rdi 0000000000000e1b  rsi 0000000000000e1b
+12-31 13:49:02.940 F/DEBUG   ( 3703):     rbp 00007fff861e8200  rsp 00007fff861e7a88  rip 00007d6f7671b3f8
+12-31 13:49:02.946 F/DEBUG   ( 3703): 
+12-31 13:49:02.946 F/DEBUG   ( 3703): backtrace:
+12-31 13:49:02.946 F/DEBUG   ( 3703):       #00 pc 00000000000943f8  /apex/com.android.runtime/lib64/bionic/libc.so (syscall+24) (BuildId: b5c6019a3b4ea61b5e9a2f56319b584e)
+12-31 13:49:02.946 F/DEBUG   ( 3703):       #01 pc 0000000000097146  /apex/com.android.runtime/lib64/bionic/libc.so (abort+182) (BuildId: b5c6019a3b4ea61b5e9a2f56319b584e)
+12-31 13:49:02.946 F/DEBUG   ( 3703):       #02 pc 0000000000008790  /system/lib64/liblog.so (__android_log_assert+384) (BuildId: abf7dd965db188dfd23cf87c0d4cf7b7)
+12-31 13:49:02.946 F/DEBUG   ( 3703):       #03 pc 000000000009ac93  /system/lib64/libsurfaceflinger.so (android::Hwc2::impl::Composer::Composer(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&)+1187) (BuildId: ad4f3ab3d74b01523ac0cb9755ee3162)
+12-31 13:49:02.946 F/DEBUG   ( 3703):       #04 pc 0000000000133e44  /system/lib64/libsurfaceflinger.so (_ZZN7android14surfaceflinger20createSurfaceFlingerEvEN7Factory16createHWComposerERKNSt3__112basic_stringIcNS2_11char_traitsIcEENS2_9allocatorIcEEEE$f8e1ddd5c1a01af33e02be699775c0a6+52) (BuildId: ad4f3ab3d74b01523ac0cb9755ee3162)
+12-31 13:49:02.946 F/DEBUG   ( 3703):       #05 pc 00000000000ea34f  /system/lib64/libsurfaceflinger.so (android::SurfaceFlinger::init()+1439) (BuildId: ad4f3ab3d74b01523ac0cb9755ee3162)
+12-31 13:49:02.946 F/DEBUG   ( 3703):       #06 pc 00000000000031d9  /system/bin/surfaceflinger (main+377) (BuildId: 4e6c2550f1649fd903970809a4ec8e3e)
+12-31 13:49:02.946 F/DEBUG   ( 3703):       #07 pc 000000000008a985  /apex/com.android.runtime/lib64/bionic/libc.so (__libc_init+117) (BuildId: b5c6019a3b4ea61b5e9a2f56319b584e)
+12-31 13:49:06.893 I/RenderEngine( 3713): extensions: GL_EXT_debug_marker GL_EXT_robustness GL_OES_EGL_sync GL_OES_EGL_image GL_OES_EGL_image_external GL_OES_depth24 GL_OES_depth32 GL_OES_element_index_uint GL_OES_texture_float GL_OES_texture_float_linear GL_OES_compressed_paletted_texture GL_OES_compressed_ETC1_RGB8_texture GL_OES_depth_texture GL_OES_texture_half_float GL_OES_texture_half_float_linear GL_OES_packed_depth_stencil GL_OES_vertex_half_float GL_OES_standard_derivatives GL_OES_texture_npot GL_OES_rgb8_rgba8 GL_EXT_color_buffer_float GL_EXT_color_buffer_half_float GL_EXT_texture_format_BGRA8888 GL_APPLE_texture_format_BGRA8888 ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data AN
+12-31 13:49:06.907 D/AndroidRuntime( 3714): >>>>>> START com.android.internal.os.ZygoteInit uid 0 <<<<<<
+12-31 13:49:06.910 I/AndroidRuntime( 3714): Using default boot image
+12-31 13:49:06.911 I/AndroidRuntime( 3714): Leaving lock profiling enabled
+12-31 13:49:06.912 I/zygote64( 3714): option[43]=--generate-mini-debug-info
+12-31 13:49:06.912 I/zygote64( 3714): option[45]=-Xfingerprint:Android/sdk_phone_x86_64/generic_x86_64:10/QSR1.210820.001/7663313:userdebug/test-keys
+12-31 13:49:06.923 D/AndroidRuntime( 3715): >>>>>> START com.android.internal.os.ZygoteInit uid 0 <<<<<<
+12-31 13:49:06.925 I/AndroidRuntime( 3715): Using default boot image
+12-31 13:49:06.925 I/AndroidRuntime( 3715): Leaving lock profiling enabled
+12-31 13:49:06.927 I/zygote  ( 3715): option[43]=--generate-mini-debug-info
+12-31 13:49:06.927 I/zygote  ( 3715): option[45]=-Xfingerprint:Android/sdk_phone_x86_64/generic_x86_64:10/QSR1.210820.001/7663313:userdebug/test-keys
+12-31 13:49:07.544 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:08.318 E/SupplicantStaIfaceHal( 3741): Can't call setDebugParams, ISupplicant is null
+12-31 13:49:08.363 W/AudioFlinger( 3673): no wake lock to update, system not ready yet
+12-31 13:49:08.379 D/AudioFlinger( 3673): isLowRamDevice:false totalMemory:4132401152 mClientSharedHeapSize:16777216
+12-31 13:49:08.429 D/AutofillManagerService( 3741): setLogLevelFromSettings(): level=2, debug=true, verbose=false
+12-31 13:49:08.576 I/AudioFlinger( 3673): systemReady
+12-31 13:49:08.638 I/AndroidRuntime( 3920): VM exiting with result code 0, cleanup skipped.
+12-31 13:49:08.669 I/AndroidRuntime( 3947): VM exiting with result code 0, cleanup skipped.
+12-31 13:49:08.690 I/GnssHAL_GnssInterface( 1738): getExtensionGnssDebug: GnssDebug interface not implemented by HAL
+12-31 13:49:09.316 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:09.332 E/SupplicantStaIfaceHal( 3741): ISupplicantStaIface.setPowerSave failed: {.code = FAILURE_UNKNOWN, .debugMessage = }
+12-31 13:49:09.784 D/TelephonyDebugService( 4140): TelephonyDebugService()
+12-31 13:49:10.106 W/WindowManager( 3741): 	at com.android.server.wm.DisplayPolicy.layoutWindowLw(DisplayPolicy.java:2325)
+12-31 13:49:12.872 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:12.874 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:12.874 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:12.874 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:12.874 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:12.874 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:12.881 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:12.886 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:12.886 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:12.917 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:12.917 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:12.917 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:12.917 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:12.918 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:12.918 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:12.918 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:12.981 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:12.981 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:12.982 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:12.982 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:12.982 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:12.982 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:12.991 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:13.028 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:13.028 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:13.029 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:13.029 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:13.029 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:13.029 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:13.029 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:13.038 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:13.165 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:13.248 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:13.248 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:13.250 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:13.250 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:13.250 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:13.250 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:13.250 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:13.251 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:13.251 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:13.251 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:13.252 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:13.252 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:13.252 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:13.252 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:13.252 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:13.293 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:13.293 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:13.293 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:13.293 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:13.294 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:13.294 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:13.295 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:13.295 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:13.297 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:13.297 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:13.297 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:13.298 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:13.298 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:13.298 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:13.302 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:13.302 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:13.303 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:13.309 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:13.310 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:13.310 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:13.310 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:13.311 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:13.311 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:13.312 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:13.314 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:13.316 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:13.316 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:13.363 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:13.365 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:13.367 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:13.369 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:13.372 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:13.374 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:13.375 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:13.379 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:13.380 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:13.435 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:17.474 E/SupplicantStaIfaceHal( 3741): ISupplicantStaIface.setPowerSave failed: {.code = FAILURE_UNKNOWN, .debugMessage = }
+12-31 13:49:17.981 E/SupplicantStaIfaceHal( 3741): ISupplicantStaIface.setPowerSave failed: {.code = FAILURE_UNKNOWN, .debugMessage = }
+12-31 13:49:24.677 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:25.073 I/AndroidRuntime( 5099): Using default boot image
+12-31 13:49:25.073 I/AndroidRuntime( 5099): Leaving lock profiling enabled
+12-31 13:49:25.123 D/AndroidRuntime( 5099): Calling main entry com.android.commands.svc.Svc
+12-31 13:49:25.191 I/AndroidRuntime( 5113): Using default boot image
+12-31 13:49:25.191 I/AndroidRuntime( 5113): Leaving lock profiling enabled
+12-31 13:49:25.241 D/AndroidRuntime( 5113): Calling main entry com.android.commands.input.Input
+12-31 13:49:32.599 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:34.722 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:34.724 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:34.725 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:38.212 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:38.214 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:38.217 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:38.219 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:39.268 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:39.270 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:39.271 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:40.057 I/AndroidRuntime( 5386): Using default boot image
+12-31 13:49:40.057 I/AndroidRuntime( 5386): Leaving lock profiling enabled
+12-31 13:49:40.111 D/AndroidRuntime( 5386): Calling main entry com.android.commands.content.Content
+12-31 13:49:40.116 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:40.117 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:40.121 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:40.122 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:40.123 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:40.125 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:40.126 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:40.127 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:40.129 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:40.191 I/AndroidRuntime( 5400): Using default boot image
+12-31 13:49:40.191 I/AndroidRuntime( 5400): Leaving lock profiling enabled
+12-31 13:49:40.238 D/AndroidRuntime( 5400): Calling main entry com.android.commands.content.Content
+12-31 13:49:45.537 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:45.543 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:45.544 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:45.545 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:45.547 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:45.548 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:49:50.863 I/AndroidRuntime( 5566): Using default boot image
+12-31 13:49:50.863 I/AndroidRuntime( 5566): Leaving lock profiling enabled
+12-31 13:49:50.910 D/AndroidRuntime( 5566): Calling main entry com.android.commands.content.Content
+12-31 13:49:50.994 I/AndroidRuntime( 5580): Using default boot image
+12-31 13:49:50.994 I/AndroidRuntime( 5580): Leaving lock profiling enabled
+12-31 13:49:51.042 D/AndroidRuntime( 5580): Calling main entry com.android.commands.content.Content
+12-31 13:50:01.655 I/AndroidRuntime( 5744): Using default boot image
+12-31 13:50:01.655 I/AndroidRuntime( 5744): Leaving lock profiling enabled
+12-31 13:50:01.705 D/AndroidRuntime( 5744): Calling main entry com.android.commands.content.Content
+12-31 13:50:01.709 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:50:01.712 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:50:01.718 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:50:01.719 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:50:01.721 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:50:01.723 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:50:01.725 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:50:01.726 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:50:01.727 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:50:01.730 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:50:01.733 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:50:01.734 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:50:01.735 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:50:01.737 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:50:01.738 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:50:01.787 I/AndroidRuntime( 5758): Using default boot image
+12-31 13:50:01.787 I/AndroidRuntime( 5758): Leaving lock profiling enabled
+12-31 13:50:01.835 D/AndroidRuntime( 5758): Calling main entry com.android.commands.content.Content
+12-31 13:50:12.438 I/AndroidRuntime( 5922): Using default boot image
+12-31 13:50:12.438 I/AndroidRuntime( 5922): Leaving lock profiling enabled
+12-31 13:50:12.484 D/AndroidRuntime( 5922): Calling main entry com.android.commands.content.Content
+12-31 13:50:12.488 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:50:12.489 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:50:12.562 I/AndroidRuntime( 5936): Using default boot image
+12-31 13:50:12.562 I/AndroidRuntime( 5936): Leaving lock profiling enabled
+12-31 13:50:12.608 D/AndroidRuntime( 5936): Calling main entry com.android.commands.content.Content
+12-31 13:50:12.692 I/AndroidRuntime( 5950): Using default boot image
+12-31 13:50:12.692 I/AndroidRuntime( 5950): Leaving lock profiling enabled
+12-31 13:50:12.740 D/AndroidRuntime( 5950): Calling main entry com.android.commands.content.Content
+12-31 13:50:12.855 I/PackageManager.DexOptimizer( 3741): Running dexopt (dexoptNeeded=1) on: /data/app/com.owlvid.player-edDD6E4no2sFtOvBra7ThA==/base.apk pkg=com.owlvid.player isa=x86_64 dexoptFlags=boot_complete,profile_guided,public,enable_hidden_api_checks targetFilter=speed-profile oatDir=/data/app/com.owlvid.player-edDD6E4no2sFtOvBra7ThA==/oat classLoaderContext=PCL[]
+12-31 13:50:12.855 V/installd( 1810): DexInv: --- BEGIN '/data/app/com.owlvid.player-edDD6E4no2sFtOvBra7ThA==/base.apk' ---
+12-31 13:50:12.863 I/dex2oat ( 5976): /apex/com.android.runtime/bin/dex2oat --input-vdex-fd=-1 --output-vdex-fd=10 --resolve-startup-const-strings=true --max-image-block-size=524288 --compiler-filter=speed-profile --classpath-dir=/data/app/com.owlvid.player-edDD6E4no2sFtOvBra7ThA== --class-loader-context=PCL[] --generate-mini-debug-info --compact-dex-level=none --compilation-reason=install
+12-31 13:50:13.011 V/installd( 1810): DexInv: --- END '/data/app/com.owlvid.player-edDD6E4no2sFtOvBra7ThA==/base.apk' (success) ---
+12-31 13:50:13.012 V/BackupManagerService( 3741): restoreAtInstall pkg=com.owlvid.player token=1 restoreSet=0
+12-31 13:50:13.037 W/BroadcastQueue( 3741): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.owlvid.player flg=0x4000010 (has extras) } to com.android.packageinstaller/.PackageInstalledReceiver
+12-31 13:50:13.038 W/BroadcastQueue( 3741): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.owlvid.player flg=0x4000010 (has extras) } to com.android.gallery3d/.app.PackagesMonitor
+12-31 13:50:13.038 W/BroadcastQueue( 3741): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.owlvid.player flg=0x4000010 (has extras) } to com.android.musicfx/.Compatibility$Receiver
+12-31 13:50:13.135 I/ActivityTaskManager( 3741): START u0 {flg=0x10000000 cmp=com.owlvid.player/.MainActivity} from uid 0
+12-31 13:50:13.448 I/ActivityManager( 3741): Start proc 5995:com.owlvid.player/u0a116 for activity {com.owlvid.player/com.owlvid.player.MainActivity}
+12-31 13:50:13.461 W/m.owlvid.playe( 5995): Unexpected CPU variant for X86 using defaults: x86_64
+12-31 13:50:13.570 W/RenderThread( 5995): type=1400 audit(0.0:16): avc: denied { write } for name="property_service" dev="tmpfs" ino=8469 scontext=u:r:untrusted_app:s0:c116,c256,c512,c768 tcontext=u:object_r:property_socket:s0 tclass=sock_file permissive=0 app=com.owlvid.player
+12-31 13:50:14.664 I/ActivityTaskManager( 3741): Displayed com.owlvid.player/.MainActivity: +1s514ms
+12-31 13:50:14.681 I/WindowManager( 3741): Screen frozen for +1s463ms due to Window{23d9c34 u0 com.owlvid.player/com.owlvid.player.MainActivity}
+12-31 13:50:17.947 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:50:17.949 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:50:19.723 I/AndroidRuntime( 6028): Using default boot image
+12-31 13:50:19.723 I/AndroidRuntime( 6028): Leaving lock profiling enabled
+12-31 13:50:20.959 I/AndroidRuntime( 6047): Using default boot image
+12-31 13:50:20.959 I/AndroidRuntime( 6047): Leaving lock profiling enabled
+12-31 13:50:21.006 D/AndroidRuntime( 6047): Calling main entry com.android.commands.input.Input
+12-31 13:50:21.044 W/AudioTrack( 3741): createTrack_l(0): AUDIO_OUTPUT_FLAG_FAST denied by server; frameCount 0 -> 4512
+12-31 13:50:22.280 I/AndroidRuntime( 6094): Using default boot image
+12-31 13:50:22.280 I/AndroidRuntime( 6094): Leaving lock profiling enabled
+12-31 13:50:23.121 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:50:24.236 I/AndroidRuntime( 6128): Using default boot image
+12-31 13:50:24.237 I/AndroidRuntime( 6128): Leaving lock profiling enabled
+12-31 13:50:24.311 D/AndroidRuntime( 6128): Calling main entry com.android.commands.input.Input
+12-31 13:50:24.933 I/chatty  ( 5995): uid=10116(com.owlvid.player) identical 1 line
+12-31 13:50:25.064 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:50:26.514 I/AndroidRuntime( 6176): Using default boot image
+12-31 13:50:26.514 I/AndroidRuntime( 6176): Leaving lock profiling enabled
+12-31 13:50:27.709 I/AndroidRuntime( 6195): Using default boot image
+12-31 13:50:27.709 I/AndroidRuntime( 6195): Leaving lock profiling enabled
+12-31 13:50:27.759 D/AndroidRuntime( 6195): Calling main entry com.android.commands.input.Input
+12-31 13:50:27.969 E/InputDispatcher( 3741): Window handle Window{b187850 u0 com.owlvid.player/com.owlvid.player.MainActivity} has no registered input channel
+12-31 13:50:28.943 I/AndroidRuntime( 6209): Using default boot image
+12-31 13:50:28.943 I/AndroidRuntime( 6209): Leaving lock profiling enabled
+12-31 13:50:30.334 I/AndroidRuntime( 6228): Using default boot image
+12-31 13:50:30.334 I/AndroidRuntime( 6228): Leaving lock profiling enabled
+12-31 13:50:31.552 I/AndroidRuntime( 6247): Using default boot image
+12-31 13:50:31.552 I/AndroidRuntime( 6247): Leaving lock profiling enabled
+12-31 13:50:31.599 D/AndroidRuntime( 6247): Calling main entry com.android.commands.input.Input
+12-31 13:50:31.841 E/InputDispatcher( 3741): Window handle Window{8cd9498 u0 com.owlvid.player/com.owlvid.player.MainActivity} has no registered input channel
+12-31 13:50:32.782 I/AndroidRuntime( 6262): Using default boot image
+12-31 13:50:32.782 I/AndroidRuntime( 6262): Leaving lock profiling enabled
+12-31 13:50:34.491 I/AndroidRuntime( 6281): Using default boot image
+12-31 13:50:34.491 I/AndroidRuntime( 6281): Leaving lock profiling enabled
+12-31 13:50:36.200 I/AndroidRuntime( 6300): Using default boot image
+12-31 13:50:36.200 I/AndroidRuntime( 6300): Leaving lock profiling enabled
+12-31 13:50:37.429 I/AndroidRuntime( 6320): Using default boot image
+12-31 13:50:37.429 I/AndroidRuntime( 6320): Leaving lock profiling enabled
+12-31 13:50:37.478 D/AndroidRuntime( 6320): Calling main entry com.android.commands.input.Input
+12-31 13:50:37.505 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:50:37.509 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:50:37.535 E/InputDispatcher( 3741): Window handle Window{7a1265b u0 com.owlvid.player/com.owlvid.player.MainActivity} has no registered input channel
+12-31 13:50:38.667 I/AndroidRuntime( 6342): Using default boot image
+12-31 13:50:38.667 I/AndroidRuntime( 6342): Leaving lock profiling enabled
+12-31 13:50:39.555 W/NotificationService( 3741): Toast already killed. pkg=com.owlvid.player callback=android.app.ITransientNotification$Stub$Proxy@b92261b
+12-31 13:50:40.117 I/AndroidRuntime( 6361): Using default boot image
+12-31 13:50:40.117 I/AndroidRuntime( 6361): Leaving lock profiling enabled
+12-31 13:50:40.166 D/AndroidRuntime( 6361): Calling main entry com.android.commands.input.Input
+12-31 13:50:40.236 I/ActivityTaskManager( 3741): START u0 {dat=content://media/external/video/media/25 cmp=com.owlvid.player/.PlayerActivity (has extras)} from uid 10116
+12-31 13:50:41.399 I/MediaFocusControl( 3741): requestAudioFocus() from uid/pid 10116/5995 clientId=android.media.AudioManager@58ee0ccom.owlvid.player.PlayerActivity$6@7ad3355 callingPack=com.owlvid.player req=1 flags=0x0 sdk=34
+12-31 13:50:41.594 W/AudioFlinger( 3673): createTrack_l(): mismatch between requested flags (00000008) and output flags (00000006)
+12-31 13:50:41.594 D/AudioFlinger( 3673): Client defaulted notificationFrames to 11088 for frameCount 22176
+12-31 13:50:41.672 D/AudioTrack( 3675): getTimestamp_l(9): device stall time corrected using current time 129621840190
+12-31 13:50:41.705 D/MediaSessionService( 3741): Media button session is changed to com.owlvid.player/OWLVID (userId=0)
+12-31 13:50:42.198 D/AudioFlinger( 3673): mixer(0x7113805a1e40) throttle end: throttle time(1)
+12-31 13:50:42.366 D/AudioFlinger( 3673): Client defaulted notificationFrames to 12064 for frameCount 24129
+12-31 13:50:42.386 D/AudioTrack( 3675): getTimestamp_l(10): device stall time corrected using current time 130336112960
+12-31 13:50:43.786 D/AudioFlinger( 3673): mixer(0x7113805a1e40) throttle end: throttle time(3)
+12-31 13:50:44.120 D/AudioTrack( 3675): stop(10): called with 82980 frames delivered
+12-31 13:50:50.389 I/AndroidRuntime( 6643): Using default boot image
+12-31 13:50:50.389 I/AndroidRuntime( 6643): Leaving lock profiling enabled
+12-31 13:50:50.455 D/AndroidRuntime( 6643): Calling main entry com.android.commands.input.Input
+12-31 13:50:51.492 D/AudioTrack( 3675): stop(9): called with 0 frames delivered
+12-31 13:50:51.493 I/MediaFocusControl( 3741): abandonAudioFocus() from uid/pid 10116/5995 clientId=android.media.AudioManager@58ee0ccom.owlvid.player.PlayerActivity$6@7ad3355
+12-31 13:50:54.516 I/ActivityManager( 3741): Force stopping com.owlvid.player appid=10116 user=0: from pid 6701
+12-31 13:50:54.517 I/ActivityManager( 3741): Killing 5995:com.owlvid.player/u0a116 (adj 0): stop com.owlvid.player
+12-31 13:50:54.517 W/ActivityTaskManager( 3741): Force removing ActivityRecord{a62b936 u0 com.owlvid.player/.MainActivity t3 f}: app died, no saved state
+12-31 13:50:54.523 E/InputDispatcher( 3741): Window handle Window{23d9c34 u0 com.owlvid.player/com.owlvid.player.MainActivity} has no registered input channel
+12-31 13:50:56.253 I/PackageManager( 3741): Update package com.owlvid.player code path from /data/app/com.owlvid.player-edDD6E4no2sFtOvBra7ThA== to /data/app/com.owlvid.player-PVv2iJV71ZJWfzx8J-Pe1g==; Retain data and using new
+12-31 13:50:56.253 I/PackageManager( 3741): Update package com.owlvid.player resource path from /data/app/com.owlvid.player-edDD6E4no2sFtOvBra7ThA== to /data/app/com.owlvid.player-PVv2iJV71ZJWfzx8J-Pe1g==; Retain data and using new
+12-31 13:50:56.256 I/ActivityManager( 3741): Force stopping com.owlvid.player appid=10116 user=-1: installPackageLI
+12-31 13:50:56.461 I/PackageManager.DexOptimizer( 3741): Running dexopt (dexoptNeeded=1) on: /data/app/com.owlvid.player-PVv2iJV71ZJWfzx8J-Pe1g==/base.apk pkg=com.owlvid.player isa=x86_64 dexoptFlags=boot_complete,profile_guided,public,enable_hidden_api_checks targetFilter=speed-profile oatDir=/data/app/com.owlvid.player-PVv2iJV71ZJWfzx8J-Pe1g==/oat classLoaderContext=PCL[]
+12-31 13:50:56.462 V/installd( 1810): DexInv: --- BEGIN '/data/app/com.owlvid.player-PVv2iJV71ZJWfzx8J-Pe1g==/base.apk' ---
+12-31 13:50:56.482 I/dex2oat ( 6713): /apex/com.android.runtime/bin/dex2oat --input-vdex-fd=-1 --output-vdex-fd=10 --resolve-startup-const-strings=true --max-image-block-size=524288 --compiler-filter=speed-profile --classpath-dir=/data/app/com.owlvid.player-PVv2iJV71ZJWfzx8J-Pe1g== --class-loader-context=PCL[] --generate-mini-debug-info --compact-dex-level=none --compilation-reason=install
+12-31 13:50:56.826 V/installd( 1810): DexInv: --- END '/data/app/com.owlvid.player-PVv2iJV71ZJWfzx8J-Pe1g==/base.apk' (success) ---
+12-31 13:50:56.829 I/ActivityManager( 3741): Force stopping com.owlvid.player appid=10116 user=0: pkg removed
+12-31 13:50:56.841 W/BroadcastQueue( 3741): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_REMOVED dat=package:com.owlvid.player flg=0x4000010 (has extras) } to com.android.gallery3d/.app.PackagesMonitor
+12-31 13:50:56.841 W/BroadcastQueue( 3741): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_REMOVED dat=package:com.owlvid.player flg=0x4000010 (has extras) } to com.android.musicfx/.Compatibility$Receiver
+12-31 13:50:56.857 W/BroadcastQueue( 3741): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.owlvid.player flg=0x4000010 (has extras) } to com.android.packageinstaller/.PackageInstalledReceiver
+12-31 13:50:56.857 W/BroadcastQueue( 3741): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.owlvid.player flg=0x4000010 (has extras) } to com.android.gallery3d/.app.PackagesMonitor
+12-31 13:50:56.857 W/BroadcastQueue( 3741): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.owlvid.player flg=0x4000010 (has extras) } to com.android.musicfx/.Compatibility$Receiver
+12-31 13:50:56.874 W/BroadcastQueue( 3741): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_REPLACED dat=package:com.owlvid.player flg=0x4000010 (has extras) } to com.android.musicfx/.Compatibility$Receiver
+12-31 13:50:56.940 I/ActivityManager( 3741): Force stopping com.owlvid.player appid=10116 user=0: from pid 6730
+12-31 13:50:56.984 I/ActivityTaskManager( 3741): START u0 {flg=0x10000000 cmp=com.owlvid.player/.MainActivity} from uid 0
+12-31 13:50:57.182 I/ActivityManager( 3741): Start proc 6739:com.owlvid.player/u0a116 for activity {com.owlvid.player/com.owlvid.player.MainActivity}
+12-31 13:50:57.191 W/m.owlvid.playe( 6739): Unexpected CPU variant for X86 using defaults: x86_64
+12-31 13:50:57.320 W/RenderThread( 6739): type=1400 audit(0.0:17): avc: denied { write } for name="property_service" dev="tmpfs" ino=8469 scontext=u:r:untrusted_app:s0:c116,c256,c512,c768 tcontext=u:object_r:property_socket:s0 tclass=sock_file permissive=0 app=com.owlvid.player
+12-31 13:50:58.527 I/ActivityTaskManager( 3741): Displayed com.owlvid.player/.MainActivity: +1s533ms
+12-31 13:51:02.815 I/AndroidRuntime( 6785): Using default boot image
+12-31 13:51:02.815 I/AndroidRuntime( 6785): Leaving lock profiling enabled
+12-31 13:51:04.543 I/AndroidRuntime( 6804): Using default boot image
+12-31 13:51:04.543 I/AndroidRuntime( 6804): Leaving lock profiling enabled
+12-31 13:51:06.252 I/AndroidRuntime( 6823): Using default boot image
+12-31 13:51:06.252 I/AndroidRuntime( 6823): Leaving lock profiling enabled
+12-31 13:51:07.964 I/AndroidRuntime( 6842): Using default boot image
+12-31 13:51:07.964 I/AndroidRuntime( 6842): Leaving lock profiling enabled
+12-31 13:51:09.196 I/AndroidRuntime( 6861): Using default boot image
+12-31 13:51:09.196 I/AndroidRuntime( 6861): Leaving lock profiling enabled
+12-31 13:51:10.403 I/AndroidRuntime( 6880): Using default boot image
+12-31 13:51:10.403 I/AndroidRuntime( 6880): Leaving lock profiling enabled
+12-31 13:51:10.451 D/AndroidRuntime( 6880): Calling main entry com.android.commands.input.Input
+12-31 13:51:11.657 I/AndroidRuntime( 6895): Using default boot image
+12-31 13:51:11.657 I/AndroidRuntime( 6895): Leaving lock profiling enabled
+12-31 13:51:12.626 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:51:12.950 I/AndroidRuntime( 6926): Using default boot image
+12-31 13:51:12.950 I/AndroidRuntime( 6926): Leaving lock profiling enabled
+12-31 13:51:13.002 D/AndroidRuntime( 6926): Calling main entry com.android.commands.content.Content
+12-31 13:51:13.082 I/AndroidRuntime( 6940): Using default boot image
+12-31 13:51:13.082 I/AndroidRuntime( 6940): Leaving lock profiling enabled
+12-31 13:51:13.131 D/AndroidRuntime( 6940): Calling main entry com.android.commands.content.Content
+12-31 13:51:13.163 I/ActivityManager( 3741): Force stopping com.owlvid.player appid=10116 user=0: from pid 6956
+12-31 13:51:13.163 I/ActivityManager( 3741): Killing 6739:com.owlvid.player/u0a116 (adj 0): stop com.owlvid.player
+12-31 13:51:13.165 W/ActivityTaskManager( 3741): Force removing ActivityRecord{cb8eb15 u0 com.owlvid.player/.MainActivity t4 f}: app died, no saved state
+12-31 13:51:13.327 I/ActivityTaskManager( 3741): START u0 {act=android.intent.action.VIEW dat=content://media/external/video/media/25 typ=video/mp4 flg=0x10000000 cmp=com.owlvid.player/.PlayerActivity} from uid 0
+12-31 13:51:13.409 I/ActivityManager( 3741): Start proc 6969:com.owlvid.player/u0a116 for activity {com.owlvid.player/com.owlvid.player.PlayerActivity}
+12-31 13:51:13.462 W/m.owlvid.playe( 6969): Unexpected CPU variant for X86 using defaults: x86_64
+12-31 13:51:13.700 W/RenderThread( 6969): type=1400 audit(0.0:18): avc: denied { write } for name="property_service" dev="tmpfs" ino=8469 scontext=u:r:untrusted_app:s0:c116,c256,c512,c768 tcontext=u:object_r:property_socket:s0 tclass=sock_file permissive=0 app=com.owlvid.player
+12-31 13:51:14.092 I/owlvid  ( 6969): [cplayer] Set property: android-surface-size="1080x2400" -> 1
+12-31 13:51:14.096 I/owlvid  ( 6969): [cplayer] Set property: force-window="yes" -> 1
+12-31 13:51:14.096 I/owlvid  ( 6969): [cplayer] Set property: vo="gpu" -> 1
+12-31 13:51:14.096 I/owlvid  ( 6969): [cplayer] Set property: keepaspect="yes" -> 1
+12-31 13:51:14.096 I/owlvid  ( 6969): [cplayer] Set property: panscan="0" -> 1
+12-31 13:51:14.096 I/owlvid  ( 6969): [cplayer] Set property: video-aspect-override="no" -> 1
+12-31 13:51:14.096 I/owlvid  ( 6969): [cplayer] Set property: video-unscaled="no" -> 1
+12-31 13:51:14.096 I/owlvid  ( 6969): [cplayer] Set property: video-zoom="0.0000" -> 1
+12-31 13:51:14.096 I/owlvid  ( 6969): [cplayer] Set property: video-pan-x="0.0000" -> 1
+12-31 13:51:14.096 I/owlvid  ( 6969): [cplayer] Set property: video-pan-y="0.0000" -> 1
+12-31 13:51:14.096 I/owlvid  ( 6969): [cplayer] Set property: video-rotate="0" -> 1
+12-31 13:51:14.096 I/owlvid  ( 6969): [cplayer] Set property: sub-scale="1.00" -> 1
+12-31 13:51:14.096 I/owlvid  ( 6969): [cplayer] Set property: sub-pos="82" -> 1
+12-31 13:51:14.097 I/owlvid  ( 6969): [cplayer] Set property: sub-visibility="yes" -> 1
+12-31 13:51:14.097 I/owlvid  ( 6969): [cplayer] Set property: secondary-sub-visibility="yes" -> 1
+12-31 13:51:14.097 I/owlvid  ( 6969): [cplayer] Set property: sub-border-style="outline-and-shadow" -> 1
+12-31 13:51:14.097 I/owlvid  ( 6969): [cplayer] Set property: sub-back-color="#00000000" -> 1
+12-31 13:51:14.097 I/owlvid  ( 6969): [cplayer] Set property: sub-outline-size="2.6" -> 1
+12-31 13:51:14.097 I/owlvid  ( 6969): [cplayer] Set property: sub-border-size="2.6" -> 1
+12-31 13:51:14.097 I/owlvid  ( 6969): [cplayer] Set property: sub-shadow-offset="0.6" -> 1
+12-31 13:51:14.097 I/owlvid  ( 6969): [cplayer] Set property: secondary-sub-pos="13" -> 1
+12-31 13:51:14.116 I/owlvid  ( 6969): [cplayer] Set property: start="none" -> 1
+12-31 13:51:14.116 I/owlvid  ( 6969): [cplayer] Set property: ab-loop-a="no" -> 1
+12-31 13:51:14.116 I/owlvid  ( 6969): [cplayer] Set property: ab-loop-b="no" -> 1
+12-31 13:51:14.116 I/owlvid  ( 6969): [cplayer] Set property: sub-delay="0" -> 1
+12-31 13:51:14.116 I/owlvid  ( 6969): [cplayer] Set property: audio-delay="0" -> 1
+12-31 13:51:14.116 I/owlvid  ( 6969): [cplayer] Set property: secondary-sid="no" -> 1
+12-31 13:51:14.116 I/owlvid  ( 6969): [cplayer] Set property: sid="auto" -> 1
+12-31 13:51:14.116 I/owlvid  ( 6969): [cplayer] Set property: aid="auto" -> 1
+12-31 13:51:14.116 I/owlvid  ( 6969): [cplayer] Set property: pause="no" -> 1
+12-31 13:51:14.117 I/owlvid  ( 6969): [cplayer] Set property: vid="auto" -> 1
+12-31 13:51:14.117 I/owlvid  ( 6969): [fd] Opening fdclose://48
+12-31 13:51:14.118 I/owlvid  ( 6969): [demux] Trying demuxers for level=normal.
+12-31 13:51:14.122 I/owlvid  ( 6969): [lavf] Found 'mov,mp4,m4a,3gp,3g2,mj2' at score=100 size=2048.
+12-31 13:51:14.123 I/owlvid  ( 6969): [fd] stream level seek from 131072 to 1593312
+12-31 13:51:14.127 I/owlvid  ( 6969): [ffmpeg/demuxer] mov,mp4,m4a,3gp,3g2,mj2: Protocol name not provided, cannot determine if input is local or a network protocol, buffers and access patterns cannot be configured optimally without knowing the protocol
+12-31 13:51:14.127 I/owlvid  ( 6969): [demux] Detected file format: mov,mp4,m4a,3gp,3g2,mj2 (libavformat)
+12-31 13:51:14.128 I/owlvid  ( 6969): [cplayer] Opening done: fdclose://48
+12-31 13:51:14.130 I/owlvid  ( 6969): [lavf] select track 0
+12-31 13:51:14.130 I/owlvid  ( 6969): [lavf] select track 1
+12-31 13:51:14.130 I/owlvid  ( 6969): [cplayer] ● Video  --vid=1  (h264 1280x720 12 fps) [default]
+12-31 13:51:14.130 I/owlvid  ( 6969): [cplayer] ● Audio  --aid=1  (aac 2ch 44100 Hz 65 kbps) [default]
+12-31 13:51:14.150 I/owlvid  ( 6969): [vo/gpu/opengl] Initializing GPU context 'android'
+12-31 13:51:14.151 I/owlvid  ( 6969): [vo/gpu/opengl] EGL_VERSION=1.4 Android META-EGL
+12-31 13:51:14.151 I/owlvid  ( 6969): [vo/gpu/opengl] EGL_VENDOR=Android
+12-31 13:51:14.151 I/owlvid  ( 6969): [vo/gpu/opengl] EGL_CLIENT_APIS=OpenGL_ES
+12-31 13:51:14.151 I/owlvid  ( 6969): [vo/gpu/opengl] Trying to create GLES 2.x + context.
+12-31 13:51:14.271 I/owlvid  ( 6969): [vo/gpu/opengl] GL_VERSION='OpenGL ES 3.0 (OpenGL ES 3.0 SwiftShader 4.0.0.1)'
+12-31 13:51:14.271 I/owlvid  ( 6969): [vo/gpu/opengl] Detected GLES 3.0.
+12-31 13:51:14.420 I/owlvid  ( 6969): [vo/gpu/opengl] GL_VENDOR='Google (Google Inc.)'
+12-31 13:51:14.421 I/owlvid  ( 6969): [vo/gpu/opengl] GL_RENDERER='Android Emulator OpenGL ES Translator (Google SwiftShader)'
+12-31 13:51:14.422 I/owlvid  ( 6969): [vo/gpu/opengl] GL_SHADING_LANGUAGE_VERSION='OpenGL ES GLSL ES 3.00'
+12-31 13:51:14.424 I/owlvid  ( 6969): [vo/gpu/opengl] Loaded extension GL_EXT_color_buffer_half_float.
+12-31 13:51:14.515 I/owlvid  ( 6969): [vo/gpu/opengl] 16 bit UNORM textures not available.
+12-31 13:51:14.516 I/owlvid  ( 6969): [vo/gpu] Testing FBO format rgba16f
+12-31 13:51:14.602 I/owlvid  ( 6969): [vo/gpu] Using FBO format rgba16f.
+12-31 13:51:14.602 I/owlvid  ( 6969): [vo/gpu] No advanced processing required. Enabling dumb mode.
+12-31 13:51:14.604 I/owlvid  ( 6969): [vd] Container reported FPS: 12.000000
+12-31 13:51:14.604 I/owlvid  ( 6969): [vd] Codec list:
+12-31 13:51:14.604 I/owlvid  ( 6969): [vd]     h264 - H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10
+12-31 13:51:14.604 I/owlvid  ( 6969): [vd]     h264_mediacodec (h264) - H.264 Android MediaCodec decoder
+12-31 13:51:14.604 I/owlvid  ( 6969): [vd] Opening decoder h264
+12-31 13:51:14.604 I/owlvid  ( 6969): [vd] Looking at hwdec h264_mediacodec-mediacodec...
+12-31 13:51:14.604 I/owlvid  ( 6969): [vo/gpu] Loading hwdec drivers for format: 'mediacodec'
+12-31 13:51:14.604 I/owlvid  ( 6969): [vo/gpu] Loading hwdec driver 'aimagereader'
+12-31 13:51:14.606 I/owlvid  ( 6969): [vd] Trying hardware decoding via h264_mediacodec-mediacodec.
+12-31 13:51:14.606 I/owlvid  ( 6969): [vd] Using underlying hw-decoder 'h264_mediacodec'
+12-31 13:51:14.613 I/owlvid  ( 6969): [vd] Pixel formats supported by decoder: mediacodec
+12-31 13:51:14.613 I/owlvid  ( 6969): [vd] Codec profile: Main (0x4d)
+12-31 13:51:14.613 I/owlvid  ( 6969): [vd] Requesting pixfmt 'mediacodec' from decoder.
+12-31 13:51:14.613 I/owlvid  ( 6969): [ffmpeg/video] h264_mediacodec: Using surface 0x7284b6664680
+12-31 13:51:14.617 I/owlvid  ( 6969): [ffmpeg/video] h264_mediacodec: MediaCodec 0x0 failed to start
+12-31 13:51:14.617 I/owlvid  ( 6969): [vd] Could not open codec.
+12-31 13:51:14.617 I/owlvid  ( 6969): [vd] Attempting next decoding method after failure of h264_mediacodec-mediacodec.
+12-31 13:51:14.617 I/owlvid  ( 6969): [vd] Looking at hwdec h264_mediacodec-mediacodec-copy...
+12-31 13:51:14.617 I/owlvid  ( 6969): [vd] Trying hardware decoding via h264_mediacodec-mediacodec-copy.
+12-31 13:51:14.617 I/owlvid  ( 6969): [vd] Using underlying hw-decoder 'h264_mediacodec'
+12-31 13:51:14.617 I/owlvid  ( 6969): [vd] Pixel formats supported by decoder: mediacodec
+12-31 13:51:14.617 I/owlvid  ( 6969): [vd] Codec profile: Main (0x4d)
+12-31 13:51:14.618 I/owlvid  ( 6969): [vd] Requesting pixfmt 'mediacodec' from decoder.
+12-31 13:51:14.618 I/owlvid  ( 6969): [ffmpeg/video] h264_mediacodec: Both surface and native_window are NULL
+12-31 13:51:14.618 I/owlvid  ( 6969): [ffmpeg/video] h264_mediacodec: Using surface 0x0
+12-31 13:51:14.618 I/owlvid  ( 6969): [ffmpeg/video] h264_mediacodec: MediaCodec 0x0 failed to start
+12-31 13:51:14.618 I/owlvid  ( 6969): [vd] Could not open codec.
+12-31 13:51:14.618 I/owlvid  ( 6969): [vd] Attempting next decoding method after failure of h264_mediacodec-mediacodec-copy.
+12-31 13:51:14.618 I/owlvid  ( 6969): [vd] Using software decoding.
+12-31 13:51:14.618 I/owlvid  ( 6969): [vd] Detected 4 logical cores.
+12-31 13:51:14.618 I/owlvid  ( 6969): [vd] Requesting 5 threads for decoding.
+12-31 13:51:14.619 I/owlvid  ( 6969): [vd] Selected decoder: h264 - H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10
+12-31 13:51:14.620 I/owlvid  ( 6969): [vf] User filter list:
+12-31 13:51:14.620 I/owlvid  ( 6969): [vf]   (empty)
+12-31 13:51:14.625 I/owlvid  ( 6969): [ad] Codec list:
+12-31 13:51:14.625 I/owlvid  ( 6969): [ad]     aac - AAC (Advanced Audio Coding)
+12-31 13:51:14.625 I/owlvid  ( 6969): [ad]     aac_fixed (aac) - AAC (Advanced Audio Coding)
+12-31 13:51:14.625 I/owlvid  ( 6969): [ad]     aac_mediacodec (aac) - AAC Android MediaCodec decoder
+12-31 13:51:14.625 I/owlvid  ( 6969): [ad] Opening decoder aac
+12-31 13:51:14.625 I/owlvid  ( 6969): [ad] Requesting 1 threads for decoding.
+12-31 13:51:14.625 I/owlvid  ( 6969): [ad] Selected decoder: aac - AAC (Advanced Audio Coding)
+12-31 13:51:14.625 I/owlvid  ( 6969): [af] User filter list:
+12-31 13:51:14.625 I/owlvid  ( 6969): [af]   (empty)
+12-31 13:51:14.625 I/owlvid  ( 6969): [cplayer] Starting playback...
+12-31 13:51:14.627 I/owlvid  ( 6969): [fd] stream level seek from 1645409 to 48
+12-31 13:51:14.627 I/owlvid  ( 6969): [vo/gpu] DR path suspected slow/uncached, disabling.
+12-31 13:51:14.627 I/owlvid  ( 6969): [vd] DR failed - disabling.
+12-31 13:51:14.637 I/owlvid  ( 6969): [vd] Using software decoding.
+12-31 13:51:14.637 I/owlvid  ( 6969): [vd] Decoder format: 1280x720 [0:1] yuv420p auto/auto/auto/auto/auto CL=mpeg2/4/h264 crop=1280x720+0+0
+12-31 13:51:14.637 I/owlvid  ( 6969): [vf] [in] 1280x720 yuv420p bt.709/bt.709/bt.1886/limited/display CL=mpeg2/4/h264 crop=1280x720+0+0
+12-31 13:51:14.637 I/owlvid  ( 6969): [vf] [userdeint] 1280x720 yuv420p bt.709/bt.709/bt.1886/limited/display CL=mpeg2/4/h264 crop=1280x720+0+0
+12-31 13:51:14.637 I/owlvid  ( 6969): [vf] [userdeint] (disabled)
+12-31 13:51:14.637 I/owlvid  ( 6969): [vf] [autorotate] 1280x720 yuv420p bt.709/bt.709/bt.1886/limited/display CL=mpeg2/4/h264 crop=1280x720+0+0
+12-31 13:51:14.637 I/owlvid  ( 6969): [vf] [autorotate] (disabled)
+12-31 13:51:14.637 I/owlvid  ( 6969): [vf] [convert] 1280x720 yuv420p bt.709/bt.709/bt.1886/limited/display CL=mpeg2/4/h264 crop=1280x720+0+0
+12-31 13:51:14.641 I/owlvid  ( 6969): [vf] [convert] (disabled)
+12-31 13:51:14.641 I/owlvid  ( 6969): [vf] [out] 1280x720 yuv420p bt.709/bt.709/bt.1886/limited/display CL=mpeg2/4/h264 crop=1280x720+0+0
+12-31 13:51:14.642 I/owlvid  ( 6969): [af] [in] 44100Hz stereo 2ch floatp
+12-31 13:51:14.642 I/owlvid  ( 6969): [af] [userspeed] 44100Hz stereo 2ch floatp
+12-31 13:51:14.642 I/owlvid  ( 6969): [af] [userspeed] (disabled)
+12-31 13:51:14.642 I/owlvid  ( 6969): [af] [convert] 44100Hz stereo 2ch floatp
+12-31 13:51:14.642 I/owlvid  ( 6969): [ao] Trying audio driver 'audiotrack'
+12-31 13:51:14.642 I/owlvid  ( 6969): [ao/audiotrack] requested format: 44100 Hz, stereo channels, floatp
+12-31 13:51:14.644 I/owlvid  ( 6969): [ao/audiotrack] AudioTrack.nativeOutputSampleRate = 44100
+12-31 13:51:14.644 I/owlvid  ( 6969): [ao/audiotrack] Channel layouts:
+12-31 13:51:14.644 I/owlvid  ( 6969): [ao/audiotrack]  - mono
+12-31 13:51:14.644 I/owlvid  ( 6969): [ao/audiotrack]  - stereo
+12-31 13:51:14.644 I/owlvid  ( 6969): [ao/audiotrack]  - 3.0
+12-31 13:51:14.644 I/owlvid  ( 6969): [ao/audiotrack]  - quad
+12-31 13:51:14.644 I/owlvid  ( 6969): [ao/audiotrack]  - 5.0
+12-31 13:51:14.644 I/owlvid  ( 6969): [ao/audiotrack]  - 5.1
+12-31 13:51:14.644 I/owlvid  ( 6969): [ao/audiotrack]  - 6.1(back)
+12-31 13:51:14.644 I/owlvid  ( 6969): [ao/audiotrack]  - 7.1
+12-31 13:51:14.644 I/owlvid  ( 6969): [ao/audiotrack] result: stereo
+12-31 13:51:14.645 I/owlvid  ( 6969): [ao/audiotrack] Setting bufferSize = 33856 (driver=16928, min=26460, max=52920)
+12-31 13:51:14.645 I/owlvid  ( 6969): [ao/audiotrack] Using NIO ByteBuffer
+12-31 13:51:14.645 I/owlvid  ( 6969): [ao/audiotrack] Using API21 initializer
+12-31 13:51:14.651 D/AudioFlinger( 3673): Client defaulted notificationFrames to 2116 for frameCount 4232
+12-31 13:51:14.655 I/owlvid  ( 6969): [ao/audiotrack] AudioTrack.getBufferSizeInFrames = 4232
+12-31 13:51:14.655 I/owlvid  ( 6969): [ao/audiotrack] device buffer: 4232 samples.
+12-31 13:51:14.655 I/owlvid  ( 6969): [ao/audiotrack] using soft-buffer of 8820 samples.
+12-31 13:51:14.655 I/owlvid  ( 6969): [cplayer] AO: [audiotrack] 44100Hz stereo 2ch float
+12-31 13:51:14.655 I/owlvid  ( 6969): [cplayer] AO: Description: Android AudioTrack audio output
+12-31 13:51:14.656 I/owlvid  ( 6969): [autoconvert] inserting resampler
+12-31 13:51:14.656 I/owlvid  ( 6969): [swresample] format change, reinitializing resampler
+12-31 13:51:14.659 I/owlvid  ( 6969): [swresample] 44100Hz stereo floatp -> 44100Hz stereo float
+12-31 13:51:14.660 I/owlvid  ( 6969): [af] [out] 44100Hz stereo 2ch float
+12-31 13:51:14.664 I/owlvid  ( 6969): [cplayer] VO: [gpu] 1280x720 yuv420p
+12-31 13:51:14.664 I/owlvid  ( 6969): [cplayer] VO: Description: Shader-based GPU Renderer
+12-31 13:51:14.665 I/owlvid  ( 6969): [vo/gpu] reconfig to 1280x720 yuv420p bt.709/bt.709/bt.1886/limited/display CL=mpeg2/4/h264 crop=1280x720+0+0
+12-31 13:51:14.665 I/owlvid  ( 6969): [vo/gpu] Resize: 1080x2400
+12-31 13:51:14.665 I/owlvid  ( 6969): [vo/gpu] Window size: 1080x2400 (Borders: l=0 t=0 r=0 b=0)
+12-31 13:51:14.665 I/owlvid  ( 6969): [vo/gpu] Video source: 1280x720 (1:1)
+12-31 13:51:14.665 I/owlvid  ( 6969): [vo/gpu] Video display: (0, 0) 1280x720 -> (0, 896) 1080x607
+12-31 13:51:14.665 I/owlvid  ( 6969): [vo/gpu] Video scale: 0.843750/0.843056
+12-31 13:51:14.665 I/owlvid  ( 6969): [vo/gpu] OSD borders: l=0 t=896 r=0 b=897
+12-31 13:51:14.665 I/owlvid  ( 6969): [vo/gpu] Video borders: l=0 t=896 r=0 b=897
+12-31 13:51:14.718 I/owlvid  ( 6969): [vo/gpu] Reported display depth: 8
+12-31 13:51:14.718 I/owlvid  ( 6969): [vo/gpu] Texture for plane 0: 1280x720
+12-31 13:51:14.719 I/owlvid  ( 6969): [vo/gpu] Texture for plane 1: 640x360
+12-31 13:51:14.720 I/owlvid  ( 6969): [vo/gpu] Texture for plane 2: 640x360
+12-31 13:51:14.721 I/owlvid  ( 6969): [vo/gpu] Testing FBO format rgba16f
+12-31 13:51:14.827 I/owlvid  ( 6969): [vo/gpu] Using FBO format rgba16f.
+12-31 13:51:14.828 I/owlvid  ( 6969): [vo/gpu] No advanced processing required. Enabling dumb mode.
+12-31 13:51:15.316 I/ActivityTaskManager( 3741): Displayed com.owlvid.player/.PlayerActivity: +1s979ms
+12-31 13:51:15.383 I/MediaFocusControl( 3741): requestAudioFocus() from uid/pid 10116/6969 clientId=android.media.AudioManager@ea7a987com.owlvid.player.S1@87480b4 callingPack=com.owlvid.player req=1 flags=0x0 sdk=34
+12-31 13:51:15.411 I/owlvid  ( 6969): [cplayer] first video frame after restart shown
+12-31 13:51:15.412 I/owlvid  ( 6969): [cplayer] Set property: volume="100" -> 1
+12-31 13:51:15.412 I/owlvid  ( 6969): [cplayer] Set property: speed="1.00" -> 1
+12-31 13:51:15.412 I/owlvid  ( 6969): [cplayer] Set property: audio-delay="0.000" -> 1
+12-31 13:51:15.412 I/owlvid  ( 6969): [cplayer] Set property: keepaspect="yes" -> 1
+12-31 13:51:15.419 I/owlvid  ( 6969): [cplayer] Set property: panscan="0" -> 1
+12-31 13:51:15.419 I/owlvid  ( 6969): [cplayer] Set property: video-aspect-override="no" -> 1
+12-31 13:51:15.419 I/owlvid  ( 6969): [cplayer] Set property: video-unscaled="no" -> 1
+12-31 13:51:15.419 I/owlvid  ( 6969): [cplayer] Set property: video-zoom="0.0000" -> 1
+12-31 13:51:15.419 I/owlvid  ( 6969): [cplayer] Set property: video-pan-x="0.0000" -> 1
+12-31 13:51:15.419 I/owlvid  ( 6969): [cplayer] Set property: video-pan-y="0.0000" -> 1
+12-31 13:51:15.419 I/owlvid  ( 6969): [cplayer] Set property: video-rotate="0" -> 1
+12-31 13:51:15.419 I/owlvid  ( 6969): [cplayer] Set property: speed="1.00" -> 1
+12-31 13:51:15.489 I/owlvid  ( 6969): [cplayer] audio ready
+12-31 13:51:15.489 I/owlvid  ( 6969): [cplayer] starting audio playback
+12-31 13:51:15.493 I/owlvid  ( 6969): [cplayer] playback restart complete @ 0.000000, audio=playing, video=playing
+12-31 13:51:15.530 D/AudioTrack( 6969): getTimestamp_l(11): device stall time corrected using current time 163479818860
+12-31 13:51:15.863 I/m.owlvid.playe( 6969): Background young concurrent copying GC freed 15261(3468KB) AllocSpace objects, 11(284KB) LOS objects, 81% free, 1420KB/7564KB, paused 847us total 393.627ms
+12-31 13:51:15.949 D/AudioFlinger( 3673): mixer(0x7113805a1e40) throttle end: throttle time(7)
+12-31 13:51:16.169 I/owlvid  ( 6969): [cplayer] Set property: keepaspect="yes" -> 1
+12-31 13:51:16.169 I/owlvid  ( 6969): [cplayer] Set property: panscan="0" -> 1
+12-31 13:51:16.169 I/owlvid  ( 6969): [cplayer] Set property: video-aspect-override="no" -> 1
+12-31 13:51:16.169 I/owlvid  ( 6969): [cplayer] Set property: video-unscaled="no" -> 1
+12-31 13:51:16.171 I/owlvid  ( 6969): [cplayer] Set property: video-zoom="0.0000" -> 1
+12-31 13:51:16.171 I/owlvid  ( 6969): [cplayer] Set property: video-pan-x="0.0000" -> 1
+12-31 13:51:16.174 I/owlvid  ( 6969): [cplayer] Set property: video-pan-y="0.0000" -> 1
+12-31 13:51:16.174 I/owlvid  ( 6969): [cplayer] Set property: video-rotate="0" -> 1
+12-31 13:51:16.364 D/MediaSessionService( 3741): Media button session is changed to com.owlvid.player/OWLVID (userId=0)
+12-31 13:51:16.394 I/owlvid  ( 6969): [file] Opening /data/user/0/com.owlvid.player/cache/subs/ليلة القمر.srt
+12-31 13:51:16.394 I/owlvid  ( 6969): [demux] Trying demuxers for level=normal.
+12-31 13:51:16.399 I/owlvid  ( 6969): [lavf] Found 'srt' at score=100 size=287.
+12-31 13:51:16.410 I/owlvid  ( 6969): [lavf] avformat_find_stream_info() finished after 287 bytes.
+12-31 13:51:16.410 I/owlvid  ( 6969): [lavf] demuxer read all data; closing stream
+12-31 13:51:16.410 I/owlvid  ( 6969): [demux] Detected file format: srt (libavformat)
+12-31 13:51:16.410 I/owlvid  ( 6969): [lavf] select track 0
+12-31 13:51:16.410 I/owlvid  ( 6969): [lavf] refresh track 0 (sub)
+12-31 13:51:16.410 I/owlvid  ( 6969): [lavf] refresh seek to -9.250000
+12-31 13:51:16.414 I/owlvid  ( 6969): [sub/ass] libass API version: 0x1703000
+12-31 13:51:16.414 I/owlvid  ( 6969): [sub/ass] libass source: meson, commit: 0.17.3-0-ge46aedea0a0d17da4c4ef49d84b94a7994664ab5
+12-31 13:51:16.414 I/owlvid  ( 6969): [sub/ass] Shaper: FriBidi 1.0.16 (SIMPLE) HarfBuzz-ng 10.4.0 (COMPLEX)
+12-31 13:51:16.414 I/owlvid  ( 6969): [sub/ass] Setting up fonts...
+12-31 13:51:16.414 I/owlvid  ( 6969): [sub/ass] Loading font file '/data/user/0/com.owlvid.player/files/fonts/plex_medium.ttf'
+12-31 13:51:16.414 I/owlvid  ( 6969): [sub/ass] Loading font file '/data/user/0/com.owlvid.player/files/fonts/plex_semibold.ttf'
+12-31 13:51:16.414 I/owlvid  ( 6969): [sub/ass] Done.
+12-31 13:51:16.414 I/owlvid  ( 6969): [lavf] queuing seek to 0.000000 (cascade)
+12-31 13:51:16.414 I/owlvid  ( 6969): [lavf] execute seek (to 0.000000 flags 0)
+12-31 13:51:16.414 I/owlvid  ( 6969): [lavf] seek done
+12-31 13:51:16.414 I/owlvid  ( 6969): [lavf] EOF reached.
+12-31 13:51:16.414 I/owlvid  ( 6969): [cplayer] Track added:
+12-31 13:51:16.414 I/owlvid  ( 6969): [cplayer]  ● Video  --vid=1  (h264 [Main] 1280x720 12 fps) [default]
+12-31 13:51:16.414 I/owlvid  ( 6969): [cplayer]  ● Audio  --aid=1  (aac [LC] 2ch 44100 Hz 65 kbps) [default]
+12-31 13:51:16.414 I/owlvid  ( 6969): [cplayer]  ● Subs   --sid=1  'ليلة القمر.srt' (subrip [Advanced Sub Station Alpha]) [external]
+12-31 13:51:16.598 I/owlvid  ( 6969): [sub/ass] fontselect: (IBM Plex Sans Arabic Medm, 400, 0) -> IBMPlexSansArabic-Medm, 0, IBMPlexSansArabic-Medm
+12-31 13:51:16.623 I/owlvid  ( 6969): [vo/gpu] Reallocating OSD texture to 1024x1024.
+12-31 13:51:16.787 D/AudioFlinger( 3673): mixer(0x7113805a1e40) throttle end: throttle time(11)
+12-31 13:51:17.078 I/owlvid  ( 6969): [vo/gpu] Resize: 1080x2400
+12-31 13:51:17.079 I/owlvid  ( 6969): [vo/gpu] Window size: 1080x2400 (Borders: l=0 t=0 r=0 b=0)
+12-31 13:51:17.079 I/owlvid  ( 6969): [vo/gpu] Video source: 1280x720 (1:1)
+12-31 13:51:17.079 I/owlvid  ( 6969): [vo/gpu] Video display: (0, 0) 1280x720 -> (0, 896) 1080x607
+12-31 13:51:17.079 I/owlvid  ( 6969): [vo/gpu] Video scale: 0.843750/0.843056
+12-31 13:51:17.079 I/owlvid  ( 6969): [vo/gpu] OSD borders: l=0 t=896 r=0 b=897
+12-31 13:51:17.079 I/owlvid  ( 6969): [vo/gpu] Video borders: l=0 t=896 r=0 b=897
+12-31 13:51:17.080 I/owlvid  ( 6969): [vo/gpu] Reported display depth: 8
+12-31 13:51:17.080 I/owlvid  ( 6969): [vo/gpu] Resize: 2400x1080
+12-31 13:51:17.081 I/owlvid  ( 6969): [vo/gpu] Window size: 2400x1080 (Borders: l=0 t=0 r=0 b=0)
+12-31 13:51:17.081 I/owlvid  ( 6969): [vo/gpu] Video source: 1280x720 (1:1)
+12-31 13:51:17.081 I/owlvid  ( 6969): [vo/gpu] Video display: (0, 0) 1280x720 -> (240, 0) 1920x1080
+12-31 13:51:17.081 I/owlvid  ( 6969): [vo/gpu] Video scale: 1.500000/1.500000
+12-31 13:51:17.081 I/owlvid  ( 6969): [vo/gpu] OSD borders: l=240 t=0 r=240 b=0
+12-31 13:51:17.081 I/owlvid  ( 6969): [vo/gpu] Video borders: l=240 t=0 r=240 b=0
+12-31 13:51:17.082 I/owlvid  ( 6969): [vo/gpu] Reported display depth: 8
+12-31 13:51:17.089 I/owlvid  ( 6969): [cplayer] Set property: android-surface-size="2400x1080" -> 1
+12-31 13:51:17.089 I/owlvid  ( 6969): [cplayer] Set property: keepaspect="yes" -> 1
+12-31 13:51:17.089 I/owlvid  ( 6969): [cplayer] Set property: panscan="0" -> 1
+12-31 13:51:17.089 I/owlvid  ( 6969): [cplayer] Set property: video-aspect-override="no" -> 1
+12-31 13:51:17.089 I/owlvid  ( 6969): [cplayer] Set property: video-unscaled="no" -> 1
+12-31 13:51:17.089 I/owlvid  ( 6969): [cplayer] Set property: video-zoom="0.0000" -> 1
+12-31 13:51:17.089 I/owlvid  ( 6969): [cplayer] Set property: video-pan-x="0.0000" -> 1
+12-31 13:51:17.090 I/owlvid  ( 6969): [cplayer] Set property: video-pan-y="0.0000" -> 1
+12-31 13:51:17.090 I/owlvid  ( 6969): [cplayer] Set property: video-rotate="0" -> 1
+12-31 13:51:17.178 D/AudioFlinger( 3673): mixer(0x7113805a1e40) throttle end: throttle time(2)
+12-31 13:51:17.349 I/owlvid  ( 6969): [cplayer] Set property: sub-scale="1.00" -> 1
+12-31 13:51:17.349 I/owlvid  ( 6969): [cplayer] Set property: sub-pos="82" -> 1
+12-31 13:51:17.350 I/owlvid  ( 6969): [cplayer] Set property: sub-visibility="yes" -> 1
+12-31 13:51:17.350 I/owlvid  ( 6969): [cplayer] Set property: secondary-sub-visibility="yes" -> 1
+12-31 13:51:17.350 I/owlvid  ( 6969): [cplayer] Set property: sub-border-style="outline-and-shadow" -> 1
+12-31 13:51:17.381 I/owlvid  ( 6969): [cplayer] Set property: sub-back-color="#00000000" -> 1
+12-31 13:51:17.381 I/owlvid  ( 6969): [cplayer] Set property: sub-outline-size="2.6" -> 1
+12-31 13:51:17.381 I/owlvid  ( 6969): [cplayer] Set property: sub-border-size="2.6" -> 1
+12-31 13:51:17.381 I/owlvid  ( 6969): [cplayer] Set property: sub-shadow-offset="0.6" -> 1
+12-31 13:51:17.381 I/owlvid  ( 6969): [cplayer] Set property: secondary-sub-pos="36" -> 1
+12-31 13:51:17.381 I/owlvid  ( 6969): [cplayer] Set property: keepaspect="yes" -> 1
+12-31 13:51:17.381 I/owlvid  ( 6969): [cplayer] Set property: panscan="0" -> 1
+12-31 13:51:17.381 I/owlvid  ( 6969): [cplayer] Set property: video-aspect-override="no" -> 1
+12-31 13:51:17.381 I/owlvid  ( 6969): [cplayer] Set property: video-unscaled="no" -> 1
+12-31 13:51:17.381 I/owlvid  ( 6969): [cplayer] Set property: video-zoom="0.0000" -> 1
+12-31 13:51:17.381 I/owlvid  ( 6969): [cplayer] Set property: video-pan-x="0.0000" -> 1
+12-31 13:51:17.381 I/owlvid  ( 6969): [cplayer] Set property: video-pan-y="0.0000" -> 1
+12-31 13:51:17.381 I/owlvid  ( 6969): [cplayer] Set property: video-rotate="0" -> 1
+12-31 13:51:18.270 D/AudioFlinger( 3673): mixer(0x7113805a1e40) throttle end: throttle time(11)
+12-31 13:51:19.250 I/owlvid  ( 6969): [cplayer] Set property: sub-scale="1.00" -> 1
+12-31 13:51:19.250 I/owlvid  ( 6969): [cplayer] Set property: sub-pos="100" -> 1
+12-31 13:51:19.250 I/owlvid  ( 6969): [cplayer] Set property: sub-visibility="yes" -> 1
+12-31 13:51:19.250 I/owlvid  ( 6969): [cplayer] Set property: secondary-sub-visibility="yes" -> 1
+12-31 13:51:19.250 I/owlvid  ( 6969): [cplayer] Set property: sub-border-style="outline-and-shadow" -> 1
+12-31 13:51:19.250 I/owlvid  ( 6969): [cplayer] Set property: sub-back-color="#00000000" -> 1
+12-31 13:51:19.250 I/owlvid  ( 6969): [cplayer] Set property: sub-outline-size="2.6" -> 1
+12-31 13:51:19.250 I/owlvid  ( 6969): [cplayer] Set property: sub-border-size="2.6" -> 1
+12-31 13:51:19.250 I/owlvid  ( 6969): [cplayer] Set property: sub-shadow-offset="0.6" -> 1
+12-31 13:51:19.250 I/owlvid  ( 6969): [cplayer] Set property: secondary-sub-pos="0" -> 1
+12-31 13:51:19.388 D/AudioFlinger( 3673): mixer(0x7113805a1e40) throttle end: throttle time(6)
+12-31 13:51:23.180 D/AudioFlinger( 3673): mixer(0x7113805a1e40) throttle end: throttle time(3)
+12-31 13:51:25.353 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:51:25.713 I/AndroidRuntime( 7026): Using default boot image
+12-31 13:51:25.713 I/AndroidRuntime( 7026): Leaving lock profiling enabled
+12-31 13:51:25.805 D/AndroidRuntime( 7026): Calling main entry com.android.commands.input.Input
+12-31 13:51:26.200 I/owlvid  ( 6969): [vo/gpu] Resize: 2400x1080
+12-31 13:51:26.200 I/owlvid  ( 6969): [vo/gpu] Window size: 2400x1080 (Borders: l=0 t=0 r=0 b=0)
+12-31 13:51:26.200 I/owlvid  ( 6969): [vo/gpu] Video source: 1280x720 (1:1)
+12-31 13:51:26.200 I/owlvid  ( 6969): [vo/gpu] Video display: (0, 0) 1280x720 -> (240, 0) 1920x1080
+12-31 13:51:26.200 I/owlvid  ( 6969): [vo/gpu] Video scale: 1.500000/1.500000
+12-31 13:51:26.200 I/owlvid  ( 6969): [vo/gpu] OSD borders: l=240 t=0 r=240 b=0
+12-31 13:51:26.202 I/owlvid  ( 6969): [vo/gpu] Video borders: l=240 t=0 r=240 b=0
+12-31 13:51:26.202 I/owlvid  ( 6969): [vo/gpu] Reported display depth: 8
+12-31 13:51:26.264 I/owlvid  ( 6969): [vo/null] reconfig to 960x540 unknown auto/auto/auto/auto/auto CL=unknown
+12-31 13:51:26.287 I/owlvid  ( 6969): [vd] Container reported FPS: 12.000000
+12-31 13:51:26.287 I/owlvid  ( 6969): [vd] Codec list:
+12-31 13:51:26.291 I/owlvid  ( 6969): [vd]     h264 - H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10
+12-31 13:51:26.291 I/owlvid  ( 6969): [vd]     h264_mediacodec (h264) - H.264 Android MediaCodec decoder
+12-31 13:51:26.291 I/owlvid  ( 6969): [vd] Opening decoder h264
+12-31 13:51:26.292 I/owlvid  ( 6969): [vd] Looking at hwdec h264_mediacodec-mediacodec...
+12-31 13:51:26.292 I/owlvid  ( 6969): [vd] Could not create device.
+12-31 13:51:26.292 I/owlvid  ( 6969): [vd] Looking at hwdec h264_mediacodec-mediacodec-copy...
+12-31 13:51:26.292 I/owlvid  ( 6969): [vd] Trying hardware decoding via h264_mediacodec-mediacodec-copy.
+12-31 13:51:26.292 I/owlvid  ( 6969): [vd] Using underlying hw-decoder 'h264_mediacodec'
+12-31 13:51:26.292 I/owlvid  ( 6969): [vd] Pixel formats supported by decoder: mediacodec
+12-31 13:51:26.292 I/owlvid  ( 6969): [vd] Codec profile: Main (0x4d)
+12-31 13:51:26.292 I/owlvid  ( 6969): [vd] Requesting pixfmt 'mediacodec' from decoder.
+12-31 13:51:26.292 I/owlvid  ( 6969): [ffmpeg/video] h264_mediacodec: Both surface and native_window are NULL
+12-31 13:51:26.292 I/owlvid  ( 6969): [ffmpeg/video] h264_mediacodec: Using surface 0x0
+12-31 13:51:26.292 I/owlvid  ( 6969): [ffmpeg/video] h264_mediacodec: MediaCodec 0x0 failed to start
+12-31 13:51:26.292 I/owlvid  ( 6969): [vd] Could not open codec.
+12-31 13:51:26.292 I/owlvid  ( 6969): [vd] Attempting next decoding method after failure of h264_mediacodec-mediacodec-copy.
+12-31 13:51:26.292 I/owlvid  ( 6969): [vd] Using software decoding.
+12-31 13:51:26.292 I/owlvid  ( 6969): [vd] Detected 4 logical cores.
+12-31 13:51:26.292 I/owlvid  ( 6969): [vd] Requesting 5 threads for decoding.
+12-31 13:51:26.292 I/owlvid  ( 6969): [vd] Selected decoder: h264 - H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10
+12-31 13:51:26.292 I/owlvid  ( 6969): [vf] User filter list:
+12-31 13:51:26.292 I/owlvid  ( 6969): [vf]   (empty)
+12-31 13:51:26.311 I/owlvid  ( 6969): [cplayer] Set property: vo="null" -> 1
+12-31 13:51:26.311 I/owlvid  ( 6969): [cplayer] Set property: force-window="no" -> 1
+12-31 13:51:26.326 I/owlvid  ( 6969): [lavf] deselect track 0
+12-31 13:51:26.326 I/owlvid  ( 6969): [cplayer] Track switched:
+12-31 13:51:26.326 I/owlvid  ( 6969): [cplayer]  ○ Video  --vid=1  (h264 [Main] 1280x720 12 fps) [default]
+12-31 13:51:26.326 I/owlvid  ( 6969): [cplayer]  ● Audio  --aid=1  (aac [LC] 2ch 44100 Hz 65 kbps) [default]
+12-31 13:51:26.326 I/owlvid  ( 6969): [cplayer]  ● Subs   --sid=1  'ليلة القمر.srt' (subrip [Advanced Sub Station Alpha]) [external]
+12-31 13:51:26.326 I/owlvid  ( 6969): [cplayer] Set property: vid="no" -> 1
+12-31 13:51:26.326 I/owlvid  ( 6969): [cplayer] EOF code: 4  
+12-31 13:51:26.337 I/owlvid  ( 6969): [cplayer] finished playback, success (reason 2)
+12-31 13:51:26.352 I/MediaFocusControl( 3741): abandonAudioFocus() from uid/pid 10116/6969 clientId=android.media.AudioManager@ea7a987com.owlvid.player.S1@87480b4
+12-31 13:51:30.095 I/ActivityManager( 3741): Force stopping com.owlvid.player appid=10116 user=0: from pid 7056
+12-31 13:51:30.098 I/ActivityManager( 3741): Killing 6969:com.owlvid.player/u0a116 (adj 900): stop com.owlvid.player
+12-31 13:51:30.241 I/ActivityTaskManager( 3741): START u0 {flg=0x10000000 cmp=com.owlvid.player/.MainActivity} from uid 0
+12-31 13:51:30.415 I/ActivityManager( 3741): Start proc 7065:com.owlvid.player/u0a116 for activity {com.owlvid.player/com.owlvid.player.MainActivity}
+12-31 13:51:30.444 W/m.owlvid.playe( 7065): Unexpected CPU variant for X86 using defaults: x86_64
+12-31 13:51:30.610 W/RenderThread( 7065): type=1400 audit(0.0:19): avc: denied { write } for name="property_service" dev="tmpfs" ino=8469 scontext=u:r:untrusted_app:s0:c116,c256,c512,c768 tcontext=u:object_r:property_socket:s0 tclass=sock_file permissive=0 app=com.owlvid.player
+12-31 13:51:31.861 I/ActivityTaskManager( 3741): Displayed com.owlvid.player/.MainActivity: +1s619ms
+12-31 13:51:35.463 I/AndroidRuntime( 7096): Using default boot image
+12-31 13:51:35.463 I/AndroidRuntime( 7096): Leaving lock profiling enabled
+12-31 13:51:36.671 I/AndroidRuntime( 7115): Using default boot image
+12-31 13:51:36.671 I/AndroidRuntime( 7115): Leaving lock profiling enabled
+12-31 13:51:36.719 D/AndroidRuntime( 7115): Calling main entry com.android.commands.input.Input
+12-31 13:51:37.924 I/AndroidRuntime( 7136): Using default boot image
+12-31 13:51:37.924 I/AndroidRuntime( 7136): Leaving lock profiling enabled
+12-31 13:51:39.151 I/AndroidRuntime( 7155): Using default boot image
+12-31 13:51:39.151 I/AndroidRuntime( 7155): Leaving lock profiling enabled
+12-31 13:51:39.202 D/AndroidRuntime( 7155): Calling main entry com.android.commands.input.Input
+12-31 13:51:40.468 I/chatty  ( 7065): uid=10116(com.owlvid.player) identical 3 lines
+12-31 13:51:41.537 I/chatty  ( 7065): uid=10116(com.owlvid.player) identical 10 lines
+12-31 13:51:43.209 I/AndroidRuntime( 7174): Using default boot image
+12-31 13:51:43.209 I/AndroidRuntime( 7174): Leaving lock profiling enabled
+12-31 13:51:48.016 I/AndroidRuntime( 7193): Using default boot image
+12-31 13:51:48.016 I/AndroidRuntime( 7193): Leaving lock profiling enabled
+12-31 13:51:53.038 I/AndroidRuntime( 7212): Using default boot image
+12-31 13:51:53.038 I/AndroidRuntime( 7212): Leaving lock profiling enabled
+12-31 13:51:53.146 D/AndroidRuntime( 7212): Calling main entry com.android.commands.input.Input
+12-31 13:51:53.495 I/chatty  ( 7065): uid=10116(com.owlvid.player) identical 2 lines
+12-31 13:51:54.405 I/AndroidRuntime( 7226): Using default boot image
+12-31 13:51:54.405 I/AndroidRuntime( 7226): Leaving lock profiling enabled
+12-31 13:51:54.635 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:51:55.631 I/AndroidRuntime( 7245): Using default boot image
+12-31 13:51:55.631 I/AndroidRuntime( 7245): Leaving lock profiling enabled
+12-31 13:51:56.844 I/AndroidRuntime( 7264): Using default boot image
+12-31 13:51:56.844 I/AndroidRuntime( 7264): Leaving lock profiling enabled
+12-31 13:51:56.890 D/AndroidRuntime( 7264): Calling main entry com.android.commands.input.Input
+12-31 13:51:57.193 I/chatty  ( 7065): uid=10116(com.owlvid.player) identical 2 lines
+12-31 13:51:58.115 I/AndroidRuntime( 7283): Using default boot image
+12-31 13:51:58.116 I/AndroidRuntime( 7283): Leaving lock profiling enabled
+12-31 13:51:59.779 I/AndroidRuntime( 7303): Using default boot image
+12-31 13:51:59.779 I/AndroidRuntime( 7303): Leaving lock profiling enabled
+12-31 13:51:59.899 D/AndroidRuntime( 7303): Calling main entry com.android.commands.input.Input
+12-31 13:52:01.965 W/NotificationService( 3741): Toast already killed. pkg=com.owlvid.player callback=android.app.ITransientNotification$Stub$Proxy@2bc42e5
+12-31 13:52:02.721 I/AndroidRuntime( 7316): Using default boot image
+12-31 13:52:02.721 I/AndroidRuntime( 7316): Leaving lock profiling enabled
+12-31 13:52:02.771 D/AndroidRuntime( 7316): Calling main entry com.android.commands.content.Content
+12-31 13:52:02.903 I/AndroidRuntime( 7341): Using default boot image
+12-31 13:52:02.903 I/AndroidRuntime( 7341): Leaving lock profiling enabled
+12-31 13:52:04.121 I/AndroidRuntime( 7360): Using default boot image
+12-31 13:52:04.121 I/AndroidRuntime( 7360): Leaving lock profiling enabled
+12-31 13:52:04.171 D/AndroidRuntime( 7360): Calling main entry com.android.commands.input.Input
+12-31 13:52:05.120 I/chatty  ( 7065): uid=10116(com.owlvid.player) identical 5 lines
+12-31 13:52:05.612 I/chatty  ( 7065): uid=10116(com.owlvid.player) identical 4 lines
+12-31 13:52:07.954 I/AndroidRuntime( 7376): Using default boot image
+12-31 13:52:07.954 I/AndroidRuntime( 7376): Leaving lock profiling enabled
+12-31 13:52:14.987 I/AndroidRuntime( 7397): Using default boot image
+12-31 13:52:14.987 I/AndroidRuntime( 7397): Leaving lock profiling enabled
+12-31 13:52:26.982 I/AndroidRuntime( 7414): Using default boot image
+12-31 13:52:26.982 I/AndroidRuntime( 7414): Leaving lock profiling enabled
+12-31 13:52:29.187 I/AndroidRuntime( 7433): Using default boot image
+12-31 13:52:29.187 I/AndroidRuntime( 7433): Leaving lock profiling enabled
+12-31 13:52:29.326 D/AndroidRuntime( 7433): Calling main entry com.android.commands.input.Input
+12-31 13:52:29.738 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:52:29.752 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:52:30.254 I/chatty  ( 7065): uid=10116(com.owlvid.player) identical 1 line
+12-31 13:52:31.572 I/AndroidRuntime( 7451): Using default boot image
+12-31 13:52:31.572 I/AndroidRuntime( 7451): Leaving lock profiling enabled
+12-31 13:52:31.701 D/AndroidRuntime( 7451): Calling main entry com.android.commands.input.Input
+12-31 13:52:33.335 I/AndroidRuntime( 7464): Using default boot image
+12-31 13:52:33.335 I/AndroidRuntime( 7464): Leaving lock profiling enabled
+12-31 13:52:34.622 I/AndroidRuntime( 7484): Using default boot image
+12-31 13:52:34.622 I/AndroidRuntime( 7484): Leaving lock profiling enabled
+12-31 13:52:34.679 D/AndroidRuntime( 7484): Calling main entry com.android.commands.input.Input
+12-31 13:52:35.135 V/GrantPermissionsActivity( 4050): Permission grant result requestId=-8533732377105047518 callingUid=10116 callingPackage=com.owlvid.player permission=android.permission.WRITE_EXTERNAL_STORAGE isImplicit=false result=5
+12-31 13:52:35.341 V/GrantPermissionsActivity( 4050): Permission grant result requestId=-8533732377105047518 callingUid=10116 callingPackage=com.owlvid.player permission=android.permission.READ_EXTERNAL_STORAGE isImplicit=true result=5
+12-31 13:52:35.546 W/MediaProvider( 4644): Ignoring mutation of title from com.owlvid.player
+12-31 13:52:39.914 I/AndroidRuntime( 7521): Using default boot image
+12-31 13:52:39.914 I/AndroidRuntime( 7521): Leaving lock profiling enabled
+12-31 13:52:39.962 D/AndroidRuntime( 7521): Calling main entry com.android.commands.content.Content
+12-31 13:52:50.778 I/ActivityManager( 3741): Force stopping com.owlvid.player appid=10116 user=0: from pid 7764
+12-31 13:52:50.779 I/ActivityManager( 3741): Killing 7065:com.owlvid.player/u0a116 (adj 0): stop com.owlvid.player
+12-31 13:52:50.784 W/ActivityTaskManager( 3741): Force removing ActivityRecord{3d325ce u0 com.owlvid.player/.MainActivity t6 f}: app died, no saved state
+12-31 13:52:50.885 I/ActivityTaskManager( 3741): START u0 {flg=0x10000000 cmp=com.owlvid.player/.MainActivity} from uid 0
+12-31 13:52:50.995 W/m.owlvid.playe( 7772): Unexpected CPU variant for X86 using defaults: x86_64
+12-31 13:52:51.000 I/ActivityManager( 3741): Start proc 7772:com.owlvid.player/u0a116 for activity {com.owlvid.player/com.owlvid.player.MainActivity}
+12-31 13:52:51.160 W/RenderThread( 7772): type=1400 audit(0.0:21): avc: denied { write } for name="property_service" dev="tmpfs" ino=8469 scontext=u:r:untrusted_app:s0:c116,c256,c512,c768 tcontext=u:object_r:property_socket:s0 tclass=sock_file permissive=0 app=com.owlvid.player
+12-31 13:52:52.402 I/ActivityTaskManager( 3741): Displayed com.owlvid.player/.MainActivity: +1s498ms
+12-31 13:52:55.975 I/AndroidRuntime( 7823): Using default boot image
+12-31 13:52:55.975 I/AndroidRuntime( 7823): Leaving lock profiling enabled
+12-31 13:52:57.201 I/AndroidRuntime( 7842): Using default boot image
+12-31 13:52:57.201 I/AndroidRuntime( 7842): Leaving lock profiling enabled
+12-31 13:52:57.249 D/AndroidRuntime( 7842): Calling main entry com.android.commands.input.Input
+12-31 13:52:58.491 I/AndroidRuntime( 7859): Using default boot image
+12-31 13:52:58.491 I/AndroidRuntime( 7859): Leaving lock profiling enabled
+12-31 13:52:59.752 I/AndroidRuntime( 7879): Using default boot image
+12-31 13:52:59.752 I/AndroidRuntime( 7879): Leaving lock profiling enabled
+12-31 13:52:59.807 D/AndroidRuntime( 7879): Calling main entry com.android.commands.input.Input
+12-31 13:53:01.095 I/chatty  ( 7772): uid=10116(com.owlvid.player) identical 3 lines
+12-31 13:53:02.076 I/chatty  ( 7772): uid=10116(com.owlvid.player) identical 9 lines
+12-31 13:53:03.998 I/AndroidRuntime( 7897): Using default boot image
+12-31 13:53:03.998 I/AndroidRuntime( 7897): Leaving lock profiling enabled
+12-31 13:53:13.355 I/AndroidRuntime( 7918): Using default boot image
+12-31 13:53:13.355 I/AndroidRuntime( 7918): Leaving lock profiling enabled
+12-31 13:53:25.146 I/AndroidRuntime( 7935): Using default boot image
+12-31 13:53:25.146 I/AndroidRuntime( 7935): Leaving lock profiling enabled
+12-31 13:53:36.225 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:53:37.337 I/AndroidRuntime( 7951): Using default boot image
+12-31 13:53:37.337 I/AndroidRuntime( 7951): Leaving lock profiling enabled
+12-31 13:53:41.201 I/AndroidRuntime( 7970): Using default boot image
+12-31 13:53:41.201 I/AndroidRuntime( 7970): Leaving lock profiling enabled
+12-31 13:53:41.404 D/AndroidRuntime( 7970): Calling main entry com.android.commands.input.Input
+12-31 13:53:41.848 I/chatty  ( 7772): uid=10116(com.owlvid.player) identical 3 lines
+12-31 13:53:42.449 I/chatty  ( 7772): uid=10116(com.owlvid.player) identical 1 line
+12-31 13:53:43.435 I/AndroidRuntime( 7987): Using default boot image
+12-31 13:53:43.435 I/AndroidRuntime( 7987): Leaving lock profiling enabled
+12-31 13:53:43.484 D/AndroidRuntime( 7987): Calling main entry com.android.commands.input.Input
+12-31 13:53:44.996 I/AndroidRuntime( 8000): Using default boot image
+12-31 13:53:44.996 I/AndroidRuntime( 8000): Leaving lock profiling enabled
+12-31 13:53:46.255 I/AndroidRuntime( 8019): Using default boot image
+12-31 13:53:46.255 I/AndroidRuntime( 8019): Leaving lock profiling enabled
+12-31 13:53:46.303 D/AndroidRuntime( 8019): Calling main entry com.android.commands.input.Input
+12-31 13:53:47.515 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:53:49.704 I/AndroidRuntime( 8037): Using default boot image
+12-31 13:53:49.704 I/AndroidRuntime( 8037): Leaving lock profiling enabled
+12-31 13:53:51.027 I/AndroidRuntime( 8062): Using default boot image
+12-31 13:53:51.028 I/AndroidRuntime( 8062): Leaving lock profiling enabled
+12-31 13:53:51.077 D/AndroidRuntime( 8062): Calling main entry com.android.commands.input.Input
+12-31 13:53:52.065 I/AndroidRuntime( 8076): Using default boot image
+12-31 13:53:52.065 I/AndroidRuntime( 8076): Leaving lock profiling enabled
+12-31 13:53:52.130 D/AndroidRuntime( 8076): Calling main entry com.android.commands.input.Input
+12-31 13:53:54.207 I/ActivityManager( 3741): Force stopping com.owlvid.player appid=10116 user=0: from pid 8096
+12-31 13:53:54.208 I/ActivityManager( 3741): Killing 7772:com.owlvid.player/u0a116 (adj 0): stop com.owlvid.player
+12-31 13:53:54.208 W/ActivityTaskManager( 3741): Force removing ActivityRecord{f6fb0d u0 com.owlvid.player/.MainActivity t7 f}: app died, no saved state
+12-31 13:53:54.318 I/ActivityTaskManager( 3741): START u0 {flg=0x10000000 cmp=com.owlvid.player/.MainActivity} from uid 0
+12-31 13:53:54.526 I/ActivityManager( 3741): Start proc 8106:com.owlvid.player/u0a116 for activity {com.owlvid.player/com.owlvid.player.MainActivity}
+12-31 13:53:54.569 W/m.owlvid.playe( 8106): Unexpected CPU variant for X86 using defaults: x86_64
+12-31 13:53:54.970 W/RenderThread( 8106): type=1400 audit(0.0:22): avc: denied { write } for name="property_service" dev="tmpfs" ino=8469 scontext=u:r:untrusted_app:s0:c116,c256,c512,c768 tcontext=u:object_r:property_socket:s0 tclass=sock_file permissive=0 app=com.owlvid.player
+12-31 13:53:56.067 I/ActivityTaskManager( 3741): Displayed com.owlvid.player/.MainActivity: +1s737ms
+12-31 13:53:59.625 I/AndroidRuntime( 8138): Using default boot image
+12-31 13:53:59.625 I/AndroidRuntime( 8138): Leaving lock profiling enabled
+12-31 13:54:00.891 I/AndroidRuntime( 8158): Using default boot image
+12-31 13:54:00.891 I/AndroidRuntime( 8158): Leaving lock profiling enabled
+12-31 13:54:00.941 D/AndroidRuntime( 8158): Calling main entry com.android.commands.input.Input
+12-31 13:54:02.140 I/AndroidRuntime( 8175): Using default boot image
+12-31 13:54:02.140 I/AndroidRuntime( 8175): Leaving lock profiling enabled
+12-31 13:54:03.357 I/AndroidRuntime( 8194): Using default boot image
+12-31 13:54:03.357 I/AndroidRuntime( 8194): Leaving lock profiling enabled
+12-31 13:54:03.407 D/AndroidRuntime( 8194): Calling main entry com.android.commands.input.Input
+12-31 13:54:04.623 I/chatty  ( 8106): uid=10116(com.owlvid.player) identical 3 lines
+12-31 13:54:05.711 I/chatty  ( 8106): uid=10116(com.owlvid.player) identical 9 lines
+12-31 13:54:07.507 I/AndroidRuntime( 8214): Using default boot image
+12-31 13:54:07.507 I/AndroidRuntime( 8214): Leaving lock profiling enabled
+12-31 13:54:09.808 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:54:10.726 I/AndroidRuntime( 8233): Using default boot image
+12-31 13:54:10.726 I/AndroidRuntime( 8233): Leaving lock profiling enabled
+12-31 13:54:19.510 I/AndroidRuntime( 8252): Using default boot image
+12-31 13:54:19.510 I/AndroidRuntime( 8252): Leaving lock profiling enabled
+12-31 13:54:19.694 D/AndroidRuntime( 8252): Calling main entry com.android.commands.input.Input
+12-31 13:54:20.027 I/chatty  ( 8106): uid=10116(com.owlvid.player) identical 1 line
+12-31 13:54:20.159 E/InputDispatcher( 3741): Window handle Window{d597e3 u0 com.owlvid.player/com.owlvid.player.MainActivity} has no registered input channel
+12-31 13:54:22.429 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:54:23.721 I/AndroidRuntime( 8270): Using default boot image
+12-31 13:54:23.721 I/AndroidRuntime( 8270): Leaving lock profiling enabled
+12-31 13:54:24.956 I/AndroidRuntime( 8289): Using default boot image
+12-31 13:54:24.956 I/AndroidRuntime( 8289): Leaving lock profiling enabled
+12-31 13:54:25.004 D/AndroidRuntime( 8289): Calling main entry com.android.commands.input.Input
+12-31 13:54:25.111 D/AudioFlinger( 3673): mixer(0x7113805a1e40) throttle end: throttle time(10)
+12-31 13:54:27.142 I/AndroidRuntime( 8306): Using default boot image
+12-31 13:54:27.142 I/AndroidRuntime( 8306): Leaving lock profiling enabled
+12-31 13:54:27.233 D/AndroidRuntime( 8306): Calling main entry com.android.commands.input.Input
+12-31 13:54:29.269 I/AndroidRuntime( 8323): Using default boot image
+12-31 13:54:29.269 I/AndroidRuntime( 8323): Leaving lock profiling enabled
+12-31 13:54:30.517 I/AndroidRuntime( 8343): Using default boot image
+12-31 13:54:30.517 I/AndroidRuntime( 8343): Leaving lock profiling enabled
+12-31 13:54:30.602 D/AndroidRuntime( 8343): Calling main entry com.android.commands.input.Input
+12-31 13:54:30.794 W/MediaProvider( 4644): Ignoring mutation of title from com.owlvid.player
+12-31 13:54:33.082 I/AndroidRuntime( 8358): Using default boot image
+12-31 13:54:33.082 I/AndroidRuntime( 8358): Leaving lock profiling enabled
+12-31 13:54:35.357 I/AndroidRuntime( 8392): Using default boot image
+12-31 13:54:35.357 I/AndroidRuntime( 8392): Leaving lock profiling enabled
+12-31 13:54:35.406 D/AndroidRuntime( 8392): Calling main entry com.android.commands.content.Content
+12-31 13:54:35.421 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:54:35.491 I/AndroidRuntime( 8406): Using default boot image
+12-31 13:54:35.491 I/AndroidRuntime( 8406): Leaving lock profiling enabled
+12-31 13:54:35.539 D/AndroidRuntime( 8406): Calling main entry com.android.commands.input.Input
+12-31 13:54:35.579 W/MediaProvider( 4644): Ignoring mutation of title from com.owlvid.player
+12-31 13:54:42.707 I/ActivityManager( 3741): Force stopping com.owlvid.player appid=10116 user=0: from pid 8435
+12-31 13:54:42.707 I/ActivityManager( 3741): Killing 8106:com.owlvid.player/u0a116 (adj 0): stop com.owlvid.player
+12-31 13:54:42.708 W/ActivityTaskManager( 3741): Force removing ActivityRecord{c06f6ab u0 com.owlvid.player/.MainActivity t8 f}: app died, no saved state
+12-31 13:54:42.752 I/ActivityTaskManager( 3741): START u0 {flg=0x10000000 cmp=com.owlvid.player/.MainActivity} from uid 0
+12-31 13:54:42.885 I/ActivityManager( 3741): Start proc 8444:com.owlvid.player/u0a116 for activity {com.owlvid.player/com.owlvid.player.MainActivity}
+12-31 13:54:42.890 W/m.owlvid.playe( 8444): Unexpected CPU variant for X86 using defaults: x86_64
+12-31 13:54:43.028 I/ActivityTaskManager( 3741): Displayed com.owlvid.player/.MainActivity: +67ms
+12-31 13:54:43.090 W/RenderThread( 8444): type=1400 audit(0.0:27): avc: denied { write } for name="property_service" dev="tmpfs" ino=8469 scontext=u:r:untrusted_app:s0:c116,c256,c512,c768 tcontext=u:object_r:property_socket:s0 tclass=sock_file permissive=0 app=com.owlvid.player
+12-31 13:54:46.573 I/AndroidRuntime( 8489): Using default boot image
+12-31 13:54:46.573 I/AndroidRuntime( 8489): Leaving lock profiling enabled
+12-31 13:54:47.835 I/AndroidRuntime( 8508): Using default boot image
+12-31 13:54:47.835 I/AndroidRuntime( 8508): Leaving lock profiling enabled
+12-31 13:54:47.883 D/AndroidRuntime( 8508): Calling main entry com.android.commands.input.Input
+12-31 13:54:48.588 I/chatty  ( 8444): uid=10116(com.owlvid.player) identical 3 lines
+12-31 13:54:49.115 I/AndroidRuntime( 8524): Using default boot image
+12-31 13:54:49.115 I/AndroidRuntime( 8524): Leaving lock profiling enabled
+12-31 13:54:50.366 I/AndroidRuntime( 8543): Using default boot image
+12-31 13:54:50.366 I/AndroidRuntime( 8543): Leaving lock profiling enabled
+12-31 13:54:50.414 D/AndroidRuntime( 8543): Calling main entry com.android.commands.input.Input
+12-31 13:54:50.955 I/chatty  ( 8444): uid=10116(com.owlvid.player) identical 3 lines
+12-31 13:54:53.775 I/AndroidRuntime( 8565): Using default boot image
+12-31 13:54:53.775 I/AndroidRuntime( 8565): Leaving lock profiling enabled
+12-31 13:54:54.999 I/AndroidRuntime( 8587): Using default boot image
+12-31 13:54:54.999 I/AndroidRuntime( 8587): Leaving lock profiling enabled
+12-31 13:54:55.049 D/AndroidRuntime( 8587): Calling main entry com.android.commands.input.Input
+12-31 13:54:56.320 I/AndroidRuntime( 8604): Using default boot image
+12-31 13:54:56.320 I/AndroidRuntime( 8604): Leaving lock profiling enabled
+12-31 13:54:57.558 I/AndroidRuntime( 8626): Using default boot image
+12-31 13:54:57.558 I/AndroidRuntime( 8626): Leaving lock profiling enabled
+12-31 13:54:57.605 D/AndroidRuntime( 8626): Calling main entry com.android.commands.input.Input
+12-31 13:54:59.995 I/AndroidRuntime( 8644): Using default boot image
+12-31 13:54:59.995 I/AndroidRuntime( 8644): Leaving lock profiling enabled
+12-31 13:55:01.261 I/AndroidRuntime( 8663): Using default boot image
+12-31 13:55:01.261 I/AndroidRuntime( 8663): Leaving lock profiling enabled
+12-31 13:55:02.491 I/AndroidRuntime( 8682): Using default boot image
+12-31 13:55:02.491 I/AndroidRuntime( 8682): Leaving lock profiling enabled
+12-31 13:55:02.541 D/AndroidRuntime( 8682): Calling main entry com.android.commands.input.Input
+12-31 13:55:03.717 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:55:05.744 I/AndroidRuntime( 8699): Using default boot image
+12-31 13:55:05.744 I/AndroidRuntime( 8699): Leaving lock profiling enabled
+12-31 13:55:06.982 I/AndroidRuntime( 8718): Using default boot image
+12-31 13:55:06.982 I/AndroidRuntime( 8718): Leaving lock profiling enabled
+12-31 13:55:07.029 D/AndroidRuntime( 8718): Calling main entry com.android.commands.input.Input
+12-31 13:55:07.138 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:55:08.012 E/InputDispatcher( 3741): Window handle Window{91e154b u0 com.owlvid.player/com.owlvid.player.MainActivity} has no registered input channel
+12-31 13:55:11.138 W/NotificationService( 3741): Toast already killed. pkg=com.owlvid.player callback=android.app.ITransientNotification$Stub$Proxy@235939c
+12-31 13:55:15.294 I/ActivityManager( 3741): Force stopping com.owlvid.player appid=10116 user=0: from pid 8774
+12-31 13:55:15.294 I/ActivityManager( 3741): Killing 8444:com.owlvid.player/u0a116 (adj 0): stop com.owlvid.player
+12-31 13:55:15.295 W/ActivityTaskManager( 3741): Force removing ActivityRecord{816a551 u0 com.owlvid.player/.MainActivity t9 f}: app died, no saved state
+12-31 13:55:15.382 I/ActivityTaskManager( 3741): START u0 {flg=0x10000000 cmp=com.owlvid.player/.MainActivity} from uid 0
+12-31 13:55:15.487 W/m.owlvid.playe( 8783): Unexpected CPU variant for X86 using defaults: x86_64
+12-31 13:55:15.497 I/ActivityManager( 3741): Start proc 8783:com.owlvid.player/u0a116 for activity {com.owlvid.player/com.owlvid.player.MainActivity}
+12-31 13:55:15.690 W/RenderThread( 8783): type=1400 audit(0.0:28): avc: denied { write } for name="property_service" dev="tmpfs" ino=8469 scontext=u:r:untrusted_app:s0:c116,c256,c512,c768 tcontext=u:object_r:property_socket:s0 tclass=sock_file permissive=0 app=com.owlvid.player
+12-31 13:55:16.852 I/ActivityTaskManager( 3741): Displayed com.owlvid.player/.MainActivity: +1s423ms
+12-31 13:55:20.428 I/AndroidRuntime( 8818): Using default boot image
+12-31 13:55:20.428 I/AndroidRuntime( 8818): Leaving lock profiling enabled
+12-31 13:55:21.669 I/AndroidRuntime( 8837): Using default boot image
+12-31 13:55:21.669 I/AndroidRuntime( 8837): Leaving lock profiling enabled
+12-31 13:55:21.718 D/AndroidRuntime( 8837): Calling main entry com.android.commands.input.Input
+12-31 13:55:22.923 I/AndroidRuntime( 8854): Using default boot image
+12-31 13:55:22.923 I/AndroidRuntime( 8854): Leaving lock profiling enabled
+12-31 13:55:24.125 I/AndroidRuntime( 8873): Using default boot image
+12-31 13:55:24.125 I/AndroidRuntime( 8873): Leaving lock profiling enabled
+12-31 13:55:24.174 D/AndroidRuntime( 8873): Calling main entry com.android.commands.input.Input
+12-31 13:55:25.272 I/chatty  ( 8783): uid=10116(com.owlvid.player) identical 3 lines
+12-31 13:55:25.811 I/chatty  ( 8783): uid=10116(com.owlvid.player) identical 3 lines
+12-31 13:55:28.171 I/AndroidRuntime( 8891): Using default boot image
+12-31 13:55:28.171 I/AndroidRuntime( 8891): Leaving lock profiling enabled
+12-31 13:55:39.809 I/AndroidRuntime( 8907): Using default boot image
+12-31 13:55:39.809 I/AndroidRuntime( 8907): Leaving lock profiling enabled
+12-31 13:55:49.777 I/AndroidRuntime( 8926): Using default boot image
+12-31 13:55:49.777 I/AndroidRuntime( 8926): Leaving lock profiling enabled
+12-31 13:55:51.855 I/AndroidRuntime( 8945): Using default boot image
+12-31 13:55:51.855 I/AndroidRuntime( 8945): Leaving lock profiling enabled
+12-31 13:55:51.987 D/AndroidRuntime( 8945): Calling main entry com.android.commands.input.Input
+12-31 13:55:53.508 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:55:53.510 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:55:55.187 I/AndroidRuntime( 8962): Using default boot image
+12-31 13:55:55.187 I/AndroidRuntime( 8962): Leaving lock profiling enabled
+12-31 13:55:56.421 I/AndroidRuntime( 8981): Using default boot image
+12-31 13:55:56.421 I/AndroidRuntime( 8981): Leaving lock profiling enabled
+12-31 13:55:56.471 D/AndroidRuntime( 8981): Calling main entry com.android.commands.input.Input
+12-31 13:55:57.205 I/chatty  ( 8783): uid=10116(com.owlvid.player) identical 1 line
+12-31 13:56:00.540 W/NotificationService( 3741): Toast already killed. pkg=com.owlvid.player callback=android.app.ITransientNotification$Stub$Proxy@816a1ac
+12-31 13:56:02.640 I/ActivityManager( 3741): Force stopping com.owlvid.player appid=10116 user=0: from pid 9013
+12-31 13:56:02.640 I/ActivityManager( 3741): Killing 8783:com.owlvid.player/u0a116 (adj 0): stop com.owlvid.player
+12-31 13:56:02.645 W/ActivityTaskManager( 3741): Force removing ActivityRecord{ccc9f1b u0 com.owlvid.player/.MainActivity t10 f}: app died, no saved state
+12-31 13:56:02.773 I/ActivityTaskManager( 3741): START u0 {flg=0x10000000 cmp=com.owlvid.player/.MainActivity} from uid 0
+12-31 13:56:02.824 I/ActivityManager( 3741): Start proc 9021:com.owlvid.player/u0a116 for activity {com.owlvid.player/com.owlvid.player.MainActivity}
+12-31 13:56:02.836 W/m.owlvid.playe( 9021): Unexpected CPU variant for X86 using defaults: x86_64
+12-31 13:56:03.060 W/RenderThread( 9021): type=1400 audit(0.0:29): avc: denied { write } for name="property_service" dev="tmpfs" ino=8469 scontext=u:r:untrusted_app:s0:c116,c256,c512,c768 tcontext=u:object_r:property_socket:s0 tclass=sock_file permissive=0 app=com.owlvid.player
+12-31 13:56:04.234 I/ActivityTaskManager( 3741): Displayed com.owlvid.player/.MainActivity: +1s458ms
+12-31 13:56:07.791 I/AndroidRuntime( 9055): Using default boot image
+12-31 13:56:07.791 I/AndroidRuntime( 9055): Leaving lock profiling enabled
+12-31 13:56:09.047 I/AndroidRuntime( 9074): Using default boot image
+12-31 13:56:09.047 I/AndroidRuntime( 9074): Leaving lock profiling enabled
+12-31 13:56:09.097 D/AndroidRuntime( 9074): Calling main entry com.android.commands.input.Input
+12-31 13:56:10.304 I/AndroidRuntime( 9091): Using default boot image
+12-31 13:56:10.304 I/AndroidRuntime( 9091): Leaving lock profiling enabled
+12-31 13:56:11.523 I/AndroidRuntime( 9110): Using default boot image
+12-31 13:56:11.524 I/AndroidRuntime( 9110): Leaving lock profiling enabled
+12-31 13:56:11.575 D/AndroidRuntime( 9110): Calling main entry com.android.commands.input.Input
+12-31 13:56:12.600 I/chatty  ( 9021): uid=10116(com.owlvid.player) identical 3 lines
+12-31 13:56:13.088 I/chatty  ( 9021): uid=10116(com.owlvid.player) identical 3 lines
+12-31 13:56:15.418 I/AndroidRuntime( 9128): Using default boot image
+12-31 13:56:15.418 I/AndroidRuntime( 9128): Leaving lock profiling enabled
+12-31 13:56:27.168 I/AndroidRuntime( 9146): Using default boot image
+12-31 13:56:27.168 I/AndroidRuntime( 9146): Leaving lock profiling enabled
+12-31 13:56:29.017 I/AndroidRuntime( 9165): Using default boot image
+12-31 13:56:29.017 I/AndroidRuntime( 9165): Leaving lock profiling enabled
+12-31 13:56:41.362 I/AndroidRuntime( 9182): Using default boot image
+12-31 13:56:41.362 I/AndroidRuntime( 9182): Leaving lock profiling enabled
+12-31 13:56:43.900 I/AndroidRuntime( 9202): Using default boot image
+12-31 13:56:43.900 I/AndroidRuntime( 9202): Leaving lock profiling enabled
+12-31 13:56:43.950 D/AndroidRuntime( 9202): Calling main entry com.android.commands.input.Input
+12-31 13:56:45.500 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:56:47.092 I/AndroidRuntime( 9220): Using default boot image
+12-31 13:56:47.092 I/AndroidRuntime( 9220): Leaving lock profiling enabled
+12-31 13:56:48.328 I/AndroidRuntime( 9239): Using default boot image
+12-31 13:56:48.328 I/AndroidRuntime( 9239): Leaving lock profiling enabled
+12-31 13:56:49.563 I/AndroidRuntime( 9258): Using default boot image
+12-31 13:56:49.563 I/AndroidRuntime( 9258): Leaving lock profiling enabled
+12-31 13:56:49.611 D/AndroidRuntime( 9258): Calling main entry com.android.commands.input.Input
+12-31 13:56:53.026 I/AndroidRuntime( 9279): Using default boot image
+12-31 13:56:53.026 I/AndroidRuntime( 9279): Leaving lock profiling enabled
+12-31 13:56:53.074 D/AndroidRuntime( 9279): Calling main entry com.android.commands.content.Content
+12-31 13:56:53.149 I/AndroidRuntime( 9293): Using default boot image
+12-31 13:56:53.149 I/AndroidRuntime( 9293): Leaving lock profiling enabled
+12-31 13:56:53.450 W/NotificationService( 3741): Toast already killed. pkg=com.owlvid.player callback=android.app.ITransientNotification$Stub$Proxy@c817cb7
+12-31 13:56:54.383 I/AndroidRuntime( 9312): Using default boot image
+12-31 13:56:54.383 I/AndroidRuntime( 9312): Leaving lock profiling enabled
+12-31 13:56:54.431 D/AndroidRuntime( 9312): Calling main entry com.android.commands.input.Input
+12-31 13:56:55.627 I/AndroidRuntime( 9326): Using default boot image
+12-31 13:56:55.627 I/AndroidRuntime( 9326): Leaving lock profiling enabled
+12-31 13:56:55.675 D/AndroidRuntime( 9326): Calling main entry com.android.commands.content.Content
+12-31 13:56:55.683 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:56:55.711 I/ActivityManager( 3741): Force stopping com.owlvid.player appid=10116 user=0: from pid 9342
+12-31 13:56:55.711 I/ActivityManager( 3741): Killing 9021:com.owlvid.player/u0a116 (adj 0): stop com.owlvid.player
+12-31 13:56:55.712 W/ActivityTaskManager( 3741): Force removing ActivityRecord{145ebc8 u0 com.owlvid.player/.MainActivity t11 f}: app died, no saved state
+12-31 13:56:55.823 I/ActivityTaskManager( 3741): START u0 {act=android.intent.action.VIEW dat=content://media/external/video/media/42 typ=video/mp4 flg=0x10000000 cmp=com.owlvid.player/.PlayerActivity} from uid 0
+12-31 13:56:56.051 I/ActivityManager( 3741): Start proc 9355:com.owlvid.player/u0a116 for activity {com.owlvid.player/com.owlvid.player.PlayerActivity}
+12-31 13:56:56.067 W/m.owlvid.playe( 9355): Unexpected CPU variant for X86 using defaults: x86_64
+12-31 13:56:56.430 W/RenderThread( 9355): type=1400 audit(0.0:30): avc: denied { write } for name="property_service" dev="tmpfs" ino=8469 scontext=u:r:untrusted_app:s0:c116,c256,c512,c768 tcontext=u:object_r:property_socket:s0 tclass=sock_file permissive=0 app=com.owlvid.player
+12-31 13:56:56.916 I/owlvid  ( 9355): [cplayer] Set property: android-surface-size="1080x2400" -> 1
+12-31 13:56:56.916 I/owlvid  ( 9355): [cplayer] Set property: force-window="yes" -> 1
+12-31 13:56:56.916 I/owlvid  ( 9355): [cplayer] Set property: vo="gpu" -> 1
+12-31 13:56:56.917 I/owlvid  ( 9355): [cplayer] Set property: keepaspect="yes" -> 1
+12-31 13:56:56.917 I/owlvid  ( 9355): [cplayer] Set property: panscan="0" -> 1
+12-31 13:56:56.917 I/owlvid  ( 9355): [cplayer] Set property: video-aspect-override="no" -> 1
+12-31 13:56:56.917 I/owlvid  ( 9355): [cplayer] Set property: video-unscaled="no" -> 1
+12-31 13:56:56.917 I/owlvid  ( 9355): [cplayer] Set property: video-zoom="0.0000" -> 1
+12-31 13:56:56.917 I/owlvid  ( 9355): [cplayer] Set property: video-pan-x="0.0000" -> 1
+12-31 13:56:56.918 I/owlvid  ( 9355): [cplayer] Set property: video-pan-y="0.0000" -> 1
+12-31 13:56:56.918 I/owlvid  ( 9355): [cplayer] Set property: video-rotate="0" -> 1
+12-31 13:56:56.918 I/owlvid  ( 9355): [cplayer] Set property: sub-scale="1.00" -> 1
+12-31 13:56:56.918 I/owlvid  ( 9355): [cplayer] Set property: sub-pos="82" -> 1
+12-31 13:56:56.918 I/owlvid  ( 9355): [cplayer] Set property: sub-visibility="yes" -> 1
+12-31 13:56:56.918 I/owlvid  ( 9355): [cplayer] Set property: secondary-sub-visibility="yes" -> 1
+12-31 13:56:56.918 I/owlvid  ( 9355): [cplayer] Set property: sub-border-style="outline-and-shadow" -> 1
+12-31 13:56:56.918 I/owlvid  ( 9355): [cplayer] Set property: sub-back-color="#00000000" -> 1
+12-31 13:56:56.918 I/owlvid  ( 9355): [cplayer] Set property: sub-outline-size="2.6" -> 1
+12-31 13:56:56.919 I/owlvid  ( 9355): [cplayer] Set property: sub-border-size="2.6" -> 1
+12-31 13:56:56.919 I/owlvid  ( 9355): [cplayer] Set property: sub-shadow-offset="0.6" -> 1
+12-31 13:56:56.919 I/owlvid  ( 9355): [cplayer] Set property: secondary-sub-pos="13" -> 1
+12-31 13:56:56.925 I/owlvid  ( 9355): [cplayer] Set property: start="none" -> 1
+12-31 13:56:56.925 I/owlvid  ( 9355): [cplayer] Set property: ab-loop-a="no" -> 1
+12-31 13:56:56.925 I/owlvid  ( 9355): [cplayer] Set property: ab-loop-b="no" -> 1
+12-31 13:56:56.925 I/owlvid  ( 9355): [cplayer] Set property: sub-delay="0" -> 1
+12-31 13:56:56.926 I/owlvid  ( 9355): [cplayer] Set property: audio-delay="0" -> 1
+12-31 13:56:56.926 I/owlvid  ( 9355): [cplayer] Set property: secondary-sid="no" -> 1
+12-31 13:56:56.926 I/owlvid  ( 9355): [cplayer] Set property: sid="auto" -> 1
+12-31 13:56:56.926 I/owlvid  ( 9355): [cplayer] Set property: aid="auto" -> 1
+12-31 13:56:56.926 I/owlvid  ( 9355): [cplayer] Set property: pause="no" -> 1
+12-31 13:56:56.926 I/owlvid  ( 9355): [cplayer] Set property: vid="auto" -> 1
+12-31 13:56:56.926 I/owlvid  ( 9355): [fd] Opening fdclose://48
+12-31 13:56:56.927 I/owlvid  ( 9355): [demux] Trying demuxers for level=normal.
+12-31 13:56:56.933 I/owlvid  ( 9355): [lavf] Found 'mov,mp4,m4a,3gp,3g2,mj2' at score=100 size=2048.
+12-31 13:56:56.933 I/owlvid  ( 9355): [fd] stream level seek from 131072 to 1593312
+12-31 13:56:56.937 I/owlvid  ( 9355): [ffmpeg/demuxer] mov,mp4,m4a,3gp,3g2,mj2: Protocol name not provided, cannot determine if input is local or a network protocol, buffers and access patterns cannot be configured optimally without knowing the protocol
+12-31 13:56:56.938 I/owlvid  ( 9355): [demux] Detected file format: mov,mp4,m4a,3gp,3g2,mj2 (libavformat)
+12-31 13:56:56.938 I/owlvid  ( 9355): [cplayer] Opening done: fdclose://48
+12-31 13:56:56.951 I/owlvid  ( 9355): [lavf] select track 0
+12-31 13:56:56.951 I/owlvid  ( 9355): [lavf] select track 1
+12-31 13:56:56.951 I/owlvid  ( 9355): [cplayer] ● Video  --vid=1  (h264 1280x720 12 fps) [default]
+12-31 13:56:56.954 I/owlvid  ( 9355): [cplayer] ● Audio  --aid=1  (aac 2ch 44100 Hz 65 kbps) [default]
+12-31 13:56:56.954 I/owlvid  ( 9355): [vo/gpu/opengl] Initializing GPU context 'android'
+12-31 13:56:56.955 I/owlvid  ( 9355): [vo/gpu/opengl] EGL_VERSION=1.4 Android META-EGL
+12-31 13:56:56.955 I/owlvid  ( 9355): [vo/gpu/opengl] EGL_VENDOR=Android
+12-31 13:56:56.955 I/owlvid  ( 9355): [vo/gpu/opengl] EGL_CLIENT_APIS=OpenGL_ES
+12-31 13:56:56.955 I/owlvid  ( 9355): [vo/gpu/opengl] Trying to create GLES 2.x + context.
+12-31 13:56:57.313 I/owlvid  ( 9355): [vo/gpu/opengl] GL_VERSION='OpenGL ES 3.0 (OpenGL ES 3.0 SwiftShader 4.0.0.1)'
+12-31 13:56:57.313 I/owlvid  ( 9355): [vo/gpu/opengl] Detected GLES 3.0.
+12-31 13:56:57.393 I/owlvid  ( 9355): [vo/gpu/opengl] GL_VENDOR='Google (Google Inc.)'
+12-31 13:56:57.394 I/owlvid  ( 9355): [vo/gpu/opengl] GL_RENDERER='Android Emulator OpenGL ES Translator (Google SwiftShader)'
+12-31 13:56:57.395 I/owlvid  ( 9355): [vo/gpu/opengl] GL_SHADING_LANGUAGE_VERSION='OpenGL ES GLSL ES 3.00'
+12-31 13:56:57.397 I/owlvid  ( 9355): [vo/gpu/opengl] Loaded extension GL_EXT_color_buffer_half_float.
+12-31 13:56:57.505 I/owlvid  ( 9355): [vo/gpu/opengl] 16 bit UNORM textures not available.
+12-31 13:56:57.506 I/owlvid  ( 9355): [vo/gpu] Testing FBO format rgba16f
+12-31 13:56:57.584 I/owlvid  ( 9355): [vo/gpu] Using FBO format rgba16f.
+12-31 13:56:57.585 I/owlvid  ( 9355): [vo/gpu] No advanced processing required. Enabling dumb mode.
+12-31 13:56:57.586 I/owlvid  ( 9355): [vd] Container reported FPS: 12.000000
+12-31 13:56:57.586 I/owlvid  ( 9355): [vd] Codec list:
+12-31 13:56:57.586 I/owlvid  ( 9355): [vd]     h264 - H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10
+12-31 13:56:57.586 I/owlvid  ( 9355): [vd]     h264_mediacodec (h264) - H.264 Android MediaCodec decoder
+12-31 13:56:57.586 I/owlvid  ( 9355): [vd] Opening decoder h264
+12-31 13:56:57.586 I/owlvid  ( 9355): [vd] Looking at hwdec h264_mediacodec-mediacodec...
+12-31 13:56:57.586 I/owlvid  ( 9355): [vo/gpu] Loading hwdec drivers for format: 'mediacodec'
+12-31 13:56:57.586 I/owlvid  ( 9355): [vo/gpu] Loading hwdec driver 'aimagereader'
+12-31 13:56:57.588 I/owlvid  ( 9355): [vd] Trying hardware decoding via h264_mediacodec-mediacodec.
+12-31 13:56:57.589 I/owlvid  ( 9355): [vd] Using underlying hw-decoder 'h264_mediacodec'
+12-31 13:56:57.589 I/owlvid  ( 9355): [vd] Pixel formats supported by decoder: mediacodec
+12-31 13:56:57.589 I/owlvid  ( 9355): [vd] Codec profile: Main (0x4d)
+12-31 13:56:57.590 I/owlvid  ( 9355): [vd] Requesting pixfmt 'mediacodec' from decoder.
+12-31 13:56:57.590 I/owlvid  ( 9355): [ffmpeg/video] h264_mediacodec: Using surface 0x7284b6186700
+12-31 13:56:57.596 I/owlvid  ( 9355): [ffmpeg/video] h264_mediacodec: MediaCodec 0x0 failed to start
+12-31 13:56:57.596 I/owlvid  ( 9355): [vd] Could not open codec.
+12-31 13:56:57.596 I/owlvid  ( 9355): [vd] Attempting next decoding method after failure of h264_mediacodec-mediacodec.
+12-31 13:56:57.596 I/owlvid  ( 9355): [vd] Looking at hwdec h264_mediacodec-mediacodec-copy...
+12-31 13:56:57.597 I/owlvid  ( 9355): [vd] Trying hardware decoding via h264_mediacodec-mediacodec-copy.
+12-31 13:56:57.597 I/owlvid  ( 9355): [vd] Using underlying hw-decoder 'h264_mediacodec'
+12-31 13:56:57.597 I/owlvid  ( 9355): [vd] Pixel formats supported by decoder: mediacodec
+12-31 13:56:57.597 I/owlvid  ( 9355): [vd] Codec profile: Main (0x4d)
+12-31 13:56:57.597 I/owlvid  ( 9355): [vd] Requesting pixfmt 'mediacodec' from decoder.
+12-31 13:56:57.597 I/owlvid  ( 9355): [ffmpeg/video] h264_mediacodec: Both surface and native_window are NULL
+12-31 13:56:57.597 I/owlvid  ( 9355): [ffmpeg/video] h264_mediacodec: Using surface 0x0
+12-31 13:56:57.597 I/owlvid  ( 9355): [ffmpeg/video] h264_mediacodec: MediaCodec 0x0 failed to start
+12-31 13:56:57.597 I/owlvid  ( 9355): [vd] Could not open codec.
+12-31 13:56:57.597 I/owlvid  ( 9355): [vd] Attempting next decoding method after failure of h264_mediacodec-mediacodec-copy.
+12-31 13:56:57.597 I/owlvid  ( 9355): [vd] Using software decoding.
+12-31 13:56:57.597 I/owlvid  ( 9355): [vd] Detected 4 logical cores.
+12-31 13:56:57.597 I/owlvid  ( 9355): [vd] Requesting 5 threads for decoding.
+12-31 13:56:57.597 I/owlvid  ( 9355): [vd] Selected decoder: h264 - H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10
+12-31 13:56:57.597 I/owlvid  ( 9355): [vf] User filter list:
+12-31 13:56:57.597 I/owlvid  ( 9355): [vf]   (empty)
+12-31 13:56:57.598 I/owlvid  ( 9355): [ad] Codec list:
+12-31 13:56:57.598 I/owlvid  ( 9355): [ad]     aac - AAC (Advanced Audio Coding)
+12-31 13:56:57.598 I/owlvid  ( 9355): [ad]     aac_fixed (aac) - AAC (Advanced Audio Coding)
+12-31 13:56:57.598 I/owlvid  ( 9355): [ad]     aac_mediacodec (aac) - AAC Android MediaCodec decoder
+12-31 13:56:57.598 I/owlvid  ( 9355): [ad] Opening decoder aac
+12-31 13:56:57.598 I/owlvid  ( 9355): [ad] Requesting 1 threads for decoding.
+12-31 13:56:57.602 I/owlvid  ( 9355): [ad] Selected decoder: aac - AAC (Advanced Audio Coding)
+12-31 13:56:57.602 I/owlvid  ( 9355): [af] User filter list:
+12-31 13:56:57.602 I/owlvid  ( 9355): [af]   (empty)
+12-31 13:56:57.602 I/owlvid  ( 9355): [cplayer] Starting playback...
+12-31 13:56:57.606 I/owlvid  ( 9355): [fd] stream level seek from 1645409 to 48
+12-31 13:56:57.606 I/owlvid  ( 9355): [af] [in] 44100Hz stereo 2ch floatp
+12-31 13:56:57.606 I/owlvid  ( 9355): [af] [userspeed] 44100Hz stereo 2ch floatp
+12-31 13:56:57.606 I/owlvid  ( 9355): [af] [userspeed] (disabled)
+12-31 13:56:57.606 I/owlvid  ( 9355): [af] [convert] 44100Hz stereo 2ch floatp
+12-31 13:56:57.606 I/owlvid  ( 9355): [vo/gpu] DR path suspected slow/uncached, disabling.
+12-31 13:56:57.606 I/owlvid  ( 9355): [vd] DR failed - disabling.
+12-31 13:56:57.634 I/owlvid  ( 9355): [vd] Using software decoding.
+12-31 13:56:57.634 I/owlvid  ( 9355): [vd] Decoder format: 1280x720 [0:1] yuv420p auto/auto/auto/auto/auto CL=mpeg2/4/h264 crop=1280x720+0+0
+12-31 13:56:57.634 I/owlvid  ( 9355): [vf] [in] 1280x720 yuv420p bt.709/bt.709/bt.1886/limited/display CL=mpeg2/4/h264 crop=1280x720+0+0
+12-31 13:56:57.634 I/owlvid  ( 9355): [vf] [userdeint] 1280x720 yuv420p bt.709/bt.709/bt.1886/limited/display CL=mpeg2/4/h264 crop=1280x720+0+0
+12-31 13:56:57.634 I/owlvid  ( 9355): [vf] [userdeint] (disabled)
+12-31 13:56:57.634 I/owlvid  ( 9355): [vf] [autorotate] 1280x720 yuv420p bt.709/bt.709/bt.1886/limited/display CL=mpeg2/4/h264 crop=1280x720+0+0
+12-31 13:56:57.634 I/owlvid  ( 9355): [vf] [autorotate] (disabled)
+12-31 13:56:57.634 I/owlvid  ( 9355): [vf] [convert] 1280x720 yuv420p bt.709/bt.709/bt.1886/limited/display CL=mpeg2/4/h264 crop=1280x720+0+0
+12-31 13:56:57.634 I/owlvid  ( 9355): [vf] [convert] (disabled)
+12-31 13:56:57.634 I/owlvid  ( 9355): [vf] [out] 1280x720 yuv420p bt.709/bt.709/bt.1886/limited/display CL=mpeg2/4/h264 crop=1280x720+0+0
+12-31 13:56:57.634 I/owlvid  ( 9355): [ao] Trying audio driver 'audiotrack'
+12-31 13:56:57.634 I/owlvid  ( 9355): [ao/audiotrack] requested format: 44100 Hz, stereo channels, floatp
+12-31 13:56:57.638 I/owlvid  ( 9355): [ao/audiotrack] AudioTrack.nativeOutputSampleRate = 44100
+12-31 13:56:57.638 I/owlvid  ( 9355): [ao/audiotrack] Channel layouts:
+12-31 13:56:57.638 I/owlvid  ( 9355): [ao/audiotrack]  - mono
+12-31 13:56:57.638 I/owlvid  ( 9355): [ao/audiotrack]  - stereo
+12-31 13:56:57.638 I/owlvid  ( 9355): [ao/audiotrack]  - 3.0
+12-31 13:56:57.638 I/owlvid  ( 9355): [ao/audiotrack]  - quad
+12-31 13:56:57.638 I/owlvid  ( 9355): [ao/audiotrack]  - 5.0
+12-31 13:56:57.638 I/owlvid  ( 9355): [ao/audiotrack]  - 5.1
+12-31 13:56:57.638 I/owlvid  ( 9355): [ao/audiotrack]  - 6.1(back)
+12-31 13:56:57.638 I/owlvid  ( 9355): [ao/audiotrack]  - 7.1
+12-31 13:56:57.638 I/owlvid  ( 9355): [ao/audiotrack] result: stereo
+12-31 13:56:57.649 I/owlvid  ( 9355): [ao/audiotrack] Setting bufferSize = 33856 (driver=16928, min=26460, max=52920)
+12-31 13:56:57.649 I/owlvid  ( 9355): [ao/audiotrack] Using NIO ByteBuffer
+12-31 13:56:57.649 I/owlvid  ( 9355): [ao/audiotrack] Using API21 initializer
+12-31 13:56:57.650 D/AudioFlinger( 3673): Client defaulted notificationFrames to 2116 for frameCount 4232
+12-31 13:56:57.654 I/owlvid  ( 9355): [ao/audiotrack] AudioTrack.getBufferSizeInFrames = 4232
+12-31 13:56:57.654 I/owlvid  ( 9355): [ao/audiotrack] device buffer: 4232 samples.
+12-31 13:56:57.654 I/owlvid  ( 9355): [ao/audiotrack] using soft-buffer of 8820 samples.
+12-31 13:56:57.654 I/owlvid  ( 9355): [cplayer] AO: [audiotrack] 44100Hz stereo 2ch float
+12-31 13:56:57.654 I/owlvid  ( 9355): [cplayer] AO: Description: Android AudioTrack audio output
+12-31 13:56:57.657 I/owlvid  ( 9355): [autoconvert] inserting resampler
+12-31 13:56:57.657 I/owlvid  ( 9355): [swresample] format change, reinitializing resampler
+12-31 13:56:57.660 I/owlvid  ( 9355): [swresample] 44100Hz stereo floatp -> 44100Hz stereo float
+12-31 13:56:57.660 I/owlvid  ( 9355): [af] [out] 44100Hz stereo 2ch float
+12-31 13:56:57.660 I/owlvid  ( 9355): [cplayer] VO: [gpu] 1280x720 yuv420p
+12-31 13:56:57.660 I/owlvid  ( 9355): [cplayer] VO: Description: Shader-based GPU Renderer
+12-31 13:56:57.660 I/owlvid  ( 9355): [vo/gpu] reconfig to 1280x720 yuv420p bt.709/bt.709/bt.1886/limited/display CL=mpeg2/4/h264 crop=1280x720+0+0
+12-31 13:56:57.660 I/owlvid  ( 9355): [vo/gpu] Resize: 1080x2400
+12-31 13:56:57.660 I/owlvid  ( 9355): [vo/gpu] Window size: 1080x2400 (Borders: l=0 t=0 r=0 b=0)
+12-31 13:56:57.660 I/owlvid  ( 9355): [vo/gpu] Video source: 1280x720 (1:1)
+12-31 13:56:57.660 I/owlvid  ( 9355): [vo/gpu] Video display: (0, 0) 1280x720 -> (0, 896) 1080x607
+12-31 13:56:57.660 I/owlvid  ( 9355): [vo/gpu] Video scale: 0.843750/0.843056
+12-31 13:56:57.660 I/owlvid  ( 9355): [vo/gpu] OSD borders: l=0 t=896 r=0 b=897
+12-31 13:56:57.660 I/owlvid  ( 9355): [vo/gpu] Video borders: l=0 t=896 r=0 b=897
+12-31 13:56:57.715 I/owlvid  ( 9355): [vo/gpu] Reported display depth: 8
+12-31 13:56:57.766 I/owlvid  ( 9355): [vo/gpu] Texture for plane 0: 1280x720
+12-31 13:56:57.766 I/owlvid  ( 9355): [vo/gpu] Texture for plane 1: 640x360
+12-31 13:56:57.766 I/owlvid  ( 9355): [vo/gpu] Texture for plane 2: 640x360
+12-31 13:56:57.766 I/owlvid  ( 9355): [vo/gpu] Testing FBO format rgba16f
+12-31 13:56:57.768 I/owlvid  ( 9355): [vo/gpu] Using FBO format rgba16f.
+12-31 13:56:57.768 I/owlvid  ( 9355): [vo/gpu] No advanced processing required. Enabling dumb mode.
+12-31 13:56:57.826 I/ActivityTaskManager( 3741): Displayed com.owlvid.player/.PlayerActivity: +1s957ms
+12-31 13:56:58.017 I/MediaFocusControl( 3741): requestAudioFocus() from uid/pid 10116/9355 clientId=android.media.AudioManager@8af76eecom.owlvid.player.S1@306578f callingPack=com.owlvid.player req=1 flags=0x0 sdk=34
+12-31 13:56:58.183 I/m.owlvid.playe( 9355): Background young concurrent copying GC freed 16112(3934KB) AllocSpace objects, 6(248KB) LOS objects, 81% free, 1370KB/7514KB, paused 16.196ms total 74.834ms
+12-31 13:56:58.263 I/owlvid  ( 9355): [cplayer] first video frame after restart shown
+12-31 13:56:58.263 I/owlvid  ( 9355): [cplayer] Set property: volume="100" -> 1
+12-31 13:56:58.263 I/owlvid  ( 9355): [cplayer] Set property: speed="1.00" -> 1
+12-31 13:56:58.263 I/owlvid  ( 9355): [cplayer] Set property: audio-delay="0.000" -> 1
+12-31 13:56:58.263 I/owlvid  ( 9355): [cplayer] Set property: keepaspect="yes" -> 1
+12-31 13:56:58.263 I/owlvid  ( 9355): [cplayer] Set property: panscan="0" -> 1
+12-31 13:56:58.263 I/owlvid  ( 9355): [cplayer] Set property: video-aspect-override="no" -> 1
+12-31 13:56:58.263 I/owlvid  ( 9355): [cplayer] Set property: video-unscaled="no" -> 1
+12-31 13:56:58.263 I/owlvid  ( 9355): [cplayer] Set property: video-zoom="0.0000" -> 1
+12-31 13:56:58.263 I/owlvid  ( 9355): [cplayer] Set property: video-pan-x="0.0000" -> 1
+12-31 13:56:58.264 I/owlvid  ( 9355): [cplayer] Set property: video-pan-y="0.0000" -> 1
+12-31 13:56:58.264 I/owlvid  ( 9355): [cplayer] Set property: video-rotate="0" -> 1
+12-31 13:56:58.264 I/owlvid  ( 9355): [cplayer] Set property: speed="1.00" -> 1
+12-31 13:56:58.270 I/owlvid  ( 9355): [cplayer] audio ready
+12-31 13:56:58.271 I/owlvid  ( 9355): [cplayer] starting audio playback
+12-31 13:56:58.279 I/owlvid  ( 9355): [cplayer] playback restart complete @ 0.000000, audio=playing, video=playing
+12-31 13:56:58.467 D/AudioFlinger( 3673): mixer(0x7113805a1e40) throttle end: throttle time(4)
+12-31 13:56:58.736 D/MediaSessionService( 3741): Media button session is changed to com.owlvid.player/OWLVID (userId=0)
+12-31 13:56:59.024 I/owlvid  ( 9355): [cplayer] Set property: keepaspect="yes" -> 1
+12-31 13:56:59.024 I/owlvid  ( 9355): [cplayer] Set property: panscan="0" -> 1
+12-31 13:56:59.024 I/owlvid  ( 9355): [cplayer] Set property: video-aspect-override="no" -> 1
+12-31 13:56:59.024 I/owlvid  ( 9355): [cplayer] Set property: video-unscaled="no" -> 1
+12-31 13:56:59.024 I/owlvid  ( 9355): [cplayer] Set property: video-zoom="0.0000" -> 1
+12-31 13:56:59.025 I/owlvid  ( 9355): [cplayer] Set property: video-pan-x="0.0000" -> 1
+12-31 13:56:59.025 I/owlvid  ( 9355): [cplayer] Set property: video-pan-y="0.0000" -> 1
+12-31 13:56:59.025 I/owlvid  ( 9355): [cplayer] Set property: video-rotate="0" -> 1
+12-31 13:56:59.592 I/owlvid  ( 9355): [vo/gpu] Resize: 1080x2400
+12-31 13:56:59.592 I/owlvid  ( 9355): [vo/gpu] Window size: 1080x2400 (Borders: l=0 t=0 r=0 b=0)
+12-31 13:56:59.594 I/owlvid  ( 9355): [vo/gpu] Video source: 1280x720 (1:1)
+12-31 13:56:59.594 I/owlvid  ( 9355): [vo/gpu] Video display: (0, 0) 1280x720 -> (0, 896) 1080x607
+12-31 13:56:59.594 I/owlvid  ( 9355): [vo/gpu] Video scale: 0.843750/0.843056
+12-31 13:56:59.594 I/owlvid  ( 9355): [vo/gpu] OSD borders: l=0 t=896 r=0 b=897
+12-31 13:56:59.594 I/owlvid  ( 9355): [vo/gpu] Video borders: l=0 t=896 r=0 b=897
+12-31 13:56:59.594 I/owlvid  ( 9355): [vo/gpu] Reported display depth: 8
+12-31 13:56:59.594 I/owlvid  ( 9355): [vo/gpu] Resize: 2400x1080
+12-31 13:56:59.594 I/owlvid  ( 9355): [vo/gpu] Window size: 2400x1080 (Borders: l=0 t=0 r=0 b=0)
+12-31 13:56:59.594 I/owlvid  ( 9355): [vo/gpu] Video source: 1280x720 (1:1)
+12-31 13:56:59.596 I/owlvid  ( 9355): [vo/gpu] Video display: (0, 0) 1280x720 -> (240, 0) 1920x1080
+12-31 13:56:59.596 I/owlvid  ( 9355): [vo/gpu] Video scale: 1.500000/1.500000
+12-31 13:56:59.596 I/owlvid  ( 9355): [vo/gpu] OSD borders: l=240 t=0 r=240 b=0
+12-31 13:56:59.599 I/owlvid  ( 9355): [vo/gpu] Video borders: l=240 t=0 r=240 b=0
+12-31 13:56:59.599 I/owlvid  ( 9355): [vo/gpu] Reported display depth: 8
+12-31 13:56:59.599 I/owlvid  ( 9355): [cplayer] Set property: android-surface-size="2400x1080" -> 1
+12-31 13:56:59.599 I/owlvid  ( 9355): [cplayer] Set property: keepaspect="yes" -> 1
+12-31 13:56:59.615 I/owlvid  ( 9355): [cplayer] Set property: panscan="0" -> 1
+12-31 13:56:59.615 I/owlvid  ( 9355): [cplayer] Set property: video-aspect-override="no" -> 1
+12-31 13:56:59.615 I/owlvid  ( 9355): [cplayer] Set property: video-unscaled="no" -> 1
+12-31 13:56:59.615 I/owlvid  ( 9355): [cplayer] Set property: video-zoom="0.0000" -> 1
+12-31 13:56:59.615 I/owlvid  ( 9355): [cplayer] Set property: video-pan-x="0.0000" -> 1
+12-31 13:56:59.615 I/owlvid  ( 9355): [cplayer] Set property: video-pan-y="0.0000" -> 1
+12-31 13:56:59.615 I/owlvid  ( 9355): [cplayer] Set property: video-rotate="0" -> 1
+12-31 13:56:59.933 D/AudioFlinger( 3673): mixer(0x7113805a1e40) throttle end: throttle time(11)
+12-31 13:56:59.994 I/owlvid  ( 9355): [cplayer] Set property: keepaspect="yes" -> 1
+12-31 13:56:59.995 I/owlvid  ( 9355): [cplayer] Set property: panscan="0" -> 1
+12-31 13:56:59.995 I/owlvid  ( 9355): [cplayer] Set property: video-aspect-override="no" -> 1
+12-31 13:56:59.995 I/owlvid  ( 9355): [cplayer] Set property: video-unscaled="no" -> 1
+12-31 13:56:59.996 I/owlvid  ( 9355): [cplayer] Set property: video-zoom="0.0000" -> 1
+12-31 13:56:59.996 I/owlvid  ( 9355): [cplayer] Set property: video-pan-x="0.0000" -> 1
+12-31 13:56:59.996 I/owlvid  ( 9355): [cplayer] Set property: video-pan-y="0.0000" -> 1
+12-31 13:56:59.996 I/owlvid  ( 9355): [cplayer] Set property: video-rotate="0" -> 1
+12-31 13:57:01.275 D/AudioFlinger( 3673): mixer(0x7113805a1e40) throttle end: throttle time(22)
+12-31 13:57:01.555 I/owlvid  ( 9355): [cplayer] Set property: sub-scale="1.00" -> 1
+12-31 13:57:01.555 I/owlvid  ( 9355): [cplayer] Set property: sub-pos="100" -> 1
+12-31 13:57:01.555 I/owlvid  ( 9355): [cplayer] Set property: sub-visibility="yes" -> 1
+12-31 13:57:01.555 I/owlvid  ( 9355): [cplayer] Set property: secondary-sub-visibility="yes" -> 1
+12-31 13:57:01.556 I/owlvid  ( 9355): [cplayer] Set property: sub-border-style="outline-and-shadow" -> 1
+12-31 13:57:01.556 I/owlvid  ( 9355): [cplayer] Set property: sub-back-color="#00000000" -> 1
+12-31 13:57:01.556 I/owlvid  ( 9355): [cplayer] Set property: sub-outline-size="2.6" -> 1
+12-31 13:57:01.556 I/owlvid  ( 9355): [cplayer] Set property: sub-border-size="2.6" -> 1
+12-31 13:57:01.556 I/owlvid  ( 9355): [cplayer] Set property: sub-shadow-offset="0.6" -> 1
+12-31 13:57:01.556 I/owlvid  ( 9355): [cplayer] Set property: secondary-sub-pos="0" -> 1
+12-31 13:57:02.467 D/AudioFlinger( 3673): mixer(0x7113805a1e40) throttle end: throttle time(6)
+12-31 13:57:02.979 I/AndroidRuntime( 9404): Using default boot image
+12-31 13:57:02.979 I/AndroidRuntime( 9404): Leaving lock profiling enabled
+12-31 13:57:03.125 D/AndroidRuntime( 9404): Calling main entry com.android.commands.input.Input
+12-31 13:57:03.129 I/owlvid  ( 9355): [cplayer] Set property: pause="yes" -> 1
+12-31 13:57:03.172 D/MediaSessionService( 3741): Sending KeyEvent { action=ACTION_UP, keyCode=KEYCODE_MEDIA_PAUSE, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=511075, downTime=511075, deviceId=-1, source=0x0, displayId=-1 } to com.owlvid.player/OWLVID (userId=0)
+12-31 13:57:04.475 I/AndroidRuntime( 9420): Using default boot image
+12-31 13:57:04.475 I/AndroidRuntime( 9420): Leaving lock profiling enabled
+12-31 13:57:06.184 I/AndroidRuntime( 9439): Using default boot image
+12-31 13:57:06.184 I/AndroidRuntime( 9439): Leaving lock profiling enabled
+12-31 13:57:07.897 I/AndroidRuntime( 9461): Using default boot image
+12-31 13:57:07.897 I/AndroidRuntime( 9461): Leaving lock profiling enabled
+12-31 13:57:07.944 D/AndroidRuntime( 9461): Calling main entry com.android.commands.input.Input
+12-31 13:57:08.248 I/owlvid  ( 9355): [cplayer] Set property: sub-scale="1.00" -> 1
+12-31 13:57:08.248 I/owlvid  ( 9355): [cplayer] Set property: sub-pos="82" -> 1
+12-31 13:57:08.248 I/owlvid  ( 9355): [cplayer] Set property: sub-visibility="yes" -> 1
+12-31 13:57:08.248 I/owlvid  ( 9355): [cplayer] Set property: secondary-sub-visibility="yes" -> 1
+12-31 13:57:08.248 I/owlvid  ( 9355): [cplayer] Set property: sub-border-style="outline-and-shadow" -> 1
+12-31 13:57:08.248 I/owlvid  ( 9355): [cplayer] Set property: sub-back-color="#00000000" -> 1
+12-31 13:57:08.248 I/owlvid  ( 9355): [cplayer] Set property: sub-outline-size="2.6" -> 1
+12-31 13:57:08.248 I/owlvid  ( 9355): [cplayer] Set property: sub-border-size="2.6" -> 1
+12-31 13:57:08.248 I/owlvid  ( 9355): [cplayer] Set property: sub-shadow-offset="0.6" -> 1
+12-31 13:57:08.248 I/owlvid  ( 9355): [cplayer] Set property: secondary-sub-pos="36" -> 1
+12-31 13:57:09.019 I/AndroidRuntime( 9475): Using default boot image
+12-31 13:57:09.019 I/AndroidRuntime( 9475): Leaving lock profiling enabled
+12-31 13:57:10.236 I/AndroidRuntime( 9494): Using default boot image
+12-31 13:57:10.236 I/AndroidRuntime( 9494): Leaving lock profiling enabled
+12-31 13:57:10.284 D/AndroidRuntime( 9494): Calling main entry com.android.commands.input.Input
+12-31 13:57:10.598 I/chatty  ( 9355): uid=10116(com.owlvid.player) identical 1 line
+12-31 13:57:11.169 I/chatty  ( 9355): uid=10116(com.owlvid.player) identical 1 line
+12-31 13:57:11.700 I/AndroidRuntime( 9511): Using default boot image
+12-31 13:57:11.700 I/AndroidRuntime( 9511): Leaving lock profiling enabled
+12-31 13:57:11.750 D/AndroidRuntime( 9511): Calling main entry com.android.commands.input.Input
+12-31 13:57:13.287 I/AndroidRuntime( 9529): Using default boot image
+12-31 13:57:13.287 I/AndroidRuntime( 9529): Leaving lock profiling enabled
+12-31 13:57:13.337 D/AndroidRuntime( 9529): Calling main entry com.android.commands.input.Input
+12-31 13:57:14.931 I/AndroidRuntime( 9543): Using default boot image
+12-31 13:57:14.931 I/AndroidRuntime( 9543): Leaving lock profiling enabled
+12-31 13:57:16.192 I/AndroidRuntime( 9562): Using default boot image
+12-31 13:57:16.192 I/AndroidRuntime( 9562): Leaving lock profiling enabled
+12-31 13:57:16.240 D/AndroidRuntime( 9562): Calling main entry com.android.commands.input.Input
+12-31 13:57:16.671 I/chatty  ( 9355): uid=10116(com.owlvid.player) identical 1 line
+12-31 13:57:16.746 E/InputDispatcher( 3741): Window handle Window{142061f u0 com.owlvid.player/com.owlvid.player.PlayerActivity} has no registered input channel
+12-31 13:57:19.038 I/AndroidRuntime( 9581): Using default boot image
+12-31 13:57:19.038 I/AndroidRuntime( 9581): Leaving lock profiling enabled
+12-31 13:57:20.276 I/AndroidRuntime( 9600): Using default boot image
+12-31 13:57:20.276 I/AndroidRuntime( 9600): Leaving lock profiling enabled
+12-31 13:57:20.326 D/AndroidRuntime( 9600): Calling main entry com.android.commands.input.Input
+12-31 13:57:20.618 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:57:23.310 I/AndroidRuntime( 9620): Using default boot image
+12-31 13:57:23.310 I/AndroidRuntime( 9620): Leaving lock profiling enabled
+12-31 13:57:23.360 D/AndroidRuntime( 9620): Calling main entry com.android.commands.input.Input
+12-31 13:57:25.499 I/AndroidRuntime( 9637): Using default boot image
+12-31 13:57:25.499 I/AndroidRuntime( 9637): Leaving lock profiling enabled
+12-31 13:57:26.795 I/AndroidRuntime( 9657): Using default boot image
+12-31 13:57:26.795 I/AndroidRuntime( 9657): Leaving lock profiling enabled
+12-31 13:57:26.848 D/AndroidRuntime( 9657): Calling main entry com.android.commands.input.Input
+12-31 13:57:26.978 W/MediaProvider( 4644): Ignoring mutation of title from com.owlvid.player
+12-31 13:57:27.530 I/chatty  ( 9355): uid=10116(com.owlvid.player) identical 1 line
+12-31 13:57:31.204 I/AndroidRuntime( 9675): Using default boot image
+12-31 13:57:31.204 I/AndroidRuntime( 9675): Leaving lock profiling enabled
+12-31 13:57:31.252 D/AndroidRuntime( 9675): Calling main entry com.android.commands.input.Input
+12-31 13:57:31.257 I/owlvid  ( 9355): [cplayer] Set property: pause="no" -> 1
+12-31 13:57:31.311 I/MediaFocusControl( 3741): requestAudioFocus() from uid/pid 10116/9355 clientId=android.media.AudioManager@8af76eecom.owlvid.player.S1@306578f callingPack=com.owlvid.player req=1 flags=0x0 sdk=34
+12-31 13:57:31.311 I/owlvid  ( 9355): [cplayer] Set property: speed="1.00" -> 1
+12-31 13:57:31.372 D/MediaSessionService( 3741): Sending KeyEvent { action=ACTION_UP, keyCode=KEYCODE_MEDIA_PLAY, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=539203, downTime=539203, deviceId=-1, source=0x0, displayId=-1 } to com.owlvid.player/OWLVID (userId=0)
+12-31 13:57:32.328 D/AudioFlinger( 3673): mixer(0x7113805a1e40) throttle end: throttle time(5)
+12-31 13:57:32.639 D/AudioFlinger( 3673): mixer(0x7113805a1e40) throttle end: throttle time(11)
+12-31 13:57:32.812 D/AudioFlinger( 3673): mixer(0x7113805a1e40) throttle end: throttle time(8)
+12-31 13:57:32.954 D/AudioFlinger( 3673): mixer(0x7113805a1e40) throttle end: throttle time(1)
+12-31 13:57:34.882 I/owlvid  ( 9355): [cplayer] Set property: sub-scale="1.00" -> 1
+12-31 13:57:34.883 I/owlvid  ( 9355): [cplayer] Set property: sub-pos="100" -> 1
+12-31 13:57:34.883 I/owlvid  ( 9355): [cplayer] Set property: sub-visibility="yes" -> 1
+12-31 13:57:34.883 I/owlvid  ( 9355): [cplayer] Set property: secondary-sub-visibility="yes" -> 1
+12-31 13:57:34.883 I/owlvid  ( 9355): [cplayer] Set property: sub-border-style="outline-and-shadow" -> 1
+12-31 13:57:34.884 I/owlvid  ( 9355): [cplayer] Set property: sub-back-color="#00000000" -> 1
+12-31 13:57:34.884 I/owlvid  ( 9355): [cplayer] Set property: sub-outline-size="2.6" -> 1
+12-31 13:57:34.884 I/owlvid  ( 9355): [cplayer] Set property: sub-border-size="2.6" -> 1
+12-31 13:57:34.884 I/owlvid  ( 9355): [cplayer] Set property: sub-shadow-offset="0.6" -> 1
+12-31 13:57:34.884 I/owlvid  ( 9355): [cplayer] Set property: secondary-sub-pos="0" -> 1
+12-31 13:57:37.320 D/AudioFlinger( 3673): mixer(0x7113805a1e40) throttle end: throttle time(15)
+12-31 13:57:38.647 D/AudioFlinger( 3673): mixer(0x7113805a1e40) throttle end: throttle time(9)
+12-31 13:57:39.738 D/AudioFlinger( 3673): mixer(0x7113805a1e40) throttle end: throttle time(3)
+12-31 13:57:39.800 I/AndroidRuntime( 9713): Using default boot image
+12-31 13:57:39.800 I/AndroidRuntime( 9713): Leaving lock profiling enabled
+12-31 13:57:39.916 D/AndroidRuntime( 9713): Calling main entry com.android.commands.input.Input
+12-31 13:57:39.930 I/owlvid  ( 9355): [cplayer] Set property: pause="yes" -> 1
+12-31 13:57:39.998 D/MediaSessionService( 3741): Sending KeyEvent { action=ACTION_UP, keyCode=KEYCODE_MEDIA_PAUSE, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=547866, downTime=547866, deviceId=-1, source=0x0, displayId=-1 } to com.owlvid.player/OWLVID (userId=0)
+12-31 13:57:41.300 I/AndroidRuntime( 9729): Using default boot image
+12-31 13:57:41.300 I/AndroidRuntime( 9729): Leaving lock profiling enabled
+12-31 13:57:42.982 I/AndroidRuntime( 9748): Using default boot image
+12-31 13:57:42.982 I/AndroidRuntime( 9748): Leaving lock profiling enabled
+12-31 13:57:44.692 I/AndroidRuntime( 9770): Using default boot image
+12-31 13:57:44.692 I/AndroidRuntime( 9770): Leaving lock profiling enabled
+12-31 13:57:44.739 D/AndroidRuntime( 9770): Calling main entry com.android.commands.input.Input
+12-31 13:57:45.044 I/owlvid  ( 9355): [cplayer] Set property: sub-scale="1.00" -> 1
+12-31 13:57:45.044 I/owlvid  ( 9355): [cplayer] Set property: sub-pos="82" -> 1
+12-31 13:57:45.044 I/owlvid  ( 9355): [cplayer] Set property: sub-visibility="yes" -> 1
+12-31 13:57:45.044 I/owlvid  ( 9355): [cplayer] Set property: secondary-sub-visibility="yes" -> 1
+12-31 13:57:45.044 I/owlvid  ( 9355): [cplayer] Set property: sub-border-style="outline-and-shadow" -> 1
+12-31 13:57:45.044 I/owlvid  ( 9355): [cplayer] Set property: sub-back-color="#00000000" -> 1
+12-31 13:57:45.044 I/owlvid  ( 9355): [cplayer] Set property: sub-outline-size="2.6" -> 1
+12-31 13:57:45.044 I/owlvid  ( 9355): [cplayer] Set property: sub-border-size="2.6" -> 1
+12-31 13:57:45.044 I/owlvid  ( 9355): [cplayer] Set property: sub-shadow-offset="0.6" -> 1
+12-31 13:57:45.044 I/owlvid  ( 9355): [cplayer] Set property: secondary-sub-pos="36" -> 1
+12-31 13:57:45.816 I/AndroidRuntime( 9784): Using default boot image
+12-31 13:57:45.816 I/AndroidRuntime( 9784): Leaving lock profiling enabled
+12-31 13:57:47.005 I/AndroidRuntime( 9803): Using default boot image
+12-31 13:57:47.005 I/AndroidRuntime( 9803): Leaving lock profiling enabled
+12-31 13:57:49.428 I/AndroidRuntime( 9825): Using default boot image
+12-31 13:57:49.428 I/AndroidRuntime( 9825): Leaving lock profiling enabled
+12-31 13:57:50.631 I/AndroidRuntime( 9844): Using default boot image
+12-31 13:57:50.631 I/AndroidRuntime( 9844): Leaving lock profiling enabled
+12-31 13:57:51.820 I/AndroidRuntime( 9864): Using default boot image
+12-31 13:57:51.820 I/AndroidRuntime( 9864): Leaving lock profiling enabled
+12-31 13:57:51.869 D/AndroidRuntime( 9864): Calling main entry com.android.commands.input.Input
+12-31 13:57:52.263 I/chatty  ( 9355): uid=10116(com.owlvid.player) identical 2 lines
+12-31 13:57:53.173 I/AndroidRuntime( 9881): Using default boot image
+12-31 13:57:53.173 I/AndroidRuntime( 9881): Leaving lock profiling enabled
+12-31 13:57:53.222 D/AndroidRuntime( 9881): Calling main entry com.android.commands.input.Input
+12-31 13:57:54.767 I/AndroidRuntime( 9898): Using default boot image
+12-31 13:57:54.767 I/AndroidRuntime( 9898): Leaving lock profiling enabled
+12-31 13:57:54.814 D/AndroidRuntime( 9898): Calling main entry com.android.commands.input.Input
+12-31 13:57:56.390 I/AndroidRuntime( 9912): Using default boot image
+12-31 13:57:56.390 I/AndroidRuntime( 9912): Leaving lock profiling enabled
+12-31 13:57:57.656 I/AndroidRuntime( 9931): Using default boot image
+12-31 13:57:57.657 I/AndroidRuntime( 9931): Leaving lock profiling enabled
+12-31 13:57:57.703 D/AndroidRuntime( 9931): Calling main entry com.android.commands.input.Input
+12-31 13:58:00.647 I/AndroidRuntime( 9949): Using default boot image
+12-31 13:58:00.647 I/AndroidRuntime( 9949): Leaving lock profiling enabled
+12-31 13:58:01.911 I/AndroidRuntime( 9968): Using default boot image
+12-31 13:58:01.911 I/AndroidRuntime( 9968): Leaving lock profiling enabled
+12-31 13:58:01.958 D/AndroidRuntime( 9968): Calling main entry com.android.commands.input.Input
+12-31 13:58:02.676 I/chatty  ( 9355): uid=10116(com.owlvid.player) identical 1 line
+12-31 13:58:03.180 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:58:05.804 I/AndroidRuntime( 9989): Using default boot image
+12-31 13:58:05.804 I/AndroidRuntime( 9989): Leaving lock profiling enabled
+12-31 13:58:07.044 I/AndroidRuntime(10008): Using default boot image
+12-31 13:58:07.044 I/AndroidRuntime(10008): Leaving lock profiling enabled
+12-31 13:58:07.092 D/AndroidRuntime(10008): Calling main entry com.android.commands.input.Input
+12-31 13:58:07.135 W/MediaProvider( 4644): Ignoring mutation of title from com.owlvid.player
+12-31 13:58:12.318 I/AndroidRuntime(10024): Using default boot image
+12-31 13:58:12.318 I/AndroidRuntime(10024): Leaving lock profiling enabled
+12-31 13:58:12.366 D/AndroidRuntime(10024): Calling main entry com.android.commands.input.Input
+12-31 13:58:12.371 I/owlvid  ( 9355): [cplayer] Set property: pause="no" -> 1
+12-31 13:58:12.390 I/MediaFocusControl( 3741): requestAudioFocus() from uid/pid 10116/9355 clientId=android.media.AudioManager@8af76eecom.owlvid.player.S1@306578f callingPack=com.owlvid.player req=1 flags=0x0 sdk=34
+12-31 13:58:12.391 I/owlvid  ( 9355): [cplayer] Set property: speed="1.00" -> 1
+12-31 13:58:12.474 D/MediaSessionService( 3741): Sending KeyEvent { action=ACTION_UP, keyCode=KEYCODE_MEDIA_PLAY, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=580317, downTime=580317, deviceId=-1, source=0x0, displayId=-1 } to com.owlvid.player/OWLVID (userId=0)
+12-31 13:58:14.149 D/AudioFlinger( 3673): mixer(0x7113805a1e40) throttle end: throttle time(5)
+12-31 13:58:15.942 I/owlvid  ( 9355): [cplayer] Set property: sub-scale="1.00" -> 1
+12-31 13:58:15.942 I/owlvid  ( 9355): [cplayer] Set property: sub-pos="100" -> 1
+12-31 13:58:15.942 I/owlvid  ( 9355): [cplayer] Set property: sub-visibility="yes" -> 1
+12-31 13:58:15.942 I/owlvid  ( 9355): [cplayer] Set property: secondary-sub-visibility="yes" -> 1
+12-31 13:58:15.942 I/owlvid  ( 9355): [cplayer] Set property: sub-border-style="outline-and-shadow" -> 1
+12-31 13:58:15.942 I/owlvid  ( 9355): [cplayer] Set property: sub-back-color="#00000000" -> 1
+12-31 13:58:15.942 I/owlvid  ( 9355): [cplayer] Set property: sub-outline-size="2.6" -> 1
+12-31 13:58:15.942 I/owlvid  ( 9355): [cplayer] Set property: sub-border-size="2.6" -> 1
+12-31 13:58:15.942 I/owlvid  ( 9355): [cplayer] Set property: sub-shadow-offset="0.6" -> 1
+12-31 13:58:15.942 I/owlvid  ( 9355): [cplayer] Set property: secondary-sub-pos="0" -> 1
+12-31 13:58:16.092 D/AudioFlinger( 3673): mixer(0x7113805a1e40) throttle end: throttle time(6)
+12-31 13:58:20.122 I/AndroidRuntime(10064): Using default boot image
+12-31 13:58:20.122 I/AndroidRuntime(10064): Leaving lock profiling enabled
+12-31 13:58:20.260 D/AndroidRuntime(10064): Calling main entry com.android.commands.input.Input
+12-31 13:58:20.274 I/owlvid  ( 9355): [cplayer] Set property: pause="yes" -> 1
+12-31 13:58:20.329 D/MediaSessionService( 3741): Sending KeyEvent { action=ACTION_UP, keyCode=KEYCODE_MEDIA_PAUSE, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=588217, downTime=588217, deviceId=-1, source=0x0, displayId=-1 } to com.owlvid.player/OWLVID (userId=0)
+12-31 13:58:21.642 I/AndroidRuntime(10080): Using default boot image
+12-31 13:58:21.642 I/AndroidRuntime(10080): Leaving lock profiling enabled
+12-31 13:58:23.342 I/AndroidRuntime(10099): Using default boot image
+12-31 13:58:23.342 I/AndroidRuntime(10099): Leaving lock profiling enabled
+12-31 13:58:25.052 I/AndroidRuntime(10121): Using default boot image
+12-31 13:58:25.052 I/AndroidRuntime(10121): Leaving lock profiling enabled
+12-31 13:58:25.099 D/AndroidRuntime(10121): Calling main entry com.android.commands.input.Input
+12-31 13:58:25.404 I/owlvid  ( 9355): [cplayer] Set property: sub-scale="1.00" -> 1
+12-31 13:58:25.404 I/owlvid  ( 9355): [cplayer] Set property: sub-pos="82" -> 1
+12-31 13:58:25.404 I/owlvid  ( 9355): [cplayer] Set property: sub-visibility="yes" -> 1
+12-31 13:58:25.404 I/owlvid  ( 9355): [cplayer] Set property: secondary-sub-visibility="yes" -> 1
+12-31 13:58:25.404 I/owlvid  ( 9355): [cplayer] Set property: sub-border-style="outline-and-shadow" -> 1
+12-31 13:58:25.404 I/owlvid  ( 9355): [cplayer] Set property: sub-back-color="#00000000" -> 1
+12-31 13:58:25.404 I/owlvid  ( 9355): [cplayer] Set property: sub-outline-size="2.6" -> 1
+12-31 13:58:25.404 I/owlvid  ( 9355): [cplayer] Set property: sub-border-size="2.6" -> 1
+12-31 13:58:25.404 I/owlvid  ( 9355): [cplayer] Set property: sub-shadow-offset="0.6" -> 1
+12-31 13:58:25.404 I/owlvid  ( 9355): [cplayer] Set property: secondary-sub-pos="36" -> 1
+12-31 13:58:26.173 I/AndroidRuntime(10135): Using default boot image
+12-31 13:58:26.173 I/AndroidRuntime(10135): Leaving lock profiling enabled
+12-31 13:58:27.364 I/AndroidRuntime(10154): Using default boot image
+12-31 13:58:27.364 I/AndroidRuntime(10154): Leaving lock profiling enabled
+12-31 13:58:27.411 D/AndroidRuntime(10154): Calling main entry com.android.commands.input.Input
+12-31 13:58:27.796 I/chatty  ( 9355): uid=10116(com.owlvid.player) identical 2 lines
+12-31 13:58:28.622 I/AndroidRuntime(10171): Using default boot image
+12-31 13:58:28.622 I/AndroidRuntime(10171): Leaving lock profiling enabled
+12-31 13:58:28.675 D/AndroidRuntime(10171): Calling main entry com.android.commands.input.Input
+12-31 13:58:30.273 I/AndroidRuntime(10188): Using default boot image
+12-31 13:58:30.273 I/AndroidRuntime(10188): Leaving lock profiling enabled
+12-31 13:58:30.321 D/AndroidRuntime(10188): Calling main entry com.android.commands.input.Input
+12-31 13:58:31.915 I/AndroidRuntime(10202): Using default boot image
+12-31 13:58:31.915 I/AndroidRuntime(10202): Leaving lock profiling enabled
+12-31 13:58:33.191 I/AndroidRuntime(10221): Using default boot image
+12-31 13:58:33.191 I/AndroidRuntime(10221): Leaving lock profiling enabled
+12-31 13:58:33.239 D/AndroidRuntime(10221): Calling main entry com.android.commands.input.Input
+12-31 13:58:33.341 I/m.owlvid.playe( 9355): Background young concurrent copying GC freed 29312(1221KB) AllocSpace objects, 6(312KB) LOS objects, 41% free, 2212KB/3800KB, paused 5.412ms total 59.771ms
+12-31 13:58:33.816 E/InputDispatcher( 3741): Window handle Window{83571c7 u0 com.owlvid.player/com.owlvid.player.PlayerActivity} has no registered input channel
+12-31 13:58:36.029 I/AndroidRuntime(10239): Using default boot image
+12-31 13:58:36.029 I/AndroidRuntime(10239): Leaving lock profiling enabled
+12-31 13:58:37.259 I/AndroidRuntime(10258): Using default boot image
+12-31 13:58:37.259 I/AndroidRuntime(10258): Leaving lock profiling enabled
+12-31 13:58:37.307 D/AndroidRuntime(10258): Calling main entry com.android.commands.input.Input
+12-31 13:58:39.481 I/AndroidRuntime(10272): Using default boot image
+12-31 13:58:39.481 I/AndroidRuntime(10272): Leaving lock profiling enabled
+12-31 13:58:40.732 I/AndroidRuntime(10291): Using default boot image
+12-31 13:58:40.732 I/AndroidRuntime(10291): Leaving lock profiling enabled
+12-31 13:58:40.779 D/AndroidRuntime(10291): Calling main entry com.android.commands.input.Input
+12-31 13:58:41.011 I/owlvid  ( 9355): [cplayer] EOF code: 4  
+12-31 13:58:41.072 I/owlvid  ( 9355): [vo/gpu] Resize: 2400x1080
+12-31 13:58:41.072 I/owlvid  ( 9355): [vo/gpu] Window size: 2400x1080 (Borders: l=0 t=0 r=0 b=0)
+12-31 13:58:41.072 I/owlvid  ( 9355): [vo/gpu] Video source: 1280x720 (1:1)
+12-31 13:58:41.072 I/owlvid  ( 9355): [vo/gpu] Video display: (0, 0) 1280x720 -> (240, 0) 1920x1080
+12-31 13:58:41.072 I/owlvid  ( 9355): [vo/gpu] Video scale: 1.500000/1.500000
+12-31 13:58:41.073 I/owlvid  ( 9355): [vo/gpu] OSD borders: l=240 t=0 r=240 b=0
+12-31 13:58:41.073 I/owlvid  ( 9355): [vo/gpu] Video borders: l=240 t=0 r=240 b=0
+12-31 13:58:41.073 I/owlvid  ( 9355): [vo/gpu] Reported display depth: 8
+12-31 13:58:41.117 I/owlvid  ( 9355): [vo/null] reconfig to 960x540 unknown auto/auto/auto/auto/auto CL=unknown
+12-31 13:58:41.117 I/owlvid  ( 9355): [cplayer] Set property: vo="null" -> 1
+12-31 13:58:41.117 I/owlvid  ( 9355): [cplayer] Set property: force-window="no" -> 1
+12-31 13:58:41.117 I/owlvid  ( 9355): [cplayer] Set property: vid="no" -> 1
+12-31 13:58:41.126 I/owlvid  ( 9355): [cplayer] finished playback, success (reason 2)
+12-31 13:58:41.623 W/ActivityTaskManager( 3741): Activity pause timeout for ActivityRecord{cc9f3c0 u0 com.owlvid.player/.PlayerActivity t12 f}
+12-31 13:58:41.855 I/MediaFocusControl( 3741): abandonAudioFocus() from uid/pid 10116/9355 clientId=android.media.AudioManager@8af76eecom.owlvid.player.S1@306578f
+12-31 13:58:44.690 W/NotificationService( 3741): Toast already killed. pkg=com.owlvid.player callback=android.app.ITransientNotification$Stub$Proxy@3f6e610
+12-31 13:58:45.414 I/AndroidRuntime(10315): Using default boot image
+12-31 13:58:45.414 I/AndroidRuntime(10315): Leaving lock profiling enabled
+12-31 13:58:45.581 D/AndroidRuntime(10315): Calling main entry com.android.commands.sm.Sm
+12-31 13:58:45.592 I/AndroidRuntime(10315): VM exiting with result code 0.
+12-31 13:58:45.832 I/AndroidRuntime(10330): Using default boot image
+12-31 13:58:45.832 I/AndroidRuntime(10330): Leaving lock profiling enabled
+12-31 13:58:45.942 D/AndroidRuntime(10330): Calling main entry com.android.commands.sm.Sm
+12-31 13:58:45.949 I/AndroidRuntime(10330): VM exiting with result code 0.
+12-31 13:58:56.814 I/AndroidRuntime(10575): Using default boot image
+12-31 13:58:56.814 I/AndroidRuntime(10575): Leaving lock profiling enabled
+12-31 13:58:56.862 D/AndroidRuntime(10575): Calling main entry com.android.commands.content.Content
+12-31 13:58:56.945 I/AndroidRuntime(10589): Using default boot image
+12-31 13:58:56.945 I/AndroidRuntime(10589): Leaving lock profiling enabled
+12-31 13:58:56.991 D/AndroidRuntime(10589): Calling main entry com.android.commands.content.Content
+12-31 13:58:57.025 I/ActivityManager( 3741): Force stopping com.owlvid.player appid=10116 user=0: from pid 10605
+12-31 13:58:57.025 I/ActivityManager( 3741): Killing 9355:com.owlvid.player/u0a116 (adj 900): stop com.owlvid.player
+12-31 13:58:57.074 I/ActivityTaskManager( 3741): START u0 {act=android.intent.action.VIEW dat=content://media/external/video/media/46 typ=video/mp4 flg=0x10000000 cmp=com.owlvid.player/.PlayerActivity} from uid 0
+12-31 13:58:57.095 I/ActivityManager( 3741): Start proc 10618:com.owlvid.player/u0a116 for activity {com.owlvid.player/com.owlvid.player.PlayerActivity}
+12-31 13:58:57.102 W/m.owlvid.playe(10618): Unexpected CPU variant for X86 using defaults: x86_64
+12-31 13:58:57.490 W/RenderThread(10618): type=1400 audit(0.0:31): avc: denied { write } for name="property_service" dev="tmpfs" ino=8469 scontext=u:r:untrusted_app:s0:c116,c256,c512,c768 tcontext=u:object_r:property_socket:s0 tclass=sock_file permissive=0 app=com.owlvid.player
+12-31 13:58:57.810 I/owlvid  (10618): [cplayer] Set property: android-surface-size="1080x2400" -> 1
+12-31 13:58:57.810 I/owlvid  (10618): [cplayer] Set property: force-window="yes" -> 1
+12-31 13:58:57.810 I/owlvid  (10618): [cplayer] Set property: vo="gpu" -> 1
+12-31 13:58:57.810 I/owlvid  (10618): [cplayer] Set property: keepaspect="yes" -> 1
+12-31 13:58:57.810 I/owlvid  (10618): [cplayer] Set property: panscan="0" -> 1
+12-31 13:58:57.810 I/owlvid  (10618): [cplayer] Set property: video-aspect-override="no" -> 1
+12-31 13:58:57.810 I/owlvid  (10618): [cplayer] Set property: video-unscaled="no" -> 1
+12-31 13:58:57.812 I/owlvid  (10618): [cplayer] Set property: video-zoom="0.0000" -> 1
+12-31 13:58:57.812 I/owlvid  (10618): [cplayer] Set property: video-pan-x="0.0000" -> 1
+12-31 13:58:57.812 I/owlvid  (10618): [cplayer] Set property: video-pan-y="0.0000" -> 1
+12-31 13:58:57.812 I/owlvid  (10618): [cplayer] Set property: video-rotate="0" -> 1
+12-31 13:58:57.813 I/owlvid  (10618): [cplayer] Set property: sub-scale="1.00" -> 1
+12-31 13:58:57.813 I/owlvid  (10618): [cplayer] Set property: sub-pos="82" -> 1
+12-31 13:58:57.813 I/owlvid  (10618): [cplayer] Set property: sub-visibility="yes" -> 1
+12-31 13:58:57.813 I/owlvid  (10618): [cplayer] Set property: secondary-sub-visibility="yes" -> 1
+12-31 13:58:57.813 I/owlvid  (10618): [cplayer] Set property: sub-border-style="outline-and-shadow" -> 1
+12-31 13:58:57.813 I/owlvid  (10618): [cplayer] Set property: sub-back-color="#00000000" -> 1
+12-31 13:58:57.813 I/owlvid  (10618): [cplayer] Set property: sub-outline-size="2.6" -> 1
+12-31 13:58:57.813 I/owlvid  (10618): [cplayer] Set property: sub-border-size="2.6" -> 1
+12-31 13:58:57.814 I/owlvid  (10618): [cplayer] Set property: sub-shadow-offset="0.6" -> 1
+12-31 13:58:57.814 I/owlvid  (10618): [cplayer] Set property: secondary-sub-pos="13" -> 1
+12-31 13:58:58.417 I/ActivityTaskManager( 3741): Displayed com.owlvid.player/.PlayerActivity: +1s340ms
+12-31 13:58:58.482 I/owlvid  (10618): [cplayer] Set property: vo="null" -> 1
+12-31 13:58:58.484 I/owlvid  (10618): [cplayer] Set property: force-window="no" -> 1
+12-31 13:58:58.484 I/owlvid  (10618): [cplayer] Set property: vid="no" -> 1
+12-31 13:58:58.529 W/MediaPlayer(10618): 	at com.owlvid.player.v2.j(SourceFile:98)
+12-31 13:58:58.529 W/MediaPlayer(10618): 	at com.owlvid.player.PlayerActivity.K(SourceFile:543)
+12-31 13:58:58.529 W/MediaPlayer(10618): 	at com.owlvid.player.PlayerActivity.G(SourceFile:18)
+12-31 13:58:58.529 W/MediaPlayer(10618): 	at com.owlvid.player.o1.run(SourceFile:12)
+12-31 13:58:59.123 I/m.owlvid.playe(10618): Background young concurrent copying GC freed 12974(3867KB) AllocSpace objects, 6(248KB) LOS objects, 82% free, 1311KB/7455KB, paused 6.083ms total 19.376ms
+12-31 13:59:10.119 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:59:27.851 I/AndroidRuntime(10709): Using default boot image
+12-31 13:59:27.851 I/AndroidRuntime(10709): Leaving lock profiling enabled
+12-31 13:59:27.900 D/AndroidRuntime(10709): Calling main entry com.android.commands.input.Input
+12-31 13:59:27.916 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:59:27.918 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:59:28.927 E/Layer   ( 3713): [Surface(name=AppWindowToken{4b54a23 token=Token{570752 ActivityRecord{8c7cfdd u0 com.owlvid.player/.PlayerActivity t13}}})/@0x875e49 - animation-leash#0] No local sync point found
+12-31 13:59:29.009 I/MediaFocusControl( 3741): abandonAudioFocus() from uid/pid 10116/10618 clientId=android.media.AudioManager@e32f420com.owlvid.player.S1@2d3e1d9
+12-31 13:59:32.059 I/ActivityManager( 3741): Force stopping com.owlvid.player appid=10116 user=0: from pid 10737
+12-31 13:59:32.060 I/ActivityManager( 3741): Killing 10618:com.owlvid.player/u0a116 (adj 900): stop com.owlvid.player
+12-31 13:59:32.152 I/ActivityTaskManager( 3741): START u0 {flg=0x10000000 cmp=com.owlvid.player/.MainActivity} from uid 0
+12-31 13:59:32.247 W/m.owlvid.playe(10745): Unexpected CPU variant for X86 using defaults: x86_64
+12-31 13:59:32.274 I/ActivityManager( 3741): Start proc 10745:com.owlvid.player/u0a116 for activity {com.owlvid.player/com.owlvid.player.MainActivity}
+12-31 13:59:32.500 W/RenderThread(10745): type=1400 audit(0.0:32): avc: denied { write } for name="property_service" dev="tmpfs" ino=8469 scontext=u:r:untrusted_app:s0:c116,c256,c512,c768 tcontext=u:object_r:property_socket:s0 tclass=sock_file permissive=0 app=com.owlvid.player
+12-31 13:59:33.636 I/ActivityTaskManager( 3741): Displayed com.owlvid.player/.MainActivity: +1s469ms
+12-31 13:59:34.301 I/m.owlvid.playe(10745): Background young concurrent copying GC freed 22273(4370KB) AllocSpace objects, 5(100KB) LOS objects, 77% free, 1738KB/7882KB, paused 6.847ms total 51.128ms
+12-31 13:59:35.350 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:59:37.193 I/AndroidRuntime(10779): Using default boot image
+12-31 13:59:37.193 I/AndroidRuntime(10779): Leaving lock profiling enabled
+12-31 13:59:38.421 I/AndroidRuntime(10798): Using default boot image
+12-31 13:59:38.421 I/AndroidRuntime(10798): Leaving lock profiling enabled
+12-31 13:59:38.471 D/AndroidRuntime(10798): Calling main entry com.android.commands.input.Input
+12-31 13:59:39.662 I/AndroidRuntime(10815): Using default boot image
+12-31 13:59:39.662 I/AndroidRuntime(10815): Leaving lock profiling enabled
+12-31 13:59:40.865 I/AndroidRuntime(10834): Using default boot image
+12-31 13:59:40.865 I/AndroidRuntime(10834): Leaving lock profiling enabled
+12-31 13:59:40.917 D/AndroidRuntime(10834): Calling main entry com.android.commands.input.Input
+12-31 13:59:41.944 I/chatty  (10745): uid=10116(com.owlvid.player) RenderThread identical 2 lines
+12-31 13:59:42.472 I/chatty  (10745): uid=10116(com.owlvid.player) RenderThread identical 3 lines
+12-31 13:59:44.853 I/AndroidRuntime(10852): Using default boot image
+12-31 13:59:44.853 I/AndroidRuntime(10852): Leaving lock profiling enabled
+12-31 13:59:47.469 I/AndroidRuntime(10872): Using default boot image
+12-31 13:59:47.469 I/AndroidRuntime(10872): Leaving lock profiling enabled
+12-31 13:59:49.892 I/AndroidRuntime(10891): Using default boot image
+12-31 13:59:49.895 I/AndroidRuntime(10891): Leaving lock profiling enabled
+12-31 13:59:50.057 D/AndroidRuntime(10891): Calling main entry com.android.commands.input.Input
+12-31 13:59:51.707 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:59:51.709 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:59:51.711 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:59:51.712 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:59:51.714 W/android.os.Debug( 3741): failed to get memory consumption info: -1
+12-31 13:59:54.095 I/AndroidRuntime(10910): Using default boot image
+12-31 13:59:54.095 I/AndroidRuntime(10910): Leaving lock profiling enabled
+12-31 13:59:55.821 I/AndroidRuntime(10929): Using default boot image
+12-31 13:59:55.821 I/AndroidRuntime(10929): Leaving lock profiling enabled
+12-31 13:59:57.549 I/AndroidRuntime(10948): Using default boot image
+12-31 13:59:57.549 I/AndroidRuntime(10948): Leaving lock profiling enabled
+12-31 13:59:57.598 D/AndroidRuntime(10948): Calling main entry com.android.commands.input.Input
