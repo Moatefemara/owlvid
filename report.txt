@@ -1,0 +1,19 @@
+PASS  the version installed  (versionCode=9 versionName=2.2.1)
+PASS  the first page has English one tap away
+PASS  allowing opens the library
+PASS  sound comes out
+PASS  the back arrow points left  (at the left, head 30 on the left and 6 on the right)
+PASS  the mark is kept
+PASS  still sounding with night sound
+PASS  the timer shows
+PASS  sound goes on after leaving  (state 3, sound on: True)
+PASS  the notification shows the video's name
+PASS  tapping it returns to the player  (topResumedActivity=ActivityRecord{98bb04e u0 com.owlvid.player/.PlayerActivity t11} ResumedActivity: ActivityRecord{98bb04e u0 com.owlvid.player/.PlayerActivity)
+PASS  the picture is back and still playing  (state 3)
+PASS  sound goes on with the screen locked  (state 3)
+PASS  the picture is back after unlocking
+PASS  the small window's button
+PASS  picture in picture opens
+PASS  locking during picture in picture keeps the app
+PASS  the small window is still there after unlocking
+PASS  no crash
