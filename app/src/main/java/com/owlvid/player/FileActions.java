@@ -77,7 +77,7 @@ final class FileActions {
             a.startIntentSenderForResult(p.getIntentSender(), CONSENT, null, 0, 0, 0);
         } catch (Exception e) {
             waiting = null;
-            toast("النظام رفض التعديل على الملف ده");
+            toast(L.t("النظام رفض التعديل على الملف ده"));
         }
     }
 
@@ -97,31 +97,36 @@ final class FileActions {
     private void toMove(Runnable then) {
         if (FileJobs.direct(a)) { then.run(); return; }
         if (Build.VERSION.SDK_INT < 30) { old(then); return; }
-        access("عشان ينقل وينسخ لأي مجلد، اسمحله يوصل للملفات. بتعملها مرة واحدة، وبعدها النظام مش هيسألك عن كل ملف.", then);
+        access(L.t("عشان ينقل وينسخ لأي مجلد، اسمحله يوصل للملفات. بتعملها مرة واحدة، وبعدها النظام مش هيسألك عن كل ملف."), then);
     }
 
-    /** then ممكن تكون null: من المزيد. */
+    /** then ممكن تكون null: من الإعدادات. */
     void access(String why, Runnable then) {
         if (Build.VERSION.SDK_INT < 30) return;
-        Sheet s = new Sheet(a, "إذن تعديل الملفات");
+        Sheet s = new Sheet(a, L.t("إذن تعديل الملفات"));
         s.note(why);
-        s.note("\nفي الشاشة اللي هتفتح، شغّل الزرار وارجع هنا.");
-        s.button("افتح الشاشة", true, () -> {
+        s.note(L.t("\nفي الشاشة اللي هتفتح، شغّل الزرار وارجع هنا."));
+        s.button(L.t("افتح الشاشة"), true, () -> {
             s.close();
-            waiting = then == null ? () -> {} : then;
-            try {
-                a.startActivityForResult(new Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.fromParts("package", a.getPackageName(), null)), ALL);
-            } catch (Exception e) {
-                try {
-                    a.startActivityForResult(new Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION), ALL);
-                } catch (Exception e2) {
-                    waiting = null;
-                    toast("الشاشة دي مش موجودة على الموبايل ده");
-                }
-            }
+            openAccess(then);
         });
-        s.button("بعدين", false, s::close);
+        s.button(L.t("بعدين"), false, s::close);
         s.show();
+    }
+
+    /** شاشة أندرويد اللي فيها زرار الإذن. */
+    void openAccess(Runnable then) {
+        waiting = then != null ? then : FileJobs.direct(a) ? null : () -> {};
+        try {
+            a.startActivityForResult(new Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.fromParts("package", a.getPackageName(), null)), ALL);
+        } catch (Exception e) {
+            try {
+                a.startActivityForResult(new Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION), ALL);
+            } catch (Exception e2) {
+                waiting = null;
+                toast(L.t("الشاشة دي مش موجودة على الموبايل ده"));
+            }
+        }
     }
 
     boolean result(int code, int result) {
@@ -130,7 +135,7 @@ final class FileActions {
         waiting = null;
         if (w == null) return true;
         if (code == CONSENT ? result == Activity.RESULT_OK : FileJobs.direct(a)) MAIN.post(w);
-        else if (code == ALL) toast("الإذن لسه مقفول، فمفيش حاجة اتغيّرت");
+        else if (code == ALL) toast(L.t("الإذن لسه مقفول، فمفيش حاجة اتغيّرت"));
         return true;
     }
 
@@ -139,22 +144,22 @@ final class FileActions {
         Runnable w = waiting;
         waiting = null;
         if (r.length > 0 && r[0] == PackageManager.PERMISSION_GRANTED) MAIN.post(w);
-        else toast("من غير إذن التخزين مش هقدر أعدّل على الملفات");
+        else toast(L.t("من غير إذن التخزين مش هقدر أعدّل على الملفات"));
     }
 
     // ---------- الاسم ----------
 
     void rename(final Media.Video v) {
         final String x = FileJobs.ext(v.name);
-        Sheet s = new Sheet(a, "غيّر اسم الفيديو");
-        final EditText e = field(Ui.title(v.name), "اسم الفيديو");
+        Sheet s = new Sheet(a, L.t("غيّر اسم الفيديو"));
+        final EditText e = field(Ui.title(v.name), L.t("اسم الفيديو"));
         final TextView bad = s.note("");
         bad.setTextColor(Ui.TEXT);
         bad.setPadding(0, Ui.dp(a, 8), 0, 0);
         bad.setVisibility(View.GONE);
         final Runnable go = () -> {
             final String want = e.getText().toString();
-            if (FileJobs.clean(want).isEmpty()) { bad.setText("اكتب اسم للفيديو"); bad.setVisibility(View.VISIBLE); return; }
+            if (FileJobs.clean(want).isEmpty()) { bad.setText(L.t("اكتب اسم للفيديو")); bad.setVisibility(View.VISIBLE); return; }
             if ((FileJobs.clean(want) + x).equals(v.name)) { s.close(); return; }
             toWrite(Collections.singletonList(v), () -> WORK.execute(() -> {
                 try {
@@ -165,7 +170,7 @@ final class FileActions {
                         s.close();
                         PlayerActivity.moved(m);
                         changed();
-                        if (!gone()) host.undo("الاسم اتغيّر", () -> back(m, was));
+                        if (!gone()) host.undo(L.t("الاسم اتغيّر"), () -> back(m, was));
                     });
                 } catch (FileJobs.Fail f) {
                     MAIN.post(() -> {
@@ -178,7 +183,7 @@ final class FileActions {
             }));
         };
         e.setOnEditorActionListener((t, id, k) -> { go.run(); return true; });
-        s.entry(e, s.side ? "احفظ" : "احفظ الاسم", go);
+        s.entry(e, s.side ? L.t("احفظ") : L.t("احفظ الاسم"), go);
         s.show();
         focus(e);
     }
@@ -225,7 +230,7 @@ final class FileActions {
     // ---------- النقل والنسخ ----------
 
     void transfer(final List<Media.Video> l, final boolean move) {
-        if (busy) { toast("استنى اللي شغّال يخلص الأول"); return; }
+        if (busy) { toast(L.t("استنى اللي شغّال يخلص الأول")); return; }
         toMove(() -> pick(l, move));
     }
 
@@ -270,29 +275,29 @@ final class FileActions {
         return out;
     }
 
-    private static String where(File r) { return FileJobs.onPhone(r) ? "ذاكرة الموبايل" : "كارت الذاكرة"; }
+    private static String where(File r) { return FileJobs.onPhone(r) ? L.t("ذاكرة الموبايل") : L.t("كارت الذاكرة"); }
 
     private void places(final List<Media.Video> l, final boolean move, Map<String, Integer> dirs, String here, final List<File> roots) {
-        Sheet s = new Sheet(a, move ? "انقله لفين؟" : "انسخه لفين؟");
-        for (File r : roots) s.note("فاضي في " + where(r) + ": " + Ui.size(r.getUsableSpace())).setPadding(0, 0, 0, Ui.dp(a, 4));
+        Sheet s = new Sheet(a, move ? L.t("انقله لفين؟") : L.t("انسخه لفين؟"));
+        for (File r : roots) s.note(L.t("فاضي في ") + where(r) + ": " + Ui.size(r.getUsableSpace())).setPadding(0, 0, 0, Ui.dp(a, 4));
         for (final File r : roots)
-            s.go(GlyphDrawable.ADD, "مجلد جديد", "في " + where(r), () -> newFolder(r, d -> run(l, d, move)));
+            s.go(GlyphDrawable.ADD, L.t("مجلد جديد"), L.t("في ") + where(r), () -> newFolder(r, d -> run(l, d, move)));
         final File films = new File(roots.get(0), "Movies");
         if (!dirs.containsKey(films.getPath()) && !films.getPath().equals(here)) dirs.put(films.getPath(), 0);
-        s.section("مجلداتك");
+        s.section(L.t("مجلداتك"));
         for (Map.Entry<String, Integer> d : dirs.entrySet()) {
             if (d.getKey().equals(here)) continue;
             final File f = new File(d.getKey());
-            String n = d.getValue() == 0 ? "فاضي" : MainActivity.count(d.getValue(), "فيديو");
-            if (roots.size() > 1) n += (n.isEmpty() ? "" : Ui.DOT) + where(f);
+            String n = d.getValue() == 0 ? L.t("فاضي") : L.videos(d.getValue());
+            if (roots.size() > 1) n += (n.isEmpty() ? "" : L.dot()) + where(f);
             s.go(GlyphDrawable.FOLDER, f.getName(), n, () -> run(l, f, move));
         }
         s.show();
     }
 
     private void newFolder(final File root, final java.util.function.Consumer<File> then) {
-        Sheet s = new Sheet(a, "مجلد جديد");
-        final EditText e = field("", "اسم المجلد");
+        Sheet s = new Sheet(a, L.t("مجلد جديد"));
+        final EditText e = field("", L.t("اسم المجلد"));
         final Runnable go = () -> {
             String n = FileJobs.clean(e.getText().toString());
             if (n.isEmpty()) return;
@@ -300,19 +305,19 @@ final class FileActions {
             then.accept(new File(new File(root, "Movies"), n));
         };
         e.setOnEditorActionListener((t, id, k) -> { go.run(); return true; });
-        s.entry(e, s.side ? "كمّل" : "اعمله وكمّل", go);
+        s.entry(e, s.side ? L.t("كمّل") : L.t("اعمله وكمّل"), go);
         s.show();
         focus(e);
     }
 
     @SuppressLint("WakelockTimeout")
     private void run(final List<Media.Video> l, final File dir, final boolean move) {
-        if (busy) { toast("استنى اللي شغّال يخلص الأول"); return; }
+        if (busy) { toast(L.t("استنى اللي شغّال يخلص الأول")); return; }
         busy = true;
         final Context app = a.getApplicationContext();
         final boolean[] stop = {false};
-        final Sheet s = new Sheet(a, move ? "بينقل لـ " + dir.getName() : "بينسخ لـ " + dir.getName());
-        final TextView label = s.note("ثواني…");
+        final Sheet s = new Sheet(a, move ? L.t("بينقل لـ ") + dir.getName() : L.t("بينسخ لـ ") + dir.getName());
+        final TextView label = s.note(L.t("ثواني…"));
         final ProgressBar bar = new ProgressBar(a, null, android.R.attr.progressBarStyleHorizontal);
         bar.setMax(1000);
         bar.setProgressTintList(Sheet.tint(Ui.SILVER));
@@ -320,7 +325,7 @@ final class FileActions {
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, Ui.dp(a, 24));
         lp.topMargin = Ui.dp(a, 8);
         s.body.addView(bar, lp);
-        s.button("وقّف", false, () -> { stop[0] = true; s.close(); });
+        s.button(L.t("وقّف"), false, () -> { stop[0] = true; s.close(); });
         // النقل جوّه نفس الذاكرة بيخلص في لحظة، فاللوحة متظهرش غير لو الشغل طوّل
         final boolean[] over = {false};
         MAIN.postDelayed(() -> { if (!over[0] && !gone()) s.show(); }, 350);
@@ -334,7 +339,7 @@ final class FileActions {
                     final int k = Math.round(f * 1000);
                     if (k != last[0]) {
                         last[0] = k;
-                        MAIN.post(() -> { bar.setProgress(k); label.setText((of > 1 ? at + " من " + of + Ui.DOT : "") + k / 10 + "%"); });
+                        MAIN.post(() -> { bar.setProgress(k); label.setText((of > 1 ? at + L.t(" من ") + of + L.dot() : "") + k / 10 + "%"); });
                     }
                     return !stop[0];
                 });
@@ -357,13 +362,13 @@ final class FileActions {
     private void tell(final FileJobs.Result e, int asked, final File dir, boolean move) {
         int n = e.done.size();
         if (e.failed > 0 && n == 0) { problem(e.why); return; }
-        if (e.stopped && n == 0) { toast(move ? "وقفت، والفيديو فضل مكانه" : "وقفت، ومفيش حاجة اتنسخت"); return; }
-        String done = (move ? "اتنقل " : "اتنسخ ") + (asked == 1 ? "" : MainActivity.count(n, "فيديو") + " ") + "لـ " + dir.getName();
-        if (e.failed > 0) { problem(done + "\n\nوفضل مكانه " + MainActivity.count(e.failed, "فيديو") + ": " + e.why); return; }
-        if (e.stopped) { toast(done + "، والباقي فضل مكانه"); return; }
+        if (e.stopped && n == 0) { toast(move ? L.t("وقفت، والفيديو فضل مكانه") : L.t("وقفت، ومفيش حاجة اتنسخت")); return; }
+        String done = (move ? L.t("اتنقل ") : L.t("اتنسخ ")) + (asked == 1 ? "" : L.videos(n) + " ") + L.t("لـ ") + dir.getName();
+        if (e.failed > 0) { problem(done + L.f("\n\nوفضل مكانه %s: %s", L.videos(e.failed), e.why)); return; }
+        if (e.stopped) { toast(done + L.t("، والباقي فضل مكانه")); return; }
         boolean same = move && !e.crossed && e.renamed == 0 && !gone();
         for (File f : e.cameFrom) same &= f.equals(e.cameFrom.get(0));
-        if (!same) { toast(e.renamed > 0 ? done + ". كان فيه فيديو بنفس الاسم، فاتسمّى باسم مختلف" : done); return; }
+        if (!same) { toast(e.renamed > 0 ? done + L.t(". كان فيه فيديو بنفس الاسم، فاتسمّى باسم مختلف") : done); return; }
         final File home = e.cameFrom.get(0);
         final List<Media.Video> back = new ArrayList<>();
         for (FileJobs.Moved m : e.done) {
@@ -377,9 +382,9 @@ final class FileActions {
 
     private void problem(String why) {
         if (gone()) { toast(why); return; }
-        Sheet s = new Sheet(a, "متكمّلش");
+        Sheet s = new Sheet(a, L.t("متكمّلش"));
         s.note(why);
-        s.button("تمام", true, s::close);
+        s.button(L.t("تمام"), true, s::close);
         s.show();
     }
 
@@ -388,21 +393,21 @@ final class FileActions {
     void delete(final List<Media.Video> l) {
         final Context app = a.getApplicationContext();
         final List<Uri> u = uris(l);
-        String what = l.size() == 1 ? "«" + Ui.title(l.get(0).name) + "»" : MainActivity.count(l.size(), "فيديو");
+        String what = l.size() == 1 ? L.t("«") + Ui.title(l.get(0).name) + L.t("»") : L.videos(l.size());
         if (FileJobs.hasBin() && !FileJobs.direct(a)) {
             ask(MediaStore.createTrashRequest(a.getContentResolver(), u, true), () -> binned(app, u, u.size(), l.size()));
             return;
         }
-        Sheet s = new Sheet(a, "تمسح " + what + "؟");
-        s.note(FileJobs.hasBin() ? "هيروح سلة المحذوفات. تقدر ترجّعه منها خلال 30 يوم، وبعدها بيتمسح نهائي."
-                : "المسح هنا نهائي، ومش هينفع يرجع تاني.");
-        s.button(FileJobs.hasBin() ? "امسح" : "امسح نهائي", true, () -> {
+        Sheet s = new Sheet(a, L.t("تمسح ") + what + L.t("؟"));
+        s.note(FileJobs.hasBin() ? L.t("هيروح سلة المحذوفات. تقدر ترجّعه منها خلال 30 يوم، وبعدها بيتمسح نهائي.")
+                : L.t("المسح هنا نهائي، ومش هينفع يرجع تاني."));
+        s.button(FileJobs.hasBin() ? L.t("امسح") : L.t("امسح نهائي"), true, () -> {
             s.close();
             if (FileJobs.hasBin()) WORK.execute(() -> { int n = FileJobs.bin(app, u, true); MAIN.post(() -> binned(app, u, n, l.size())); });
             else if (FileJobs.direct(a)) finalErase(app, u);
             else old(() -> finalErase(app, u));
         });
-        s.button("سيبه", false, s::close);
+        s.button(L.t("سيبه"), false, s::close);
         s.show();
     }
 
@@ -413,8 +418,8 @@ final class FileActions {
             MAIN.post(() -> {
                 for (Uri x : left) PlayerActivity.gone(x);
                 changed();
-                if (left.isEmpty()) { toast("النظام رفض يمسح الملف ده"); return; }
-                String t = asked == 1 ? "راح سلة المحذوفات" : MainActivity.count(left.size(), "فيديو") + " راحوا سلة المحذوفات";
+                if (left.isEmpty()) { toast(L.t("النظام رفض يمسح الملف ده")); return; }
+                String t = asked == 1 ? L.t("راح سلة المحذوفات") : L.videos(left.size()) + L.t(" راحوا سلة المحذوفات");
                 if (gone()) toast(t); else host.undo(t, () -> restore(left));
             });
         });
@@ -438,8 +443,8 @@ final class FileActions {
             MAIN.post(() -> {
                 for (Uri x : left) PlayerActivity.gone(x);
                 changed();
-                if (left.size() == u.size()) toast(u.size() == 1 ? "الفيديو اتمسح" : MainActivity.count(u.size(), "فيديو") + " اتمسحوا");
-                else problem(left.isEmpty() ? "النظام رفض يمسح. لو الفيديو على كارت الذاكرة، " + FileJobs.CARD + "." : "اتمسح " + MainActivity.count(left.size(), "فيديو") + "، والباقي النظام رفض يمسحه.");
+                if (left.size() == u.size()) toast(u.size() == 1 ? L.t("الفيديو اتمسح") : L.videos(u.size()) + L.t(" اتمسحوا"));
+                else problem(left.isEmpty() ? L.t("النظام رفض يمسح. لو الفيديو على كارت الذاكرة، ") + L.t(FileJobs.CARD) + "." : L.t("اتمسح ") + L.videos(left.size()) + L.t("، والباقي النظام رفض يمسحه."));
             });
         });
     }
@@ -456,7 +461,7 @@ final class FileActions {
         int n = 0;
         for (Uri x : u) if (alive(app, x)) { Media.backToLists(app, x); n++; }
         final int k = n;
-        MAIN.post(() -> { toast(k == 0 ? "النظام رفض يرجّع الملف ده" : k == 1 ? "الفيديو رجع مكانه" : MainActivity.count(k, "فيديو") + " رجعوا مكانهم"); changed(); });
+        MAIN.post(() -> { toast(k == 0 ? L.t("النظام رفض يرجّع الملف ده") : k == 1 ? L.t("الفيديو رجع مكانه") : L.videos(k) + L.t(" رجعوا مكانهم")); changed(); });
     }
 
     void bin() {
@@ -467,48 +472,48 @@ final class FileActions {
     }
 
     private void binSheet(final List<FileJobs.Binned> l) {
-        Sheet s = new Sheet(a, "سلة المحذوفات");
+        Sheet s = new Sheet(a, L.t("سلة المحذوفات"));
         if (l.isEmpty()) {
-            s.note("السلة فاضية. أي فيديو تمسحه بيفضل هنا 30 يوم.");
-            s.button("تمام", true, s::close);
+            s.note(L.t("السلة فاضية. أي فيديو تمسحه بيفضل هنا 30 يوم."));
+            s.button(L.t("تمام"), true, s::close);
             s.show();
             return;
         }
-        s.note("اضغط على الفيديو عشان ترجّعه أو تمسحه نهائي.").setPadding(0, 0, 0, Ui.dp(a, 8));
+        s.note(L.t("اضغط على الفيديو عشان ترجّعه أو تمسحه نهائي.")).setPadding(0, 0, 0, Ui.dp(a, 8));
         final List<Uri> all = new ArrayList<>();
         for (final FileJobs.Binned b : l) {
             all.add(b.video.uri);
             long days = Math.max(0, (b.until * 1000 - System.currentTimeMillis() + 43200000L) / 86400000L);
-            String t = Ui.size(b.video.size) + (b.until > 0 ? Ui.DOT + (days <= 0 ? "بيتمسح النهارده" : days == 1 ? "فاضله يوم" : days == 2 ? "فاضله يومين" : "فاضله " + days + (days <= 10 ? " أيام" : " يوم")) : "");
+            String t = Ui.size(b.video.size) + (b.until > 0 ? L.dot() + L.daysLeft(days) : "");
             s.go(GlyphDrawable.VIDEO, Ui.title(b.video.name), t, () -> {
                 Sheet o = new Sheet(a, Ui.title(b.video.name));
-                o.go(GlyphDrawable.REPLAY, "رجّعه مكانه", null, () -> restore(Collections.singletonList(b.video.uri)));
-                o.go(GlyphDrawable.DELETE, "امسحه نهائي", "مش هينفع يرجع بعدها", () -> forGood(Collections.singletonList(b.video.uri), "«" + Ui.title(b.video.name) + "»"));
+                o.go(GlyphDrawable.REPLAY, L.t("رجّعه مكانه"), null, () -> restore(Collections.singletonList(b.video.uri)));
+                o.go(GlyphDrawable.DELETE, L.t("امسحه نهائي"), L.t("مش هينفع يرجع بعدها"), () -> forGood(Collections.singletonList(b.video.uri), L.t("«") + Ui.title(b.video.name) + L.t("»")));
                 o.show();
             });
         }
-        if (l.size() > 1) s.button("رجّع الكل", true, () -> { s.close(); restore(all); });
-        s.button("فضّي السلة", l.size() == 1, () -> { s.close(); forGood(all, MainActivity.count(l.size(), "فيديو")); });
+        if (l.size() > 1) s.button(L.t("رجّع الكل"), true, () -> { s.close(); restore(all); });
+        s.button(L.t("فضّي السلة"), l.size() == 1, () -> { s.close(); forGood(all, L.videos(l.size())); });
         s.show();
     }
 
     private void forGood(final List<Uri> u, String what) {
         final Context app = a.getApplicationContext();
         if (!FileJobs.direct(a)) {
-            ask(MediaStore.createDeleteRequest(a.getContentResolver(), u), () -> { for (Uri x : u) Media.forget(app, x); toast("اتمسح نهائي"); changed(); });
+            ask(MediaStore.createDeleteRequest(a.getContentResolver(), u), () -> { for (Uri x : u) Media.forget(app, x); toast(L.t("اتمسح نهائي")); changed(); });
             return;
         }
-        Sheet s = new Sheet(a, "تمسح " + what + " نهائي؟");
-        s.note("مش هينفع يرجع تاني بعدها.");
-        s.button("امسح نهائي", true, () -> {
+        Sheet s = new Sheet(a, L.t("تمسح ") + what + L.t(" نهائي؟"));
+        s.note(L.t("مش هينفع يرجع تاني بعدها."));
+        s.button(L.t("امسح نهائي"), true, () -> {
             s.close();
             WORK.execute(() -> {
                 int n = FileJobs.erase(app, u);
                 for (Uri x : u) Media.forget(app, x);
-                MAIN.post(() -> { toast(n > 0 ? "اتمسح نهائي" : "النظام رفض يمسح الملف ده"); changed(); });
+                MAIN.post(() -> { toast(n > 0 ? L.t("اتمسح نهائي") : L.t("النظام رفض يمسح الملف ده")); changed(); });
             });
         });
-        s.button("سيبه", false, s::close);
+        s.button(L.t("سيبه"), false, s::close);
         s.show();
     }
 

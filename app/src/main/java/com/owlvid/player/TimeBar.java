@@ -42,7 +42,7 @@ final class TimeBar extends View {
     TimeBar(Context c) {
         super(c);
         d = c.getResources().getDisplayMetrics().density;
-        setContentDescription("شريط الوقت");
+        setContentDescription(L.t("شريط الوقت"));
     }
 
     void setTimes(long pos, long dur) {

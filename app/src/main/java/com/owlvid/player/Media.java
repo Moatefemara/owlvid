@@ -83,12 +83,12 @@ final class Media {
                 v.id = cur.getLong(0);
                 v.uri = ContentUris.withAppendedId(base, v.id);
                 v.name = cur.getString(1);
-                if (v.name == null) v.name = "فيديو";
+                if (v.name == null) v.name = L.t("فيديو");
                 v.duration = cur.getLong(2);
                 v.size = cur.getLong(3);
                 v.folderId = cur.getString(4);
                 v.folder = cur.getString(5);
-                if (v.folder == null) v.folder = "الذاكرة الداخلية";
+                if (v.folder == null) v.folder = L.t("الذاكرة الداخلية");
                 if (v.folderId == null) v.folderId = v.folder;
                 v.dateAdded = cur.getLong(6);
                 v.width = cur.getInt(7);
@@ -156,10 +156,10 @@ final class Media {
 
     /** اسم الملف لما يتفتح من برنامج تاني (مدير ملفات مثلاً). */
     static String displayName(Context c, Uri uri) {
-        if (uri == null) return "فيديو";
+        if (uri == null) return L.t("فيديو");
         if ("file".equals(uri.getScheme())) {
             String last = uri.getLastPathSegment();
-            return last != null ? last : "فيديو";
+            return last != null ? last : L.t("فيديو");
         }
         Cursor cur = null;
         try {
@@ -173,7 +173,7 @@ final class Media {
             if (cur != null) cur.close();
         }
         String last = uri.getLastPathSegment();
-        return last != null ? last : "فيديو";
+        return last != null ? last : L.t("فيديو");
     }
 
     // ---------- قائمة التشغيل الحالية (التالي/السابق) ----------
@@ -243,7 +243,7 @@ final class Media {
             Video v = new Video(); // فيديو اتفتح من تطبيق تاني
             v.id = -last.hashCode() - 1L;
             v.uri = Uri.parse(last);
-            v.name = lastName(c) == null ? "فيديو" : lastName(c);
+            v.name = lastName(c) == null ? L.t("فيديو") : lastName(c);
             v.duration = lastDuration(c);
             out.add(0, v);
         }
@@ -261,6 +261,11 @@ final class Media {
     static long lastPos(Context c) { return prefs(c).getLong("last.pos", 0); }
     static long lastDuration(Context c) { return prefs(c).getLong("last.dur", 0); }
 
+    static String lang(Context c) { return prefs(c).getString("lang", "ar"); }
+    static void setLang(Context c, String s) { prefs(c).edit().putString("lang", s).apply(); }
+    static boolean resume(Context c) { return prefs(c).getBoolean("resume", true); }
+    static void setResume(Context c, boolean on) { prefs(c).edit().putBoolean("resume", on).apply(); }
+    static final String[] SORT_NAMES = {"الأحدث", "الاسم", "الحجم", "المدة"};
     static int sortMode(Context c) { return prefs(c).getInt("sort", SORT_DATE); }
     static void setSortMode(Context c, int m) { prefs(c).edit().putInt("sort", m).apply(); }
     static float subtitleSize(Context c) { return prefs(c).getFloat("sub.size", 20f); }
@@ -330,7 +335,7 @@ final class Media {
                     Video v = new Video();
                     v.uri = uri;
                     v.id = ContentUris.parseId(uri);
-                    v.name = o.optString("n", "فيديو");
+                    v.name = o.optString("n", L.t("فيديو"));
                     v.folder = v.folderId = o.optString("f");
                     v.duration = o.optLong("d");
                     v.size = o.optLong("s");
@@ -387,6 +392,16 @@ final class Media {
         return n > 1;
     }
 
+    /** 0 تلقائي، 1 بالمعالج، 2 محرّك الموبايل. */
+    static final String[] ENGINE_NAMES = {"تلقائي", "بالمعالج", "محرّك الموبايل"};
+    static final String[] ENGINE_NOTES = {"الأنسب لأغلب الفيديوهات، وأوفر للبطارية", "جرّبها لو الصورة بتقطّع أو ألوانها غلط", "بيشغّل الصيغ اللي الموبايل بيدعمها بس"};
+    static int engineMode(Context c) { return systemEngine(c) ? 2 : hardware(c) ? 0 : 1; }
+    static void setEngineMode(Context c, int k) {
+        setSystemEngine(c, k == 2);
+        if (k == 2) return;
+        setHardware(c, k == 0);
+        MpvEngine.hardware(k == 0);
+    }
     static boolean hardware(Context c) { return prefs(c).getBoolean("hw", true); }
     static void setHardware(Context c, boolean on) { prefs(c).edit().putBoolean("hw", on).apply(); }
     static boolean systemEngine(Context c) { return prefs(c).getBoolean("engine.system", false); }
@@ -481,6 +496,16 @@ final class Media {
         boolean pictureDefault() {
             return brightness == 0 && contrast == 0 && saturation == 0;
         }
+
+        boolean untouched() {
+            return pictureDefault() && !night && !mirror && eqPreset < 1 && boost == 0 && balance == 0 && bass == 0;
+        }
+
+        void reset() {
+            night = mirror = false;
+            eqPreset = -1;
+            boost = balance = bass = brightness = contrast = saturation = 0;
+        }
     }
 
     static AV av(Context c) {
@@ -529,7 +554,7 @@ final class Media {
                 JSONObject o = arr.getJSONObject(i);
                 UserList l = new UserList();
                 l.id = o.optLong("id");
-                l.name = o.optString("name", "قايمة");
+                l.name = o.optString("name", L.t("قايمة"));
                 JSONArray it = o.optJSONArray("items");
                 if (it != null) {
                     for (int j = 0; j < it.length(); j++) {
@@ -537,7 +562,7 @@ final class Media {
                         Video x = new Video();
                         x.id = v.optLong("id", -1);
                         x.uri = Uri.parse(v.optString("uri"));
-                        x.name = v.optString("name", "فيديو");
+                        x.name = v.optString("name", L.t("فيديو"));
                         x.folder = v.optString("folder", "");
                         x.folderId = x.folder;
                         x.duration = v.optLong("dur");

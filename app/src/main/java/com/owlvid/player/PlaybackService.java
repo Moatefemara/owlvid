@@ -77,18 +77,29 @@ public class PlaybackService extends Service {
         }
     }
 
+    /** لغة التطبيق اتغيّرت: الإشعار واسمه في إعدادات الموبايل. */
+    static void renamed() {
+        if (instance == null) return;
+        channel(instance);
+        refresh();
+    }
+
+    private static void channel(Context c) {
+        if (Build.VERSION.SDK_INT >= 26) {
+            NotificationChannel ch = new NotificationChannel(CHANNEL, L.t("التشغيل في الخلفية"), NotificationManager.IMPORTANCE_LOW);
+            ch.setShowBadge(false);
+            ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+            ((NotificationManager) c.getSystemService(NOTIFICATION_SERVICE)).createNotificationChannel(ch);
+        }
+    }
+
     // ---------- الخدمة ----------
 
     @Override
     public void onCreate() {
         super.onCreate();
         instance = this;
-        if (Build.VERSION.SDK_INT >= 26) {
-            NotificationChannel ch = new NotificationChannel(CHANNEL, "التشغيل في الخلفية", NotificationManager.IMPORTANCE_LOW);
-            ch.setShowBadge(false);
-            ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
-            ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).createNotificationChannel(ch);
-        }
+        channel(this);
         session = new MediaSession(this, "OWLVID");
         session.setCallback(new MediaSession.Callback() {
             @Override public void onPlay() { if (controller != null) controller.playNow(); }
@@ -196,17 +207,17 @@ public class PlaybackService extends Service {
         b.setSmallIcon(Icon.createWithResource(this, R.drawable.ic_note))
                 .setLargeIcon(cover(this))
                 .setContentTitle(title)
-                .setContentText("OWLVID · " + (playing ? "شغّال في الخلفية" : "واقف"))
+                .setContentText("OWLVID · " + (playing ? L.t("شغّال في الخلفية") : L.t("واقف")))
                 .setContentIntent(session.getController().getSessionActivity())
                 .setVisibility(Notification.VISIBILITY_PUBLIC)
                 .setOngoing(playing)
                 .setShowWhen(false)
                 .setColor(Ui.LEAD)
                 .setDeleteIntent(cmd(CMD_STOP));
-        b.addAction(action(GlyphDrawable.PREV, "السابق", CMD_PREV));
-        b.addAction(action(playing ? GlyphDrawable.PAUSE : GlyphDrawable.PLAY, playing ? "إيقاف" : "تشغيل", CMD_TOGGLE));
-        b.addAction(action(GlyphDrawable.NEXT, "التالي", CMD_NEXT));
-        b.addAction(action(GlyphDrawable.CLOSE, "قفل", CMD_STOP));
+        b.addAction(action(GlyphDrawable.PREV, L.t("السابق"), CMD_PREV));
+        b.addAction(action(playing ? GlyphDrawable.PAUSE : GlyphDrawable.PLAY, playing ? L.t("إيقاف") : L.t("تشغيل"), CMD_TOGGLE));
+        b.addAction(action(GlyphDrawable.NEXT, L.t("التالي"), CMD_NEXT));
+        b.addAction(action(GlyphDrawable.CLOSE, L.t("قفل"), CMD_STOP));
         b.setStyle(new Notification.MediaStyle()
                 .setMediaSession(session.getSessionToken())
                 .setShowActionsInCompactView(0, 1, 2));

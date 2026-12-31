@@ -57,7 +57,6 @@ import android.widget.TextView;
 
 import java.io.File;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.ExecutorService;
@@ -65,7 +64,7 @@ import java.util.concurrent.Executors;
 
 /** المشغّل: إيماءات اللمس، القفل، السرعة، الترجمة، المقاطع والعلامات، والصورة داخل الصورة. */
 public class PlayerActivity extends Activity implements PlaybackService.Controller, Engine.Listener, FileActions.Host {
-    static final String EXTRA_NAME = "name";
+    static final String EXTRA_NAME = "name", EXTRA_GO_ON = "goOn";
     private static final int REQ_SUBTITLE = 11;
     private static final String ACTION_PIP = "com.owlvid.player.PIP";
     private static final int PIP_REWIND = 1, PIP_TOGGLE = 2, PIP_FORWARD = 3;
@@ -87,6 +86,7 @@ public class PlayerActivity extends Activity implements PlaybackService.Controll
     private List<Media.Video> playlist = new ArrayList<>();
     private int index;
     private long pendingSeek = -1;
+    private boolean goOn; // داس «كمّل» على الفيديو ده بنفسه
     private boolean playWhenReady = true;
     private boolean completed;
 
@@ -177,6 +177,19 @@ public class PlayerActivity extends Activity implements PlaybackService.Controll
 
     private final FileActions files = new FileActions(this, this);
     private static PlayerActivity live;
+    private boolean ar;
+
+    /** حاجة اتغيّرت من صفحة الإعدادات والفيديو شغّال في الخلفية أو مصغّر. */
+    static void settingsChanged() {
+        if (live == null || live.isDestroyed()) return;
+        live.av = Media.av(live);
+        live.applyAudio();
+        live.applyPicture();
+        live.applyShape();
+        live.applySubStyle();
+        boolean on = Media.bgAudio(live);
+        if (on != live.bgAudio) live.setBgAudio(on);
+    }
 
     /** الفيديو اللي شغّال (أو اللي في قايمته) اتغيّر اسمه أو مكانه. */
     static void moved(FileJobs.Moved m) { if (live != null && !live.isDestroyed()) live.onMoved(m); }
@@ -239,6 +252,7 @@ public class PlayerActivity extends Activity implements PlaybackService.Controll
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         live = this;
+        ar = L.ar;
         audio = (AudioManager) getSystemService(AUDIO_SERVICE);
         setVolumeControlStream(AudioManager.STREAM_MUSIC);
         av = Media.av(this);
@@ -285,6 +299,7 @@ public class PlayerActivity extends Activity implements PlaybackService.Controll
     private void takeIntent(Intent i) {
         uri = i.getData();
         name = i.getStringExtra(EXTRA_NAME);
+        goOn = i.getBooleanExtra(EXTRA_GO_ON, false);
         if (uri == null) {
             finish();
             return;
@@ -348,6 +363,12 @@ public class PlayerActivity extends Activity implements PlaybackService.Controll
     protected void onResume() {
         super.onResume();
         resumed = true;
+        if (ar != L.ar) { // اللغة اتغيّرت والفيديو مصغّر: المشغّل بيتبني من جديد ويكمّل من نفس المكان
+            setIntent(new Intent(getIntent()).setData(uri).putExtra(EXTRA_NAME, name));
+            Media.Playlist.items = new ArrayList<>(playlist);
+            recreate();
+            return;
+        }
         if (audioOnly) {
             audioOnly = false;
             updatePip();
@@ -420,7 +441,7 @@ public class PlayerActivity extends Activity implements PlaybackService.Controll
     public void onBackPressed() {
         if (locked) {
             flashUnlock();
-            showHud(GlyphDrawable.LOCK, "الشاشة مقفولة، دوس على القفل الأول", -1);
+            showHud(GlyphDrawable.LOCK, L.t("الشاشة مقفولة، دوس على القفل الأول"), -1);
             return;
         }
         if (clipping) {
@@ -480,7 +501,7 @@ public class PlayerActivity extends Activity implements PlaybackService.Controll
         engine.listener = this;
         if (surface != null) engine.surface(surface, texture.getWidth(), texture.getHeight());
         // المكان اللي وقفنا عنده المرة اللي فاتت
-        long saved = Media.position(this, uri), at = pendingSeek > 0 ? pendingSeek : saved > 5000 ? saved : 0;
+        long saved = goOn || Media.resume(this) ? Media.position(this, uri) : 0, at = pendingSeek > 0 ? pendingSeek : saved > 5000 ? saved : 0;
         if (pendingSeek <= 0 && at > 0) showResumeChip(at);
         pendingSeek = -1;
         applyPicture();
@@ -565,7 +586,7 @@ public class PlayerActivity extends Activity implements PlaybackService.Controll
         errorPanel.setVisibility(View.VISIBLE);
         errorEye.setOpen(1, false);
         errorEye.setOpen(.28f, true);
-        errorText.setText("مش قادر أشغّل الفيديو ده\nممكن يكون الملف بايظ أو مش فيديو");
+        errorText.setText(L.t("مش قادر أشغّل الفيديو ده\nممكن يكون الملف بايظ أو مش فيديو"));
         showControls();
         h.removeCallbacks(hideControls);
     }
@@ -676,7 +697,7 @@ public class PlayerActivity extends Activity implements PlaybackService.Controll
         }
         boolean last = index + 1 >= playlist.size();
         if (repeat == Media.REPEAT_ALL && last) {
-            showHud(GlyphDrawable.REPEAT, "من الأول", -1);
+            showHud(GlyphDrawable.REPEAT, L.t("من الأول"), -1);
             playIndex(0);
             return;
         }
@@ -917,12 +938,12 @@ public class PlayerActivity extends Activity implements PlaybackService.Controll
         unlockBtn.setBackground(circle);
         unlockBtn.setPadding(dp(13), dp(13), dp(13), dp(13));
         unlockBtn.setVisibility(View.GONE);
-        unlockBtn.setContentDescription("فتح القفل");
+        unlockBtn.setContentDescription(L.t("فتح القفل"));
         unlockBtn.setOnClickListener(v -> {
             locked = false;
             Ui.tick(v, true);
             unlockBtn.setVisibility(View.GONE);
-            showHud(GlyphDrawable.UNLOCK, "اتفتح القفل", -1);
+            showHud(GlyphDrawable.UNLOCK, L.t("اتفتح القفل"), -1);
             showControls();
         });
         FrameLayout.LayoutParams ulp = new FrameLayout.LayoutParams(dp(54), dp(54), Gravity.CENTER_VERTICAL | Gravity.LEFT);
@@ -932,12 +953,12 @@ public class PlayerActivity extends Activity implements PlaybackService.Controll
         resumeChip = Ui.text(this, "", 13, Ui.TEXT, Ui.MEDIUM);
         resumeChip.setBackground(Ui.ripple(Ui.stroke(0xE00E0F10, Ui.LEAD_LIGHT, dp(1), dp(18)), dp(18)));
         resumeChip.setPadding(dp(14), dp(9), dp(14), dp(9));
-        resumeChip.setTextDirection(View.TEXT_DIRECTION_RTL);
+        resumeChip.setTextDirection(L.text());
         resumeChip.setVisibility(View.GONE);
         resumeChip.setOnClickListener(v -> {
             seekTo(0, true);
             resumeChip.setVisibility(View.GONE);
-            showHud(GlyphDrawable.REPLAY, "من الأول", -1);
+            showHud(GlyphDrawable.REPLAY, L.t("من الأول"), -1);
         });
         FrameLayout.LayoutParams rlp = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.LEFT);
         rlp.setMargins(dp(20), 0, 0, dp(128));
@@ -1033,11 +1054,11 @@ public class PlayerActivity extends Activity implements PlaybackService.Controll
     private void buildNext() {
         nextCard = new LinearLayout(this);
         nextCard.setOrientation(LinearLayout.VERTICAL);
-        nextCard.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        nextCard.setLayoutDirection(L.dir());
         nextCard.setPadding(dp(18), dp(16), dp(18), dp(16));
         nextCard.setBackground(Ui.stroke(0xF217191B, Ui.LEAD_LIGHT, dp(1), dp(22)));
         nextCard.setClickable(true);
-        nextCard.addView(Ui.text(this, "اللي بعده", 12.5f, Ui.TEXT_2, Ui.MEDIUM));
+        nextCard.addView(Ui.text(this, L.t("اللي بعده"), 12.5f, Ui.TEXT_2, Ui.MEDIUM));
         nextName = Ui.text(this, "", 17, Ui.TEXT, Ui.BOLD);
         nextName.setMaxLines(2);
         nextName.setEllipsize(TextUtils.TruncateAt.END);
@@ -1047,13 +1068,13 @@ public class PlayerActivity extends Activity implements PlaybackService.Controll
         nextCard.addView(nextBar, new LinearLayout.LayoutParams(-1, dp(4)));
         LinearLayout row = new LinearLayout(this);
         row.setPadding(0, dp(14), 0, 0);
-        TextView go = Ui.text(this, "شغّله دلوقتي", 14, Ui.BG, Ui.MEDIUM);
+        TextView go = Ui.text(this, L.t("شغّله دلوقتي"), 14, Ui.BG, Ui.MEDIUM);
         go.setGravity(Gravity.CENTER);
         go.setPadding(dp(16), dp(11), dp(16), dp(11));
         go.setBackground(Ui.ripple(Ui.round(Ui.SILVER, dp(14)), dp(14)));
         go.setOnClickListener(v -> playIndex(index + 1));
         row.addView(go, new LinearLayout.LayoutParams(0, -2, 1));
-        TextView no = Ui.text(this, "خليني هنا", 14, Ui.TEXT, Ui.MEDIUM);
+        TextView no = Ui.text(this, L.t("خليني هنا"), 14, Ui.TEXT, Ui.MEDIUM);
         no.setGravity(Gravity.CENTER);
         no.setPadding(dp(16), dp(11), dp(16), dp(11));
         no.setBackground(Ui.ripple(Ui.stroke(Ui.SURFACE_2, Ui.LEAD, dp(1), dp(14)), dp(14)));
@@ -1076,7 +1097,7 @@ public class PlayerActivity extends Activity implements PlaybackService.Controll
         errorPanel = new LinearLayout(this);
         errorPanel.setOrientation(LinearLayout.VERTICAL);
         errorPanel.setGravity(Gravity.CENTER);
-        errorPanel.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        errorPanel.setLayoutDirection(L.dir());
         errorEye = new EyeView(this);
         errorPanel.addView(errorEye, new LinearLayout.LayoutParams(dp(120), dp(116)));
         errorText = Ui.text(this, "", 15, Ui.TEXT_2, Ui.REGULAR);
@@ -1085,7 +1106,7 @@ public class PlayerActivity extends Activity implements PlaybackService.Controll
         LinearLayout.LayoutParams etp = new LinearLayout.LayoutParams(-2, -2);
         etp.topMargin = dp(14);
         errorPanel.addView(errorText, etp);
-        TextView back = Ui.text(this, "رجوع", 15, Ui.BG, Ui.MEDIUM);
+        TextView back = Ui.text(this, L.t("رجوع"), 15, Ui.BG, Ui.MEDIUM);
         back.setPadding(dp(26), dp(11), dp(26), dp(11));
         back.setBackground(Ui.ripple(Ui.round(Ui.SILVER, dp(22)), dp(22)));
         back.setOnClickListener(v -> finish());
@@ -1103,7 +1124,7 @@ public class PlayerActivity extends Activity implements PlaybackService.Controll
         topBar.setGravity(Gravity.CENTER_VERTICAL);
         topBar.setPadding(dp(6), dp(8), dp(6), dp(24));
         topBar.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0xC0000000, 0x00000000}));
-        topBar.addView(topButton(GlyphDrawable.BACK, "رجوع", v -> finish()));
+        topBar.addView(topButton(GlyphDrawable.BACK, L.t("رجوع"), v -> finish()));
         titleView = Ui.text(this, "", 15.5f, Color.WHITE, Ui.MEDIUM);
         titleView.setSingleLine(true);
         titleView.setEllipsize(TextUtils.TruncateAt.MIDDLE);
@@ -1121,20 +1142,20 @@ public class PlayerActivity extends Activity implements PlaybackService.Controll
         clockView = Ui.text(this, "", 13, Ui.TEXT_2, Ui.MEDIUM);
         clockView.setPadding(dp(4), 0, dp(8), 0);
         topBar.addView(clockView);
-        topBar.addView(topButton(GlyphDrawable.SUBTITLES, "الترجمة", v -> subtitleSheet()));
-        topBar.addView(topButton(GlyphDrawable.ROTATE, "تدوير الشاشة", v -> rotate()));
-        if (pipSupported()) topBar.addView(topButton(GlyphDrawable.PIP, "صورة داخل صورة", v -> enterPip()));
-        topBar.addView(topButton(GlyphDrawable.MORE, "المزيد", v -> moreSheet()));
+        topBar.addView(topButton(GlyphDrawable.SUBTITLES, L.t("الترجمة"), v -> subtitleSheet()));
+        topBar.addView(topButton(GlyphDrawable.ROTATE, L.t("تدوير الشاشة"), v -> rotate()));
+        if (pipSupported()) topBar.addView(topButton(GlyphDrawable.PIP, L.t("صورة داخل صورة"), v -> enterPip()));
+        topBar.addView(topButton(GlyphDrawable.MORE, L.t("المزيد"), v -> moreSheet()));
         controls.addView(topBar, new FrameLayout.LayoutParams(-1, -2, Gravity.TOP));
 
         // أزرار النص
         LinearLayout center = centerBar = new LinearLayout(this);
         center.setGravity(Gravity.CENTER);
-        prevBtn = big(GlyphDrawable.PREV, 13, "السابق", v -> {
+        prevBtn = big(GlyphDrawable.PREV, 13, L.t("السابق"), v -> {
             if (currentPosition() > 5000) seekTo(0, true);
             else playIndex(index - 1);
         });
-        ImageView rew = big(GlyphDrawable.REWIND, 11, "رجوع 10 ثواني", v -> { seekBy(-10000); scheduleHide(); });
+        ImageView rew = big(GlyphDrawable.REWIND, 11, L.t("رجوع 10 ثواني"), v -> { seekBy(-10000); scheduleHide(); });
         playBtn = new ImageView(this);
         playIcon = new PlayIcon(Color.WHITE);
         playBtn.setImageDrawable(playIcon);
@@ -1144,11 +1165,11 @@ public class PlayerActivity extends Activity implements PlaybackService.Controll
         pc.setStroke(dp(1.5f), 0x80D3D7DB);
         playBtn.setBackground(new android.graphics.drawable.RippleDrawable(ColorStateList.valueOf(0x33FFFFFF), pc, null));
         playBtn.setPadding(dp(23), dp(23), dp(23), dp(23));
-        playBtn.setContentDescription("تشغيل/إيقاف");
+        playBtn.setContentDescription(L.t("تشغيل/إيقاف"));
         Ui.springy(playBtn);
         playBtn.setOnClickListener(v -> { Ui.tick(v, false); togglePlay(); });
-        ImageView fwd = big(GlyphDrawable.FORWARD, 11, "قدّام 10 ثواني", v -> { seekBy(10000); scheduleHide(); });
-        nextBtn = big(GlyphDrawable.NEXT, 13, "التالي", v -> playIndex(index + 1));
+        ImageView fwd = big(GlyphDrawable.FORWARD, 11, L.t("قدّام 10 ثواني"), v -> { seekBy(10000); scheduleHide(); });
+        nextBtn = big(GlyphDrawable.NEXT, 13, L.t("التالي"), v -> playIndex(index + 1));
         center.addView(prevBtn, sq(52, 10));
         center.addView(rew, sq(52, 10));
         center.addView(playBtn, sq(78, 14));
@@ -1197,18 +1218,18 @@ public class PlayerActivity extends Activity implements PlaybackService.Controll
 
         tools = new LinearLayout(this);
         tools.setGravity(Gravity.CENTER_VERTICAL);
-        tool(GlyphDrawable.UNLOCK, "قفل الشاشة", v -> lockScreen());
-        repeatBtn = tool(GlyphDrawable.REPEAT_OFF, "التكرار", v -> cycleRepeat());
-        markBtn = tool(GlyphDrawable.MARK, "حط علامة", v -> toggleMark());
+        tool(GlyphDrawable.UNLOCK, L.t("قفل الشاشة"), v -> lockScreen());
+        repeatBtn = tool(GlyphDrawable.REPEAT_OFF, L.t("التكرار"), v -> cycleRepeat());
+        markBtn = tool(GlyphDrawable.MARK, L.t("حط علامة"), v -> toggleMark());
         markBtn.setOnLongClickListener(v -> { marksSheet(); return true; });
-        tool(GlyphDrawable.CUT, "قص مقطع", v -> startClip());
+        tool(GlyphDrawable.CUT, L.t("قص مقطع"), v -> startClip());
         updateRepeatButton();
         tools.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1));
         speedChip = chip("1×", GlyphDrawable.SPEED);
-        speedChip.setContentDescription("سرعة التشغيل");
+        speedChip.setContentDescription(L.t("سرعة التشغيل"));
         speedChip.setOnClickListener(v -> speedSheet());
         tools.addView(speedChip);
-        aspectBtn = tool(GlyphDrawable.ASPECT, "أبعاد الصورة", v -> cycleAspect());
+        aspectBtn = tool(GlyphDrawable.ASPECT, L.t("أبعاد الصورة"), v -> cycleAspect());
         bottomBar.addView(tools, new LinearLayout.LayoutParams(-1, dp(46)));
 
         clipBar = new LinearLayout(this);
@@ -1216,22 +1237,22 @@ public class PlayerActivity extends Activity implements PlaybackService.Controll
         clipBar.setVisibility(View.GONE);
         LinearLayout c1 = new LinearLayout(this);
         c1.setGravity(Gravity.CENTER_VERTICAL);
-        c1.addView(topButton(GlyphDrawable.CLOSE, "اقفل القص", v -> endClip(true)));
-        c1.addView(topButton(GlyphDrawable.STEP_BACK, "صورة لورا", v -> step(-1)));
-        c1.addView(topButton(GlyphDrawable.STEP_NEXT, "صورة لقدّام", v -> step(1)));
+        c1.addView(topButton(GlyphDrawable.CLOSE, L.t("اقفل القص"), v -> endClip(true)));
+        c1.addView(topButton(GlyphDrawable.STEP_BACK, L.t("صورة لورا"), v -> step(-1)));
+        c1.addView(topButton(GlyphDrawable.STEP_NEXT, L.t("صورة لقدّام"), v -> step(1)));
         clipText = Ui.text(this, "", 13.5f, Color.WHITE, Ui.MEDIUM);
         clipText.setGravity(Gravity.CENTER);
         clipText.setTextDirection(View.TEXT_DIRECTION_LTR);
         c1.addView(clipText, new LinearLayout.LayoutParams(0, -2, 1));
-        c1.addView(topButton(GlyphDrawable.EDGE_A, "ابدأ من هنا", v -> edge(true)));
-        c1.addView(topButton(GlyphDrawable.EDGE_B, "اقف هنا", v -> edge(false)));
+        c1.addView(topButton(GlyphDrawable.EDGE_A, L.t("ابدأ من هنا"), v -> edge(true)));
+        c1.addView(topButton(GlyphDrawable.EDGE_B, L.t("اقف هنا"), v -> edge(false)));
         clipBar.addView(c1);
         LinearLayout c2 = new LinearLayout(this);
         c2.setGravity(Gravity.CENTER);
         c2.setPadding(0, dp(2), 0, dp(4));
-        loopChip = chip("كرّره", GlyphDrawable.REPEAT);
+        loopChip = chip(L.t("كرّره"), GlyphDrawable.REPEAT);
         loopChip.setOnClickListener(v -> loopClip());
-        TextView s1 = chip("احفظه فيديو", GlyphDrawable.SAVE), s2 = chip("صوت بس", GlyphDrawable.HEADPHONES);
+        TextView s1 = chip(L.t("احفظه فيديو"), GlyphDrawable.SAVE), s2 = chip(L.t("صوت بس"), GlyphDrawable.HEADPHONES);
         s1.setOnClickListener(v -> saveClip(false));
         s2.setOnClickListener(v -> saveClip(true));
         for (TextView t : new TextView[]{loopChip, s2, s1}) {
@@ -1343,7 +1364,7 @@ public class PlayerActivity extends Activity implements PlaybackService.Controll
     private void lockScreen() {
         locked = true;
         setControlsVisible(false);
-        showHud(GlyphDrawable.LOCK, "الشاشة اتقفلت\nالمس الشاشة عشان يظهر زرار الفتح", -1);
+        showHud(GlyphDrawable.LOCK, L.t("الشاشة اتقفلت\nالمس الشاشة عشان يظهر زرار الفتح"), -1);
         flashUnlock();
     }
 
@@ -1356,7 +1377,7 @@ public class PlayerActivity extends Activity implements PlaybackService.Controll
     private final Runnable hideUnlock = () -> unlockBtn.setVisibility(View.GONE);
 
     private void showResumeChip(long pos) {
-        resumeChip.setText("كمّلنا من " + Ui.time(pos) + "، ابدأ من الأول؟");
+        resumeChip.setText(L.t("كمّلنا من ") + Ui.time(pos) + L.t("، ابدأ من الأول؟"));
         resumeChip.setVisibility(View.VISIBLE);
         h.postDelayed(() -> resumeChip.setVisibility(View.GONE), 6000);
     }
@@ -1369,7 +1390,7 @@ public class PlayerActivity extends Activity implements PlaybackService.Controll
             if (!timeBar.scrubbing() && dragMode != SEEK) updateProgress(currentPosition());
             updateSubtitle();
             if (sleepAt > 0) sleepChip.setText(Ui.time(Math.max(0, sleepAt - SystemClock.elapsedRealtime())));
-            String clock = android.text.format.DateFormat.getTimeFormat(PlayerActivity.this).format(new Date());
+            String clock = L.clock(PlayerActivity.this);
             if (!clock.contentEquals(clockView.getText())) clockView.setText(clock);
             h.postDelayed(this, 200);
         }
@@ -1434,7 +1455,7 @@ public class PlayerActivity extends Activity implements PlaybackService.Controll
                 int side = side(e.getX());
                 if (side == 0) {
                     togglePlay();
-                    showHud(isPlaying() ? GlyphDrawable.PLAY : GlyphDrawable.PAUSE, isPlaying() ? "تشغيل" : "إيقاف مؤقت", -1);
+                    showHud(isPlaying() ? GlyphDrawable.PLAY : GlyphDrawable.PAUSE, isPlaying() ? L.t("تشغيل") : L.t("إيقاف مؤقت"), -1);
                 } else {
                     if (streakSide != side || SystemClock.uptimeMillis() > streakUntil) streakTotal = 0;
                     tapSeek(side);
@@ -1504,7 +1525,7 @@ public class PlayerActivity extends Activity implements PlaybackService.Controll
                             if (now == 0 || now == max) Ui.tick(root, false);
                         }
                         int pct = Math.round(lvl * 100);
-                        showHud(GlyphDrawable.VOLUME, pct == 0 ? "صامت" : "الصوت " + pct + "%", lvl);
+                        showHud(GlyphDrawable.VOLUME, pct == 0 ? L.t("صامت") : L.t("الصوت ") + pct + "%", lvl);
                         break;
                     }
                 }
@@ -1533,7 +1554,7 @@ public class PlayerActivity extends Activity implements PlaybackService.Controll
                 lastFx = d.getFocusX();
                 lastFy = d.getFocusY();
                 applyShape();
-                showHud(GlyphDrawable.ZOOM, "تكبير " + Math.round(shape.zoom * 100) + "%", -1);
+                showHud(GlyphDrawable.ZOOM, L.t("تكبير ") + Math.round(shape.zoom * 100) + "%", -1);
                 return true;
             }
 
@@ -1632,12 +1653,12 @@ public class PlayerActivity extends Activity implements PlaybackService.Controll
         if (level >= 0.01f) {
             lp.screenBrightness = level;
             night.setAlpha(0f);
-            showHud(GlyphDrawable.BRIGHTNESS, "السطوع " + Math.round(level * 100) + "%", level);
+            showHud(GlyphDrawable.BRIGHTNESS, L.t("السطوع ") + Math.round(level * 100) + "%", level);
         } else {
             lp.screenBrightness = 0.01f;
             float dim = Math.min(0.6f, Math.max(0f, -level));
             night.setAlpha(dim);
-            showHud(GlyphDrawable.NIGHT, "عين البومة: تعتيم " + Math.round(dim / 0.6f * 100) + "%", dim / 0.6f);
+            showHud(GlyphDrawable.NIGHT, L.t("عين البومة: تعتيم ") + Math.round(dim / 0.6f * 100) + "%", dim / 0.6f);
         }
         getWindow().setAttributes(lp);
     }
@@ -1751,7 +1772,7 @@ public class PlayerActivity extends Activity implements PlaybackService.Controll
             }
             p.setColor(Color.argb(Math.round(255 * out), 255, 255, 255));
             p.setTextSize(16 * d);
-            c.drawText(total + " ثانية", mx, my + 18 * d, p);
+            c.drawText(total + L.t(" ثانية"), mx, my + 18 * d, p);
             postInvalidateOnAnimation();
         }
     }
@@ -1801,7 +1822,7 @@ public class PlayerActivity extends Activity implements PlaybackService.Controll
         shape.zoom = 1f;
         panPxX = panPxY = 0;
         applyShape();
-        showHud(GlyphDrawable.ASPECT, ASPECT_NAMES[shape.aspect], -1);
+        showHud(GlyphDrawable.ASPECT, L.t(ASPECT_NAMES[shape.aspect]), -1);
         scheduleHide();
     }
 
@@ -1819,7 +1840,7 @@ public class PlayerActivity extends Activity implements PlaybackService.Controll
         setRequestedOrientation(landscape
                 ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
                 : ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
-        showHud(GlyphDrawable.ROTATE, landscape ? "رأسي" : "أفقي", -1);
+        showHud(GlyphDrawable.ROTATE, landscape ? L.t("رأسي") : L.t("أفقي"), -1);
         scheduleHide();
     }
 
@@ -1838,31 +1859,31 @@ public class PlayerActivity extends Activity implements PlaybackService.Controll
 
     private void moreSheet() {
         Sheet s = sheet(null);
-        s.tile(GlyphDrawable.VOICE, "صوت الليل", av.night, () -> setNight(!av.night));
-        s.tile(GlyphDrawable.TIMER, "مؤقت النوم", sleepAt != 0, this::sleepSheet);
-        s.tile(GlyphDrawable.MARK, "العلامات", false, this::marksSheet);
-        s.tile(GlyphDrawable.CUT, "قص مقطع", clipping, this::startClip);
-        s.tile(GlyphDrawable.TUNE, "الصوت والصورة", false, this::avSheet);
-        s.tile(GlyphDrawable.VOLUME, "لغة الصوت", false, this::audioSheet);
-        s.tile(GlyphDrawable.SUBTITLES, "الترجمة", false, this::subtitleSheet);
-        s.tile(GlyphDrawable.CAMERA, "صورة من الفيديو", false, this::snapshot);
-        s.tile(GlyphDrawable.HEADPHONES, "صوت بس في الخلفية", false, this::goAudioOnly);
-        s.tile(GlyphDrawable.SAVE, "استخرج الصوت", false, () -> Clips.mp3(this, uri, name));
-        s.tile(GlyphDrawable.FLIP, "اعكس الصورة", av.mirror, () -> {
+        s.tile(GlyphDrawable.VOICE, L.t("صوت الليل"), av.night, () -> setNight(!av.night));
+        s.tile(GlyphDrawable.TIMER, L.t("مؤقت النوم"), sleepAt != 0, this::sleepSheet);
+        s.tile(GlyphDrawable.MARK, L.t("العلامات"), false, this::marksSheet);
+        s.tile(GlyphDrawable.CUT, L.t("قص مقطع"), clipping, this::startClip);
+        s.tile(GlyphDrawable.TUNE, L.t("الصوت والصورة"), false, this::avSheet);
+        s.tile(GlyphDrawable.VOLUME, L.t("لغة الصوت"), false, this::audioSheet);
+        s.tile(GlyphDrawable.SUBTITLES, L.t("الترجمة"), false, this::subtitleSheet);
+        s.tile(GlyphDrawable.CAMERA, L.t("صورة من الفيديو"), false, this::snapshot);
+        s.tile(GlyphDrawable.HEADPHONES, L.t("صوت بس في الخلفية"), false, this::goAudioOnly);
+        s.tile(GlyphDrawable.SAVE, L.t("استخرج الصوت"), false, () -> Clips.mp3(this, uri, name));
+        s.tile(GlyphDrawable.FLIP, L.t("اعكس الصورة"), av.mirror, () -> {
             av.mirror = !av.mirror;
             Media.saveAv(this, av);
             applyPicture();
             applyShape();
         });
-        s.tile(GlyphDrawable.ROTATE, "لف الفيديو", shape.rotate != 0, () -> {
-            if (engine == null || !engine.drawsSubs()) { showHud(GlyphDrawable.ROTATE, "مش متاحة مع محرّك الموبايل", -1); return; }
+        s.tile(GlyphDrawable.ROTATE, L.t("لف الفيديو"), shape.rotate != 0, () -> {
+            if (engine == null || !engine.drawsSubs()) { showHud(GlyphDrawable.ROTATE, L.t("مش متاحة مع محرّك الموبايل"), -1); return; }
             shape.rotate = (shape.rotate + 90) % 360;
             applyShape();
         });
         s.section("");
-        s.go(GlyphDrawable.ENGINE, "طريقة التشغيل", engineName(), this::engineSheet);
-        if (FileJobs.ours(uri)) s.go(GlyphDrawable.RENAME, "الاسم والمكان", "غيّر اسمه أو انقله أو انسخه أو امسحه", this::fileSheet);
-        s.go(GlyphDrawable.INFO, "معلومات الفيديو", null, this::infoSheet);
+        s.go(GlyphDrawable.ENGINE, L.t("طريقة التشغيل"), engineName(), this::engineSheet);
+        if (FileJobs.ours(uri)) s.go(GlyphDrawable.RENAME, L.t("الاسم والمكان"), L.t("غيّر اسمه أو انقله أو انسخه أو امسحه"), this::fileSheet);
+        s.go(GlyphDrawable.INFO, L.t("معلومات الفيديو"), null, this::infoSheet);
         s.show();
     }
 
@@ -1872,36 +1893,30 @@ public class PlayerActivity extends Activity implements PlaybackService.Controll
         v.name = name;
         final List<Media.Video> one = java.util.Collections.singletonList(v);
         Sheet s = sheet(Ui.title(name));
-        s.tile(GlyphDrawable.RENAME, "غيّر الاسم", false, () -> files.rename(v));
-        s.tile(GlyphDrawable.MOVE, "انقله", false, () -> files.transfer(one, true));
-        s.tile(GlyphDrawable.COPY, "انسخه", false, () -> files.transfer(one, false));
-        s.tile(GlyphDrawable.DELETE, "امسحه", false, () -> files.delete(one));
+        s.tile(GlyphDrawable.RENAME, L.t("غيّر الاسم"), false, () -> files.rename(v));
+        s.tile(GlyphDrawable.MOVE, L.t("انقله"), false, () -> files.transfer(one, true));
+        s.tile(GlyphDrawable.COPY, L.t("انسخه"), false, () -> files.transfer(one, false));
+        s.tile(GlyphDrawable.DELETE, L.t("امسحه"), false, () -> files.delete(one));
         s.show();
     }
 
     private String engineName() {
-        return Media.systemEngine(this) ? "محرّك الموبايل" : Media.hardware(this) ? "تلقائي" : "بالمعالج";
+        return L.t(Media.ENGINE_NAMES[Media.engineMode(this)]);
     }
 
     private void engineSheet() {
-        Sheet s = sheet("طريقة التشغيل");
-        int now = Media.systemEngine(this) ? 2 : Media.hardware(this) ? 0 : 1;
-        String[] t = {"تلقائي", "بالمعالج", "محرّك الموبايل"};
-        String[] n = {"الأنسب لأغلب الفيديوهات، وأوفر للبطارية", "جرّبها لو الصورة بتقطّع أو ألوانها غلط", "بيشغّل الصيغ اللي الموبايل بيدعمها بس"};
+        Sheet s = sheet(L.t("طريقة التشغيل"));
+        int now = Media.engineMode(this);
         for (int i = 0; i < 3; i++) {
             final int k = i;
-            s.choice(t[i], n[i], i == now, () -> {
+            s.choice(L.t(Media.ENGINE_NAMES[i]), L.t(Media.ENGINE_NOTES[i]), i == now, () -> {
                 s.close();
                 if (k == now) return;
                 pendingSeek = currentPosition();
                 playWhenReady = isPlaying();
                 savePosition();
                 releasePlayer();
-                Media.setSystemEngine(this, k == 2);
-                if (k < 2) {
-                    Media.setHardware(this, k == 0);
-                    MpvEngine.hardware(k == 0);
-                }
+                Media.setEngineMode(this, k);
                 fallback = false;
                 openCurrent();
             });
@@ -1910,19 +1925,19 @@ public class PlayerActivity extends Activity implements PlaybackService.Controll
     }
 
     private void infoSheet() {
-        Sheet s = sheet("معلومات الفيديو");
-        info(s, "الاسم", Ui.title(name));
+        Sheet s = sheet(L.t("معلومات الفيديو"));
+        info(s, L.t("الاسم"), Ui.title(name));
         String kind = name == null ? "" : name.substring(Ui.title(name).length()).replace(".", "").toUpperCase(java.util.Locale.ROOT);
-        if (!kind.isEmpty()) info(s, "النوع", kind);
-        if (videoW > 0) info(s, "المقاس", "\u200e" + videoW + " × " + videoH);
-        info(s, "المدة", Ui.time(duration()));
+        if (!kind.isEmpty()) info(s, L.t("النوع"), kind);
+        if (videoW > 0) info(s, L.t("المقاس"), "\u200e" + videoW + " × " + videoH);
+        info(s, L.t("المدة"), Ui.time(duration()));
         long size = 0;
         try (android.os.ParcelFileDescriptor f = Native.open(this, uri)) { size = f.getStatSize(); } catch (Exception ignored) {}
-        if (size > 0) info(s, "الحجم", Ui.size(size));
+        if (size > 0) info(s, L.t("الحجم"), Ui.size(size));
         if (engine instanceof MpvEngine) {
             String hw = engine.decoder();
-            info(s, "فك الصورة", hw.isEmpty() || "no".equals(hw) ? "بالمعالج" : "بكارت الموبايل");
-        } else info(s, "فك الصورة", "محرّك الموبايل");
+            info(s, L.t("فك الصورة"), hw.isEmpty() || "no".equals(hw) ? L.t("بالمعالج") : L.t("بكارت الموبايل"));
+        } else info(s, L.t("فك الصورة"), L.t("محرّك الموبايل"));
         s.show();
     }
 
@@ -1954,7 +1969,7 @@ public class PlayerActivity extends Activity implements PlaybackService.Controll
             } catch (Exception ignored) {}
             final Uri u = ok ? Clips.picture(this, f, n, at) : null;
             f.delete();
-            h.post(() -> showHud(GlyphDrawable.CAMERA, u != null ? "الصورة اتحفظت مع صورك" : "الصورة متحفظتش", -1));
+            h.post(() -> showHud(GlyphDrawable.CAMERA, u != null ? L.t("الصورة اتحفظت مع صورك") : L.t("الصورة متحفظتش"), -1));
         });
     }
 
@@ -1964,21 +1979,21 @@ public class PlayerActivity extends Activity implements PlaybackService.Controll
         av.night = on;
         Media.saveAv(this, av);
         applyAudio();
-        showHud(GlyphDrawable.VOICE, on ? "صوت الليل شغّال\nالكلام أعلى والدوشة أهدى" : "صوت الليل اتقفل", -1);
+        showHud(GlyphDrawable.VOICE, on ? L.t("صوت الليل شغّال\nالكلام أعلى والدوشة أهدى") : L.t("صوت الليل اتقفل"), -1);
     }
 
     private void sleepSheet() {
-        Sheet s = sheet("مؤقت النوم");
-        s.note("الفيديو يقف لوحده، والصوت بيوطى واحدة واحدة قبلها.");
+        Sheet s = sheet(L.t("مؤقت النوم"));
+        s.note(L.t("الفيديو يقف لوحده، والصوت بيوطى واحدة واحدة قبلها."));
         int[] m = {10, 20, 30, 45, 60, 90};
-        s.section("بعد كام دقيقة");
+        s.section(L.t("بعد كام دقيقة"));
         LinearLayout row = null;
         for (int i = 0; i < m.length; i++) {
             if (i % 3 == 0) {
                 row = new LinearLayout(this);
                 s.body.addView(row, new LinearLayout.LayoutParams(-1, -2));
             }
-            TextView c = Ui.chip(this, m[i] + " دقيقة");
+            TextView c = Ui.chip(this, m[i] + L.t(" دقيقة"));
             c.setPadding(0, dp(13), 0, dp(13));
             final int k = m[i];
             c.setOnClickListener(v -> { s.close(); sleepIn(k * 60000L); });
@@ -1986,8 +2001,8 @@ public class PlayerActivity extends Activity implements PlaybackService.Controll
             p.setMargins(dp(4), dp(4), dp(4), dp(4));
             row.addView(c, p);
         }
-        s.button("مع آخر الفيديو ده", sleepAt == -1, () -> { s.close(); sleepIn(-1); });
-        if (sleepAt != 0) s.button("الغي المؤقت", false, () -> { s.close(); sleepIn(0); });
+        s.button(L.t("مع آخر الفيديو ده"), sleepAt == -1, () -> { s.close(); sleepIn(-1); });
+        if (sleepAt != 0) s.button(L.t("الغي المؤقت"), false, () -> { s.close(); sleepIn(0); });
         s.show();
     }
 
@@ -1996,10 +2011,10 @@ public class PlayerActivity extends Activity implements PlaybackService.Controll
         sleepGain = 1f;
         sleepAt = ms > 0 ? SystemClock.elapsedRealtime() + ms : ms;
         sleepChip.setVisibility(ms != 0 ? View.VISIBLE : View.GONE);
-        if (ms == -1) sleepChip.setText("آخر الفيديو");
+        if (ms == -1) sleepChip.setText(L.t("آخر الفيديو"));
         if (ms > 0) h.post(sleepTick);
         applyAudio();
-        showHud(GlyphDrawable.TIMER, ms > 0 ? "هيقف بعد " + ms / 60000 + " دقيقة" : ms == -1 ? "هيقف مع آخر الفيديو" : "المؤقت اتلغى", -1);
+        showHud(GlyphDrawable.TIMER, ms > 0 ? L.t("هيقف بعد ") + ms / 60000 + L.t(" دقيقة") : ms == -1 ? L.t("هيقف مع آخر الفيديو") : L.t("المؤقت اتلغى"), -1);
     }
 
     private final Runnable sleepTick = new Runnable() {
@@ -2042,13 +2057,13 @@ public class PlayerActivity extends Activity implements PlaybackService.Controll
         markBtn.animate().rotationBy(360).setDuration(420).start();
         if (near != null) {
             marks.remove(near);
-            showHud(GlyphDrawable.MARK, "العلامة اتشالت", -1);
+            showHud(GlyphDrawable.MARK, L.t("العلامة اتشالت"), -1);
         } else {
             Media.Mark m = new Media.Mark();
             m.at = at;
             m.name = "";
             marks.add(m);
-            showHud(GlyphDrawable.MARK, "علامة عند " + Ui.time(at), -1);
+            showHud(GlyphDrawable.MARK, L.t("علامة عند ") + Ui.time(at), -1);
         }
         saveMarks();
         scheduleHide();
@@ -2061,32 +2076,32 @@ public class PlayerActivity extends Activity implements PlaybackService.Controll
     }
 
     private void marksSheet() {
-        Sheet s = sheet("العلامات والفصول");
+        Sheet s = sheet(L.t("العلامات والفصول"));
         List<Engine.Chapter> ch = engine == null ? new ArrayList<>() : engine.chapters();
         if (marks.isEmpty() && ch.isEmpty()) {
-            s.note("مفيش علامات في الفيديو ده لسه. دوس على زرار العلامة وإنت بتتفرج، وهتلاقي المكان هنا وعلى شريط الوقت.");
-            s.button("حط علامة هنا", true, () -> { s.close(); toggleMark(); });
+            s.note(L.t("مفيش علامات في الفيديو ده لسه. دوس على زرار العلامة وإنت بتتفرج، وهتلاقي المكان هنا وعلى شريط الوقت."));
+            s.button(L.t("حط علامة هنا"), true, () -> { s.close(); toggleMark(); });
         }
-        if (!marks.isEmpty()) s.section("علاماتك");
+        if (!marks.isEmpty()) s.section(L.t("علاماتك"));
         for (final Media.Mark m : marks) {
-            View r = s.go(GlyphDrawable.MARK, m.name.isEmpty() ? "علامة" : m.name, Ui.time(m.at), () -> seekTo(m.at, true));
+            View r = s.go(GlyphDrawable.MARK, m.name.isEmpty() ? L.t("علامة") : m.name, Ui.time(m.at), () -> seekTo(m.at, true));
             r.setOnLongClickListener(v -> { s.close(); markEdit(m); return true; });
         }
         if (!marks.isEmpty()) {
-            TextView t = s.note("ضغطة طويلة على العلامة تسمّيها أو تمسحها.");
+            TextView t = s.note(L.t("ضغطة طويلة على العلامة تسمّيها أو تمسحها."));
             t.setTextSize(12);
             t.setPadding(dp(8), dp(8), dp(8), 0);
         }
-        if (!ch.isEmpty()) s.section("فصول الفيديو");
+        if (!ch.isEmpty()) s.section(L.t("فصول الفيديو"));
         for (final Engine.Chapter c : ch) s.go(GlyphDrawable.PLAY, c.title, Ui.time(c.at), () -> seekTo(c.at, true));
         s.show();
     }
 
     private void markEdit(final Media.Mark m) {
-        Sheet s = sheet("علامة عند " + Ui.time(m.at));
+        Sheet s = sheet(L.t("علامة عند ") + Ui.time(m.at));
         EditText e = new EditText(this);
         e.setText(m.name);
-        e.setHint("اسم العلامة");
+        e.setHint(L.t("اسم العلامة"));
         e.setTypeface(Ui.REGULAR);
         e.setSingleLine(true);
         e.setTextColor(Ui.TEXT);
@@ -2094,8 +2109,8 @@ public class PlayerActivity extends Activity implements PlaybackService.Controll
         e.setBackground(Ui.stroke(Ui.SURFACE_2, Ui.LEAD, dp(1), dp(14)));
         e.setPadding(dp(14), dp(13), dp(14), dp(13));
         s.body.addView(e, new LinearLayout.LayoutParams(-1, -2));
-        s.button("احفظ الاسم", true, () -> { m.name = e.getText().toString().trim(); saveMarks(); s.close(); });
-        s.button("امسح العلامة", false, () -> { marks.remove(m); saveMarks(); s.close(); });
+        s.button(L.t("احفظ الاسم"), true, () -> { m.name = e.getText().toString().trim(); saveMarks(); s.close(); });
+        s.button(L.t("امسح العلامة"), false, () -> { marks.remove(m); saveMarks(); s.close(); });
         s.show();
     }
 
@@ -2116,7 +2131,7 @@ public class PlayerActivity extends Activity implements PlaybackService.Controll
         setControlsVisible(true);
         applySubStyle();
         h.removeCallbacks(hideControls);
-        showHud(GlyphDrawable.CUT, "اسحب الطرفين على الشريط", -1);
+        showHud(GlyphDrawable.CUT, L.t("اسحب الطرفين على الشريط"), -1);
     }
 
     private void endClip(boolean tell) {
@@ -2159,7 +2174,7 @@ public class PlayerActivity extends Activity implements PlaybackService.Controll
 
     private void loopClip() {
         if (engine == null) return;
-        if (!engine.drawsSubs()) { showHud(GlyphDrawable.REPEAT, "مش متاحة مع محرّك الموبايل", -1); return; }
+        if (!engine.drawsSubs()) { showHud(GlyphDrawable.REPEAT, L.t("مش متاحة مع محرّك الموبايل"), -1); return; }
         clipLoop = !clipLoop;
         styleLoop();
         engine.loop(clipLoop ? clipA : -1, clipLoop ? clipB : -1);
@@ -2208,14 +2223,14 @@ public class PlayerActivity extends Activity implements PlaybackService.Controll
     /** يقفل الصورة ويخلّي الصوت شغّال، ويرجّع للشاشة الرئيسية. */
     private void goAudioOnly() {
         if (!prepared()) {
-            showHud(GlyphDrawable.HEADPHONES, "استنى الفيديو يفتح الأول", -1);
+            showHud(GlyphDrawable.HEADPHONES, L.t("استنى الفيديو يفتح الأول"), -1);
             return;
         }
         audioOnly = true;
         updatePip();
         if (!isPlaying()) play();
         ensureService();
-        showHud(GlyphDrawable.HEADPHONES, "الصوت شغّال في الخلفية", -1);
+        showHud(GlyphDrawable.HEADPHONES, L.t("الصوت شغّال في الخلفية"), -1);
         moveTaskToBack(true);
     }
 
@@ -2267,7 +2282,7 @@ public class PlayerActivity extends Activity implements PlaybackService.Controll
         updateRepeatButton();
         showHud(repeat == Media.REPEAT_ONE ? GlyphDrawable.REPEAT_ONE
                 : repeat == Media.REPEAT_ALL ? GlyphDrawable.REPEAT : GlyphDrawable.REPEAT_OFF,
-                REPEAT_NAMES[repeat], -1);
+                L.t(REPEAT_NAMES[repeat]), -1);
         scheduleHide();
     }
 
@@ -2278,7 +2293,7 @@ public class PlayerActivity extends Activity implements PlaybackService.Controll
         repeatBtn.setImageDrawable(new GlyphDrawable(g, repeat == Media.REPEAT_OFF ? 0xB3FFFFFF : Color.WHITE));
         repeatBtn.setBackground(repeat == Media.REPEAT_OFF ? Ui.rippleOval()
                 : Ui.ripple(Ui.round(0x40FFFFFF, dp(21)), dp(21)));
-        repeatBtn.setContentDescription(REPEAT_NAMES[repeat]);
+        repeatBtn.setContentDescription(L.t(REPEAT_NAMES[repeat]));
     }
 
     // ---------- الصوت والصورة ----------
@@ -2305,48 +2320,13 @@ public class PlayerActivity extends Activity implements PlaybackService.Controll
     }
 
     private void avSheet() {
-        Sheet s = sheet("الصوت والصورة");
-        s.section("المعادل");
-        final LinearLayout chips = new LinearLayout(this);
-        android.widget.HorizontalScrollView hs = new android.widget.HorizontalScrollView(this);
-        hs.setHorizontalScrollBarEnabled(false);
-        hs.addView(chips);
-        final List<TextView> all = new ArrayList<>();
-        final Runnable style = () -> {
-            for (int i = 0; i < all.size(); i++) {
-                boolean on = eqAt(i) == Math.max(0, av.eqPreset);
-                all.get(i).setBackground(Ui.ripple(on ? Ui.round(Ui.SILVER, dp(18)) : Ui.stroke(Ui.SURFACE_2, Ui.LEAD, dp(1), dp(18)), dp(18)));
-                all.get(i).setTextColor(on ? Ui.BG : Ui.TEXT);
-            }
-        };
-        for (int i = 0; i < Media.EQ_NAMES.length - 1; i++) {
-            final int k = eqAt(i);
-            TextView c = Ui.chip(this, Media.EQ_NAMES[k]);
-            c.setOnClickListener(v -> { av.eqPreset = k == 0 ? -1 : k; applyAudio(); style.run(); });
-            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-2, -2);
-            p.setMarginEnd(dp(8));
-            chips.addView(c, p);
-            all.add(c);
-        }
-        style.run();
-        s.body.addView(hs, new LinearLayout.LayoutParams(-1, -2));
-        s.toggle("صوت الليل", "يعلّي الكلام ويهدّي الدوشة", av.night, on -> { av.night = on; applyAudio(); });
-        s.slider("تعلية الصوت", 0, 100, av.boost, "%", v -> { av.boost = v; soonAudio(); });
-        s.slider("تقوية البيس", 0, 100, av.bass, "%", v -> { av.bass = v; soonAudio(); });
-        s.slider("توازن السماعات", -100, 100, av.balance, "bal", v -> { av.balance = v; soonAudio(); });
-
-        s.section("الصورة");
-        s.slider("السطوع", -100, 100, av.brightness, "±", v -> { av.brightness = v; soonPicture(); });
-        s.slider("التباين", -100, 100, av.contrast, "±", v -> { av.contrast = v; soonPicture(); });
-        s.slider("تشبّع الألوان", -100, 100, av.saturation, "±", v -> { av.saturation = v; soonPicture(); });
-        s.toggle("اعكس الصورة زي المراية", null, av.mirror, on -> { av.mirror = on; applyPicture(); applyShape(); });
-
-        s.section("التشغيل");
-        s.toggle("كمّل الصوت في الخلفية", "ولما تقفل الشاشة كمان", bgAudio, this::setBgAudio);
-        s.toggle("شغّل اللي بعده لوحده", "بعد عدّ خمس ثواني", Media.nextCard(this), on -> Media.setNextCard(this, on));
-        s.button("رجّع الصوت والصورة لأصلهم", false, () -> {
-            av = new Media.AV();
-            Media.saveAv(this, av);
+        Sheet s = sheet(L.t("الصوت والصورة"));
+        Tuning.fill(s, av, this::soonAudio, this::soonPicture, () -> { applyPicture(); applyShape(); });
+        s.section(L.t("التشغيل"));
+        s.toggle(L.t("كمّل الصوت في الخلفية"), L.t("ولما تقفل الشاشة كمان"), bgAudio, this::setBgAudio);
+        s.toggle(L.t("شغّل اللي بعده لوحده"), L.t("بعد عدّ خمس ثواني"), Media.nextCard(this), on -> Media.setNextCard(this, on));
+        s.button(L.t("رجّع الصوت والصورة لأصلهم"), false, () -> {
+            av.reset();
             applyAudio();
             applyPicture();
             applyShape();
@@ -2356,22 +2336,19 @@ public class PlayerActivity extends Activity implements PlaybackService.Controll
         s.show();
     }
 
-    /** «مسطّح» زي «عادي» بالظبط، فمش بيتعرض. */
-    private static int eqAt(int i) { return i < 3 ? i : i + 1; }
-
     // السحب بيبعت قيم كتير ورا بعض: بناخد آخر واحدة كل شوية
     private final Runnable audioSoon = this::applyAudio, pictureSoon = this::applyPicture;
     private void soonAudio() { h.removeCallbacks(audioSoon); h.postDelayed(audioSoon, 70); }
     private void soonPicture() { h.removeCallbacks(pictureSoon); h.postDelayed(pictureSoon, 40); }
 
     private void audioSheet() {
-        Sheet s = sheet("لغة الصوت");
+        Sheet s = sheet(L.t("لغة الصوت"));
         List<Engine.Track> t = engine == null ? new ArrayList<>() : engine.audios();
-        if (t.size() < 2) s.note(t.isEmpty() ? "مفيش صوت تاني نعرضه هنا." : "الفيديو ده فيه صوت واحد بس.");
+        if (t.size() < 2) s.note(t.isEmpty() ? L.t("مفيش صوت تاني نعرضه هنا.") : L.t("الفيديو ده فيه صوت واحد بس."));
         else for (final Engine.Track x : t) s.choice(x.label, x.extra, x.selected, () -> { engine.pickAudio(x.id); s.close(); });
         if (engine != null && engine.drawsSubs()) {
-            s.section("لو الصوت سابق الصورة أو متأخر عنها");
-            s.stepper("بالثانية", new long[]{audioDelay}, v -> { audioDelay = v; engine.audioDelay(v); });
+            s.section(L.t("لو الصوت سابق الصورة أو متأخر عنها"));
+            s.stepper(L.t("بالثانية"), new long[]{audioDelay}, v -> { audioDelay = v; engine.audioDelay(v); });
         }
         s.show();
     }
@@ -2379,7 +2356,7 @@ public class PlayerActivity extends Activity implements PlaybackService.Controll
     // ---------- السرعة ----------
 
     private void speedSheet() {
-        Sheet s = sheet("سرعة التشغيل");
+        Sheet s = sheet(L.t("سرعة التشغيل"));
         LinearLayout row = null;
         for (int i = 0; i < SPEEDS.length; i++) {
             if (i % 4 == 0) {
@@ -2403,7 +2380,7 @@ public class PlayerActivity extends Activity implements PlaybackService.Controll
             p.setMargins(dp(4), dp(4), dp(4), dp(4));
             row.addView(c, p);
         }
-        TextView t = s.note("وإنت بتتفرج: اضغط ضغطة طويلة للسرعة المضاعفة، واسحب يمين أو شمال تغيّرها.");
+        TextView t = s.note(L.t("وإنت بتتفرج: اضغط ضغطة طويلة للسرعة المضاعفة، واسحب يمين أو شمال تغيّرها."));
         t.setPadding(dp(4), dp(14), dp(4), 0);
         s.show();
     }
@@ -2429,15 +2406,15 @@ public class PlayerActivity extends Activity implements PlaybackService.Controll
     }
 
     private void subtitleSheet() {
-        Sheet s = sheet("الترجمة");
+        Sheet s = sheet(L.t("الترجمة"));
         boolean own = engine != null && engine.drawsSubs();
         final List<Engine.Track> t = own ? engine.subs() : new ArrayList<>();
-        s.go(GlyphDrawable.FOLDER, "افتح ملف ترجمة", null, this::pickSubtitle);
+        s.go(GlyphDrawable.FOLDER, L.t("افتح ملف ترجمة"), null, this::pickSubtitle);
         if (own && !t.isEmpty()) {
             boolean any = false;
             for (Engine.Track x : t) any |= x.selected;
-            s.section("الترجمة اللي تحت");
-            s.choice("من غير ترجمة", null, !any, () -> { engine.pickSub(0); s.close(); });
+            s.section(L.t("الترجمة اللي تحت"));
+            s.choice(L.t("من غير ترجمة"), null, !any, () -> { engine.pickSub(0); s.close(); });
             for (final Engine.Track x : t) s.choice(x.label, x.extra, x.selected, () -> {
                 subsVisible = true;
                 applySubStyle();
@@ -2447,21 +2424,21 @@ public class PlayerActivity extends Activity implements PlaybackService.Controll
             if (t.size() > 1) {
                 boolean two = false;
                 for (Engine.Track x : t) two |= x.second;
-                s.section("ترجمة تانية فوق");
-                s.choice("من غير", null, !two, () -> { engine.pickSecondSub(0); s.close(); });
+                s.section(L.t("ترجمة تانية فوق"));
+                s.choice(L.t("من غير"), null, !two, () -> { engine.pickSecondSub(0); s.close(); });
                 for (final Engine.Track x : t) if (!x.selected) s.choice(x.label, x.extra, x.second, () -> { engine.pickSecondSub(x.id); s.close(); });
             }
         } else if (!own && subs != null) {
-            s.toggle("اعرض الترجمة", null, subsVisible, on -> subsVisible = on);
+            s.toggle(L.t("اعرض الترجمة"), null, subsVisible, on -> subsVisible = on);
         } else {
-            s.note("مفيش ترجمة في الفيديو ده. لو عندك ملف ترجمة افتحه، وهيفتح معاه لوحده المرة الجاية.");
+            s.note(L.t("مفيش ترجمة في الفيديو ده. لو عندك ملف ترجمة افتحه، وهيفتح معاه لوحده المرة الجاية."));
         }
         if (subs != null || !t.isEmpty()) {
-            s.section("شكلها");
-            s.stepper("التوقيت بالثانية", new long[]{subOffset}, v -> { subOffset = v; if (engine != null) engine.subDelay(v); });
-            s.slider("الحجم", 50, 250, Math.round(Media.subtitleSize(this) * 5), "%", v -> { Media.setSubStyle(this, v / 5f, Media.subPos(this), Media.subBox(this)); applySubStyle(); });
-            if (own) s.slider("المكان", 40, 100, Media.subPos(this), "%", v -> { Media.setSubStyle(this, Media.subtitleSize(this), v, Media.subBox(this)); engine.subStyle(Media.subtitleSize(this) / 20f, v, Media.subBox(this), subsVisible); });
-            s.toggle("خلفية سودا ورا الكلام", null, Media.subBox(this), on -> { Media.setSubStyle(this, Media.subtitleSize(this), Media.subPos(this), on); applySubStyle(); });
+            s.section(L.t("شكلها"));
+            s.stepper(L.t("التوقيت بالثانية"), new long[]{subOffset}, v -> { subOffset = v; if (engine != null) engine.subDelay(v); });
+            s.slider(L.t("الحجم"), 50, 250, Math.round(Media.subtitleSize(this) * 5), "%", v -> { Media.setSubStyle(this, v / 5f, Media.subPos(this), Media.subBox(this)); applySubStyle(); });
+            if (own) s.slider(L.t("المكان"), 40, 100, Media.subPos(this), "%", v -> { Media.setSubStyle(this, Media.subtitleSize(this), v, Media.subBox(this)); engine.subStyle(Media.subtitleSize(this) / 20f, v, Media.subBox(this), subsVisible); });
+            s.toggle(L.t("خلفية سودا ورا الكلام"), null, Media.subBox(this), on -> { Media.setSubStyle(this, Media.subtitleSize(this), Media.subPos(this), on); applySubStyle(); });
         }
         s.show();
     }
@@ -2474,7 +2451,7 @@ public class PlayerActivity extends Activity implements PlaybackService.Controll
         try {
             startActivityForResult(i, REQ_SUBTITLE);
         } catch (Exception e) {
-            showHud(GlyphDrawable.SUBTITLES, "مفيش برنامج لاختيار الملفات", -1);
+            showHud(GlyphDrawable.SUBTITLES, L.t("مفيش برنامج لاختيار الملفات"), -1);
         }
     }
 
@@ -2515,7 +2492,7 @@ public class PlayerActivity extends Activity implements PlaybackService.Controll
         final Engine e = engine;
         if (e != null && e.drawsSubs()) {
             if (f == null) {
-                if (announce) showHud(GlyphDrawable.SUBTITLES, "مش قادر أفتح الملف ده", -1);
+                if (announce) showHud(GlyphDrawable.SUBTITLES, L.t("مش قادر أفتح الملف ده"), -1);
                 return;
             }
             io.execute(() -> {
@@ -2527,20 +2504,20 @@ public class PlayerActivity extends Activity implements PlaybackService.Controll
                         subsVisible = true;
                         applySubStyle();
                     }
-                    if (announce) showHud(GlyphDrawable.SUBTITLES, ok ? "الترجمة اشتغلت" : "الملف ده مش ترجمة", -1);
+                    if (announce) showHud(GlyphDrawable.SUBTITLES, ok ? L.t("الترجمة اشتغلت") : L.t("الملف ده مش ترجمة"), -1);
                 });
             });
             return;
         }
         if (s == null || s.cues.isEmpty()) {
-            if (announce) showHud(GlyphDrawable.SUBTITLES, "الملف ده مش ترجمة", -1);
+            if (announce) showHud(GlyphDrawable.SUBTITLES, L.t("الملف ده مش ترجمة"), -1);
             return;
         }
         subs = s;
         subOffset = 0;
         subsVisible = true;
         Media.setSubFile(this, video, from);
-        if (announce) showHud(GlyphDrawable.SUBTITLES, "الترجمة اشتغلت", -1);
+        if (announce) showHud(GlyphDrawable.SUBTITLES, L.t("الترجمة اشتغلت"), -1);
     }
 
     /** الترجمة اللي اتفتحت مع الفيديو ده قبل كده، أو ملف بنفس اسمه جنبه لو مسموح نقراه. */
@@ -2591,7 +2568,7 @@ public class PlayerActivity extends Activity implements PlaybackService.Controll
         try {
             Pip.enter(this);
         } catch (Exception e) {
-            showHud(GlyphDrawable.PIP, "الصورة داخل الصورة مقفولة من إعدادات الجهاز", -1);
+            showHud(GlyphDrawable.PIP, L.t("الصورة داخل الصورة مقفولة من إعدادات الجهاز"), -1);
         }
     }
 
@@ -2654,10 +2631,10 @@ public class PlayerActivity extends Activity implements PlaybackService.Controll
                 b.setAspectRatio(new Rational(Math.round(r * 1000), 1000));
             }
             List<RemoteAction> actions = new ArrayList<>();
-            actions.add(action(a, PIP_REWIND, GlyphDrawable.REWIND, "رجوع 10 ثواني"));
+            actions.add(action(a, PIP_REWIND, GlyphDrawable.REWIND, L.t("رجوع 10 ثواني")));
             actions.add(action(a, PIP_TOGGLE, a.isPlaying() ? GlyphDrawable.PAUSE : GlyphDrawable.PLAY,
-                    a.isPlaying() ? "إيقاف" : "تشغيل"));
-            actions.add(action(a, PIP_FORWARD, GlyphDrawable.FORWARD, "قدّام 10 ثواني"));
+                    a.isPlaying() ? L.t("إيقاف") : L.t("تشغيل")));
+            actions.add(action(a, PIP_FORWARD, GlyphDrawable.FORWARD, L.t("قدّام 10 ثواني")));
             b.setActions(actions);
             if (Build.VERSION.SDK_INT >= 31) {
                 b.setAutoEnterEnabled(a.isPlaying() && !a.locked && !a.bgAudio && !a.audioOnly);

@@ -229,7 +229,7 @@ final class MpvEngine extends Engine implements Native.Events {
                         Chapter c = new Chapter();
                         c.at = Math.round(a.getJSONObject(i).optDouble("time") * 1000);
                         c.title = a.getJSONObject(i).optString("title", "");
-                        if (c.title.isEmpty()) c.title = "فصل " + (i + 1);
+                        if (c.title.isEmpty()) c.title = L.t("فصل ") + (i + 1);
                         chapters.add(c);
                     }
                 } catch (Exception ignored) {}
@@ -264,13 +264,13 @@ final class MpvEngine extends Engine implements Native.Events {
                 t.external = o.optBoolean("external");
                 t.selected = o.optBoolean("selected") && o.optInt("main-selection", 0) == 0;
                 t.second = o.optBoolean("selected") && o.optInt("main-selection", 0) == 1;
-                String code = o.optString("lang", ""), lang = LANG.get(code.split("-")[0].toLowerCase(Locale.ROOT)), title = o.optString("title", "");
+                String code = o.optString("lang", ""), lang = L.t(LANG.get(code.split("-")[0].toLowerCase(Locale.ROOT))), title = o.optString("title", "");
                 t.label = lang != null ? lang : !title.isEmpty() ? title : code;
                 t.extra = lang != null ? title : "";
-                if (t.label.isEmpty()) t.label = (sub ? "ترجمة " : "صوت ") + (out.size() + 1);
+                if (t.label.isEmpty()) t.label = (sub ? L.t("ترجمة ") : L.t("صوت ")) + (out.size() + 1);
                 if (!sub && t.extra.isEmpty()) {
                     int ch = o.optInt("demux-channel-count");
-                    t.extra = ch == 1 ? "مونو" : ch == 2 ? "ستيريو" : ch == 6 ? "5.1" : ch == 8 ? "7.1" : "";
+                    t.extra = ch == 1 ? L.t("مونو") : ch == 2 ? L.t("ستيريو") : ch == 6 ? "5.1" : ch == 8 ? "7.1" : "";
                 }
                 out.add(t);
             }

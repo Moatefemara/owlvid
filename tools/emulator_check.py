@@ -32,9 +32,48 @@ def grab(): return Image.open(io.BytesIO(adb("exec-out", "screencap", "-p", raw=
 
 
 def shot(name, im=None):
-    im = im or grab()
-    im.save(os.path.join(OUT, name + ".png"), optimize=True)
+    live, im = im is None, im or grab()
+    im.save(os.path.join(OUT, ("en-" if EN else "") + name + ".png"), optimize=True)
+    if EN and live and not name.startswith("fail"):  # whatever the app itself wrote is in English
+        left = arabic_left()
+        LEFT.extend((name, t) for t in left)
+        if left: print("   Arabic on %s: %s" % (name, left), flush=True)
     return im
+
+
+# ---------- the app in English ----------
+
+EN, LEFT, DATA = False, [], []
+
+
+def words():
+    """The app's own table, so the same steps can read the screens in either language."""
+    src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../app/src/main/java/com/owlvid/player/English.java"), encoding="utf8").read()
+    a = [x.replace("\\n", "\n") for x in re.findall(r'"((?:[^"\\]|\\.)*)"', src[src.index("ALL = {"):])]
+    return dict(zip(a[::2], a[1::2]))
+
+
+WORDS = words()
+
+
+def tr(t):
+    if not EN or t in DATA: return t
+    if t in WORDS: return WORDS[t]
+    for a, b in ((r"(\d+) (?:حلقات|حلقة)", r"\1 episodes"), (r"اخترت فيديوهين", "2 videos selected"), (r"(\d+) دقيقة", r"\1 min"), (r"الحلقة (\d+)", r"Episode \1"),
+                 (r"قايمة (\d+)", r"Playlist \1"), (r"شغّل الحلقة", "Play Episode"), (r"كمّل الحلقة", "Continue Episode"), (r"كمّل من", "Continue from"),
+                 (r"تجارب الصيغ", r"تجارب الصيغ")):
+        if re.fullmatch(a, t): return re.sub(a, b, t)
+    return t
+
+
+def arabic_left():
+    out = []
+    for t, d, p, b in nodes():
+        for x in {t, d}:
+            if p != PKG or x == "العربية": continue
+            for n in DATA: x = x.replace(n, "")
+            if re.search("[\u0600-\u06ff«»]", x): out.append(x)
+    return out
 
 
 def check(name, ok, detail=""):
@@ -65,6 +104,7 @@ def nodes():
 
 
 def find(text, wait=10, exact=False, last=False):
+    text = tr(text)
     end, tries = time.time() + wait, 0
     while time.time() < end or tries < (3 if wait > 2 else 1):  # a slow emulator can take seconds for one look
         tries += 1
@@ -290,6 +330,7 @@ def upgrade():
     check("he can go on from where he stopped", bool(find("كمّل المشاهدة")))
     press("قوايم التشغيل", exact=True)
     check("his list is there", bool(find("قايمة 1")))
+    check("the app is still in Arabic after the update", setting("lang") != "en")
 
 
 def install():
@@ -298,6 +339,12 @@ def install():
     check("the version installed", "versionName=2" in v, " ".join(re.findall(r"version(?:Name|Code)=\S+", v)[:2]))
     if not OLD:
         sh("logcat -c; am start -n %s/.MainActivity" % PKG); time.sleep(6); shot("01-permission")
+        for w in ("عدم السماح", "رفض"):  # first no: the app's own first page, with the other language on it
+            b = find(w, wait=2, exact=True)
+            if b: tap(b); break
+        time.sleep(1); shot("01-first"); press("English", exact=True); time.sleep(.6); shot("01-first-english")
+        check("the first page has English one tap away", bool(find("Allow access", wait=3, exact=True)))
+        press("العربية", exact=True); press("اسمح بالوصول", exact=True); time.sleep(1.5)
         for w in ("السماح بالكل", "السماح", "سماح"):
             b = find(w, wait=2, exact=True)
             if b: tap(b); break
@@ -349,7 +396,7 @@ def video_sheet():
     shot("12-lists"); press("قايمة %d" % (2 if OLD else 1), exact=True); time.sleep(1); shot("13-list")
     y = lambda t: find(t, last=True)[1]
     a = y(MOON), y("تسجيل دش")
-    hs = sorted(b for t, d, p, b in nodes() if d == "امسك وحرّك")
+    hs = sorted(b for t, d, p, b in nodes() if d == tr("امسك وحرّك"))
     hs.sort(key=lambda b: b[1])
     if len(hs) >= 2:
         x = (hs[0][0] + hs[0][2]) // 2
@@ -398,7 +445,7 @@ def player():
 
 
 def seek_bar():
-    n = [b for t, d, p, b in nodes() if d.startswith("شريط الوقت")]
+    n = [b for t, d, p, b in nodes() if d.startswith(tr("شريط الوقت"))]
     if n: return n[0]
     a, z = [b for t, d, p, b in nodes() if re.fullmatch(r"\d\d:\d\d", t)][:2] if len([1 for t, d, p, b in nodes() if re.fullmatch(r"\d\d:\d\d", t)]) >= 2 else (None, None)
     return [a[2], a[1] - 20, z[0], a[3] + 20] if a else None
@@ -498,6 +545,85 @@ def pip():
     check("locking during picture in picture keeps the app", PKG in sh("dumpsys activity activities"))
     sh("input keyevent 224; wm dismiss-keyguard; svc power stayon true"); time.sleep(4); shot("61-pip-after")
     check("the small window is still there after unlocking", pinned())
+
+
+def open_settings():
+    home(); press("المزيد", exact=True); press("الإعدادات", exact=True); time.sleep(1.2)
+
+
+def setting(name):
+    m = re.search(r'name="%s"(?: value="([^"]*)"|>([^<]*))' % re.escape(name), prefs())
+    return (m.group(1) or m.group(2)) if m else None
+
+
+def down(n=1):
+    w, h = size()
+    for _ in range(n): sh("input swipe %d %d %d %d 500" % (w // 2, h * .8, w // 2, h * .35)); time.sleep(.9)
+
+
+def settings():
+    """Every setting on its page does what it says, and is still so after closing."""
+    play(MOON, 9); sh("input keyevent 4"); time.sleep(3)
+    open_settings(); shot("140-settings"); down(); shot("141-settings"); down(); shot("142-settings"); down(); shot("143-settings")
+    check("the settings page", bool(find("سلة المحذوفات", wait=2)) and bool(find("عن OWLVID", wait=1)))
+    open_settings(); press("شكل الفيديوهات في المكتبة"); time.sleep(.6); shot("144-settings-view"); press("شبكة صور", exact=True)
+    check("the page shows the new choice", bool(find("شبكة صور", wait=3, exact=True)) and setting("grid") == "true", str(setting("grid")))
+    press("الترتيب", exact=True); press("الاسم", exact=True); back(); time.sleep(1.5); press("كل الفيديوهات", exact=True); time.sleep(2); shot("145-grid-by-name")
+    check("sorting from the settings", setting("sort") == "1", str(setting("sort")))
+    open_settings(); press("شكل الفيديوهات في المكتبة"); press("صفوف", exact=True); press("الترتيب", exact=True); press("الأحدث", exact=True)
+    press("المعادل وصوت الليل والسطوع والألوان", exact=True); time.sleep(.6); shot("146-settings-sound"); press("صوت الليل", exact=True); time.sleep(.6); back(); time.sleep(.6)
+    check("sound is kept, and the page says it changed", setting("av.night") == "true" and bool(find("متغيّرين عن أصلهم", wait=3)))
+    press("المعادل وصوت الليل والسطوع والألوان", exact=True); b = seek_out("رجّع الصوت والصورة لأصلهم", exact=True); tap(b) if b else None; time.sleep(1)
+    check("back to how they were", setting("av.night") == "false" and bool(find("زي أصلهم", wait=3, exact=True)))
+    b = seek_out("خلفية سودا ورا الكلام", exact=True); tap(b) if b else None; shot("147-subtitle-box"); check("the subtitles' background", setting("sub.box") == "true")
+    tap(b) if b else None
+    open_settings(); b = seek_out("طريقة التشغيل", exact=True); tap(b); time.sleep(.6); shot("148-settings-engine"); press("بالمعالج", exact=True); check("the way of playing", setting("hw") == "false")
+    play(MOON, 6, True); m, im = moving(); check("it plays that way", media()[0] == 3 and m > .25); time.sleep(4); sh("input keyevent 4"); time.sleep(3)
+    open_settings(); b = seek_out("طريقة التشغيل", exact=True); tap(b); press("تلقائي", exact=True)
+    press("كمّل كل فيديو من آخر مكان وقفت عنده", exact=True); check("going on is off", setting("resume") == "false")
+    home("كل الفيديوهات"); b = seek_out(MOON, exact=True, last=True); tap(b); time.sleep(3.5); a = media()[1]
+    check("a video starts from its beginning when it is off", 0 < a < 7500, "at %s" % a); time.sleep(5); sh("input keyevent 4"); time.sleep(3)
+    home("كل الفيديوهات"); sheet_of(MOON); press("كمّل من"); time.sleep(3); b = media()[1]; check("and still goes on when asked to", b > 8000, "at %s" % b)
+    sh("input keyevent 4"); time.sleep(2); open_settings(); press("كمّل كل فيديو من آخر مكان وقفت عنده", exact=True); check("and on again", setting("resume") == "true")
+    sh("settings put system accelerometer_rotation 0; settings put system user_rotation 1"); time.sleep(3); shot("149-settings-wide")
+    check("the page turns with the phone", bool(find("الإعدادات", wait=4, exact=True))); sh("settings put system user_rotation 0"); time.sleep(2)
+
+
+def english():
+    """The whole app in English. Every step after this one reads it in English, and no Arabic of the app's own may be left."""
+    global EN, DATA
+    names = {SHOW}
+    for f in paths():
+        names |= {x[:x.rfind(".")] if i == len(f.split("/")) - 1 and "." in x else x for i, x in enumerate(f.split("/")) if re.search("[\u0600-\u06ff]", x)}
+    DATA = sorted(names, key=len, reverse=True)
+    play(MOON, 5); pause(); sh("input keyevent 3"); time.sleep(1)
+    sh("am start -n %s/.MainActivity" % PKG); time.sleep(3)
+    open_settings(); x = find("English", exact=True)[0]; a = find("رجوع", exact=True)[0]; press("English", exact=True); EN = True; time.sleep(1.5); shot("150-settings"); b = find("رجوع", exact=True)[0]
+    check("the page changes at once and turns around", bool(find("الإعدادات", wait=3, exact=True)) and a > size()[0] // 2 > b, "back button at %s, then %s" % (a, b))
+    down(); shot("151-settings"); down(); shot("152-settings"); down(); shot("153-settings"); back(); time.sleep(1.5); shot("154-library")
+    check("and the library behind it", bool(find("المجلدات", wait=4, exact=True)) and bool(find("المزيد", exact=True, wait=2)))
+    home(); check("still English after closing", bool(find("المجلدات", wait=5, exact=True)) and setting("lang") == "en")
+    press("المزيد", exact=True); time.sleep(.6); shot("155-more"); back()
+    w, h = size(); a = find("كل الفيديوهات", exact=True); sh("input swipe %d %d %d %d 250" % (w * .85, h * .6, w * .2, h * .6)); time.sleep(1.5); shot("156-slid")
+    press("كل الفيديوهات", exact=True); sheet_of(MOON); press("التفاصيل", exact=True); time.sleep(1); shot("157-details"); back()
+    sheet_of(MOON); press("غيّر الاسم", exact=True); time.sleep(1); shot("158-rename"); back(2); time.sleep(1)
+    if SDK >= 30: sh("appops set %s MANAGE_EXTERNAL_STORAGE allow" % PKG)
+    home("كل الفيديوهات"); sheet_of(MOON); press("انقله", exact=True); time.sleep(2); shot("159-places"); back()
+    sheet_of(SUNSET); press("امسحه", exact=True); time.sleep(1); shot("160-delete"); press("امسح" if SDK >= 30 else "سيبه", exact=True); time.sleep(1.5); shot("161-deleted"); time.sleep(3)
+    if SDK >= 30:
+        home(); press("المزيد", exact=True); press("سلة المحذوفات", exact=True); time.sleep(1.5); shot("162-bin"); press("رجّع الكل" if find("رجّع الكل", wait=1, exact=True) else SUNSET); time.sleep(.8)
+        if find("رجّعه مكانه", wait=1, exact=True): press("رجّعه مكانه", exact=True)
+        time.sleep(3); check("the bin in English gives it back", SUNSET + ".mp4" in ids())
+    play("ملف بايظ", 5); shot("163-broken"); play(MOON, 5); sh("input keyevent 3"); time.sleep(3); sh("cmd statusbar expand-notifications"); time.sleep(3); shot("164-notification")
+    n = sh("dumpsys notification --noredact"); check("the notification is in English", "Playing in the background" in n and "Background playback" in n); sh("cmd statusbar collapse")
+
+
+def arabic_again():
+    """The last one: no Arabic was left on the English screens, and going back is one tap."""
+    global EN
+    check("nothing of the app's own is left in Arabic", not LEFT, str(sorted(set(LEFT)))[:600])
+    open_settings(); press("العربية", exact=True); EN = False; time.sleep(1.2); shot("170-arabic-again")
+    check("back to Arabic", bool(find("الإعدادات", wait=3, exact=True)) and setting("lang") == "ar"); home(); check("and it stays", bool(find("المجلدات", wait=5, exact=True)))
 
 
 def about():
@@ -687,8 +813,8 @@ def files_card():
     sh("rm /sdcard/Movies/Big.mp4")
 
 
-STEPS = (setup, upgrade, install, opening, library, video_sheet, formats, player, tracks, night, sleep_timer, next_episode,
-         clip, snapshot, mp3, notification, lock_screen, pip, files_ask, files, files_playing, files_card, about, gallery)
+STEPS = (setup, upgrade, install, settings, english, opening, library, video_sheet, formats, player, tracks, night, sleep_timer, next_episode,
+         clip, snapshot, mp3, notification, lock_screen, pip, files_ask, files, files_playing, files_card, about, gallery, arabic_again)
 sh("logcat -G 8M; setprop debug.owlvid v")
 for s in STEPS:
     if ONLY and s.__name__ not in ONLY + ["setup", "install"]: continue

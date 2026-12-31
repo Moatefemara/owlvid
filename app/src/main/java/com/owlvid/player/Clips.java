@@ -50,7 +50,7 @@ final class Clips {
         Runnable w = waiting;
         waiting = null;
         if (results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED) w.run();
-        else Toast.makeText(a, "من غير إذن التخزين مش هقدر أحفظ الملف", Toast.LENGTH_LONG).show();
+        else Toast.makeText(a, L.t("من غير إذن التخزين مش هقدر أحفظ الملف"), Toast.LENGTH_LONG).show();
     }
 
     // ---------- الأنواع ----------
@@ -58,14 +58,14 @@ final class Clips {
     static void mp3(Activity a, Uri uri, String name) { mp3(a, uri, name, 0, 0); }
 
     static void mp3(Activity a, Uri uri, String name, long from, long to) {
-        String n = (to > 0 ? "مقطع من " : "") + clean(name) + ".mp3";
-        allowed(a, () -> run(a, uri, "استخراج الصوت MP3", "بحوّل الصوت", n, "audio/mpeg", (fd, job) -> {
+        String n = (to > 0 ? L.t("مقطع من ") : "") + clean(name) + ".mp3";
+        allowed(a, () -> run(a, uri, L.t("استخراج الصوت MP3"), L.t("بحوّل الصوت"), n, "audio/mpeg", (fd, job) -> {
             try (ParcelFileDescriptor in = Native.open(a, uri)) {
                 return Native.mp3(in.getFd(), fd, from, to, job);
             } catch (Exception e) {
                 return -1;
             }
-        }, new String[]{"", "الفيديو ده مش راضي يتفتح", "الفيديو ده مفيهوش صوت", "مش قادر أقرا صوت الفيديو ده", "ملف الصوت متكتبش، اتأكد إن فيه مساحة فاضية"}));
+        }, new String[]{"", L.t("الفيديو ده مش راضي يتفتح"), L.t("الفيديو ده مفيهوش صوت"), L.t("مش قادر أقرا صوت الفيديو ده"), L.t("ملف الصوت متكتبش، اتأكد إن فيه مساحة فاضية")}));
     }
 
     static void cut(Activity a, Uri uri, String name, long from, long to) {
@@ -75,13 +75,13 @@ final class Clips {
                 mp4 = Native.cutIsMp4(in.getFd());
             } catch (Exception ignored) {}
             final boolean m = mp4;
-            run(a, uri, "حفظ المقطع", "بحفظ المقطع", "مقطع من " + clean(name) + (m ? ".mp4" : ".mkv"), m ? "video/mp4" : "video/x-matroska", (fd, job) -> {
+            run(a, uri, L.t("حفظ المقطع"), L.t("بحفظ المقطع"), L.t("مقطع من ") + clean(name) + (m ? ".mp4" : ".mkv"), m ? "video/mp4" : "video/x-matroska", (fd, job) -> {
                 try (ParcelFileDescriptor in = Native.open(a, uri)) {
                     return Native.cut(in.getFd(), fd, m, from, to, job);
                 } catch (Exception e) {
                     return -1;
                 }
-            }, new String[]{"", "الفيديو ده مش راضي يتقرا", "المقطع متكتبش، اتأكد إن فيه مساحة فاضية", "المكان ده مفيهوش صورة ولا صوت"});
+            }, new String[]{"", L.t("الفيديو ده مش راضي يتقرا"), L.t("المقطع متكتبش، اتأكد إن فيه مساحة فاضية"), L.t("المكان ده مفيهوش صورة ولا صوت")});
         });
     }
 
@@ -107,11 +107,11 @@ final class Clips {
     private static void run(Activity a, Uri uri, String title, String doing, String file, String mime, Work work, String[] errors) {
         Context app = a.getApplicationContext();
         if (!Native.OK) {
-            Toast.makeText(app, "الميزة دي مش شغّالة على الموبايل ده", Toast.LENGTH_LONG).show();
+            Toast.makeText(app, L.t("الميزة دي مش شغّالة على الموبايل ده"), Toast.LENGTH_LONG).show();
             return;
         }
         if (busy) {
-            Toast.makeText(app, "استنى اللي شغّال يخلص الأول", Toast.LENGTH_SHORT).show();
+            Toast.makeText(app, L.t("استنى اللي شغّال يخلص الأول"), Toast.LENGTH_SHORT).show();
             return;
         }
         busy = true;
@@ -127,7 +127,7 @@ final class Clips {
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, Ui.dp(a, 24));
         lp.topMargin = Ui.dp(a, 8);
         s.body.addView(bar, lp);
-        s.button("وقّف", false, () -> { stop[0] = true; s.close(); });
+        s.button(L.t("وقّف"), false, () -> { stop[0] = true; s.close(); });
         s.onClose(() -> hidden[0] = true);
         s.show();
 
@@ -168,29 +168,29 @@ final class Clips {
             final String where = out == null ? "" : out.shown;
             main.post(() -> {
                 if (stop[0]) {
-                    Toast.makeText(app, "وقفت، ومفيش حاجة اتحفظت", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(app, L.t("وقفت، ومفيش حاجة اتحفظت"), Toast.LENGTH_SHORT).show();
                     return;
                 }
                 boolean here = !hidden[0] && !a.isFinishing() && !a.isDestroyed();
-                String msg = u != null ? "اتحفظ، وهتلاقيه في موبايلك" : code < 0 && -code < errors.length ? errors[-code] : "حصلت مشكلة والملف متحفظش";
+                String msg = u != null ? L.t("اتحفظ، وهتلاقيه في موبايلك") : code < 0 && -code < errors.length ? errors[-code] : L.t("حصلت مشكلة والملف متحفظش");
                 if (!here) {
                     Toast.makeText(app, msg, Toast.LENGTH_LONG).show();
                     return;
                 }
                 s.onClose(null);
                 s.close();
-                Sheet d = new Sheet(a, u != null ? "تمام، اتحفظ" : "متحفظش");
+                Sheet d = new Sheet(a, u != null ? L.t("تمام، اتحفظ") : L.t("متحفظش"));
                 TextView p = d.note(u != null ? where : msg);
                 if (u != null) {
                     p.setTextDirection(android.view.View.TEXT_DIRECTION_LTR);
-                    d.button("ابعته لحد", true, () -> { d.close(); share(a, u, mime); });
-                    if (mime.startsWith("video")) d.button("افتحه", false, () -> {
+                    d.button(L.t("ابعته لحد"), true, () -> { d.close(); share(a, u, mime); });
+                    if (mime.startsWith("video")) d.button(L.t("افتحه"), false, () -> {
                         d.close();
                         Intent i = new Intent(a, PlayerActivity.class).setData(u).putExtra(PlayerActivity.EXTRA_NAME, file);
                         a.startActivity(i);
                     });
                 }
-                d.button("تمام", u == null, d::close);
+                d.button(L.t("تمام"), u == null, d::close);
                 d.show();
             });
         }, "owl save");
@@ -199,7 +199,7 @@ final class Clips {
 
     static void share(Activity a, Uri u, String mime) {
         if ("file".equals(u.getScheme())) {
-            Toast.makeText(a, "الملف في " + u.getPath(), Toast.LENGTH_LONG).show();
+            Toast.makeText(a, L.t("الملف في ") + u.getPath(), Toast.LENGTH_LONG).show();
             return;
         }
         Intent i = new Intent(Intent.ACTION_SEND).setType(mime).putExtra(Intent.EXTRA_STREAM, u).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);

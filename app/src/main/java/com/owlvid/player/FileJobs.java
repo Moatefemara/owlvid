@@ -92,8 +92,8 @@ final class FileJobs {
 
     private static File must(Context c, Uri u) throws Fail {
         File f = file(c, u);
-        if (f == null || !f.exists()) throw new Fail("الفيديو ده مبقاش في مكانه");
-        if (closed(f)) throw new Fail(CARD);
+        if (f == null || !f.exists()) throw new Fail(L.t("الفيديو ده مبقاش في مكانه"));
+        if (closed(f)) throw new Fail(L.t(CARD));
         return f;
     }
 
@@ -171,13 +171,13 @@ final class FileJobs {
 
     static Moved rename(Context c, Uri uri, String was, String want) throws Fail {
         String b = clean(want);
-        if (b.isEmpty()) throw new Fail("اكتب اسم للفيديو");
+        if (b.isEmpty()) throw new Fail(L.t("اكتب اسم للفيديو"));
         String name = b + ext(was);
         Moved m = new Moved();
         m.from = m.to = uri;
         m.name = name;
         if (name.equals(was)) return m;
-        final Fail clash = new Fail("فيه فيديو تاني بالاسم ده في نفس المجلد", true);
+        final Fail clash = new Fail(L.t("فيه فيديو تاني بالاسم ده في نفس المجلد"), true);
         if (direct(c)) {
             File f = must(c, uri), to = new File(f.getParentFile(), name);
             boolean same = to.getPath().equalsIgnoreCase(f.getPath()); // تغيير حروف كبيرة وصغيرة بس
@@ -186,9 +186,9 @@ final class FileJobs {
             boolean both = shared(f);
             if (same) {
                 File t = free(f.getParentFile(), "owl " + name);
-                if (!f.renameTo(t)) throw new Fail("النظام رفض يغيّر اسم الملف ده");
-                if (!t.renameTo(to)) { t.renameTo(f); throw new Fail("النظام رفض يغيّر اسم الملف ده"); }
-            } else if (!f.renameTo(to)) throw new Fail("النظام رفض يغيّر اسم الملف ده");
+                if (!f.renameTo(t)) throw new Fail(L.t("النظام رفض يغيّر اسم الملف ده"));
+                if (!t.renameTo(to)) { t.renameTo(f); throw new Fail(L.t("النظام رفض يغيّر اسم الملف ده")); }
+            } else if (!f.renameTo(to)) throw new Fail(L.t("النظام رفض يغيّر اسم الملف ده"));
             if (!same) takeBeside(subs, both, to, m);
             m.to = follow(c, uri, f, to);
             return m;
@@ -199,11 +199,11 @@ final class FileJobs {
         ContentValues v = new ContentValues();
         v.put(MediaStore.MediaColumns.DISPLAY_NAME, name);
         try {
-            if (c.getContentResolver().update(uri, v, null, null) < 1) throw new Fail("النظام رفض يغيّر اسم الملف ده");
+            if (c.getContentResolver().update(uri, v, null, null) < 1) throw new Fail(L.t("النظام رفض يغيّر اسم الملف ده"));
         } catch (Fail e) {
             throw e;
         } catch (Exception e) {
-            throw new Fail("النظام رفض يغيّر اسم الملف ده");
+            throw new Fail(L.t("النظام رفض يغيّر اسم الملف ده"));
         }
         File now = file(c, uri);
         if (now != null) m.name = now.getName();
@@ -234,7 +234,7 @@ final class FileJobs {
                 r.why = e.getMessage();
             } catch (Exception e) {
                 r.failed++;
-                r.why = "حصلت مشكلة، والفيديو فضل مكانه زي ما هو";
+                r.why = L.t("حصلت مشكلة، والفيديو فضل مكانه زي ما هو");
             }
             gone += size;
         }
@@ -244,8 +244,8 @@ final class FileJobs {
     private static final class Stopped extends IOException {}
 
     private static Moved one(Context c, Media.Video v, File from, File dir, boolean move, Progress p, Result r) throws Exception {
-        if (closed(dir)) throw new Fail(CARD);
-        if (!dir.isDirectory() && !dir.mkdirs()) throw new Fail("مش قادر أعمل المجلد ده");
+        if (closed(dir)) throw new Fail(L.t(CARD));
+        if (!dir.isDirectory() && !dir.mkdirs()) throw new Fail(L.t("مش قادر أعمل المجلد ده"));
         Moved m = new Moved();
         m.from = m.to = v.uri;
         m.name = from.getName();
@@ -263,14 +263,14 @@ final class FileJobs {
         }
         r.crossed = true;
         long need = from.length();
-        if (dir.getUsableSpace() < need + (8 << 20)) throw new Fail("المساحة الفاضية هناك مش كفاية");
+        if (dir.getUsableSpace() < need + (8 << 20)) throw new Fail(L.t("المساحة الفاضية هناك مش كفاية"));
         File part = new File(dir, ".owlvid-" + System.nanoTime() + ".part");
         Media.setPart(c, part.getPath());
         try {
             duplicate(from, part, p, 0, 1);
             to = free(dir, to.getName());
             m.name = to.getName();
-            if (!part.renameTo(to)) throw new Fail("النظام رفض يكتب في المجلد ده");
+            if (!part.renameTo(to)) throw new Fail(L.t("النظام رفض يكتب في المجلد ده"));
         } finally {
             if (part.exists()) part.delete();
             Media.setPart(c, null);
@@ -282,8 +282,8 @@ final class FileJobs {
             m.to = made;
             return m;
         }
-        if (made == null) throw new Fail("النسخة الجديدة اتعملت، والأصلي فضل مكانه");
-        if (!from.delete() && from.exists()) throw new Fail("النسخة الجديدة اتعملت، بس الأصلي متمسحش");
+        if (made == null) throw new Fail(L.t("النسخة الجديدة اتعملت، والأصلي فضل مكانه"));
+        if (!from.delete() && from.exists()) throw new Fail(L.t("النسخة الجديدة اتعملت، بس الأصلي متمسحش"));
         forgetRow(c, v.uri, from);
         m.to = made;
         return m;
@@ -307,7 +307,7 @@ final class FileJobs {
             } catch (Stopped e) {
                 throw e;
             } catch (IOException e) {
-                throw new Fail("النسخ وقف في النص، والفيديو الأصلي سليم مكانه");
+                throw new Fail(L.t("النسخ وقف في النص، والفيديو الأصلي سليم مكانه"));
             }
             long again = 0;
             try (FileInputStream in = new FileInputStream(to)) {
@@ -317,7 +317,7 @@ final class FileJobs {
                     if (p != null && !p.on(a + (b - a) * (.7f + .3f * again / size), 0, 0)) throw new Stopped();
                 }
             }
-            if (n != again || n != from.length() || x.getValue() != y.getValue()) throw new Fail("النسخة طلعت ناقصة فاتشالت، والأصلي سليم مكانه");
+            if (n != again || n != from.length() || x.getValue() != y.getValue()) throw new Fail(L.t("النسخة طلعت ناقصة فاتشالت، والأصلي سليم مكانه"));
             ok = true;
         } finally {
             if (!ok) to.delete();
@@ -434,7 +434,7 @@ final class FileJobs {
                 Media.Video v = t.video = new Media.Video();
                 v.id = q.getLong(0);
                 v.uri = ContentUris.withAppendedId(VIDEOS, v.id);
-                v.name = q.getString(1) == null ? "فيديو" : q.getString(1).replaceFirst("^\\.trashed-\\d+-", "");
+                v.name = q.getString(1) == null ? L.t("فيديو") : q.getString(1).replaceFirst("^\\.trashed-\\d+-", "");
                 v.duration = q.getLong(2);
                 v.size = q.getLong(3);
                 t.until = q.getLong(4);

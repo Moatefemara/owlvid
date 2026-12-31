@@ -136,9 +136,6 @@ final class Ui {
         return (ms < 0 ? "−" : "+") + time(Math.abs(ms));
     }
 
-    /** فاصل بين معلومتين. العلامة المخفية بتمنع الرقم من إنه يلزق في اللي قبله ويتقلب مكانه. */
-    static final String DOT = " · \u200f";
-
     /** اسم الملف زي ما بيتعرض: من غير الامتداد، عشان الإنجليزي ميدخلش في العربي. */
     static String title(String file) {
         if (file == null) return "";
@@ -149,9 +146,9 @@ final class Ui {
     static String size(long bytes) {
         if (bytes <= 0) return "";
         double kb = bytes / 1024.0, mb = kb / 1024.0, gb = mb / 1024.0;
-        if (gb >= 1) return String.format(Locale.US, "%.1f جيجا", gb);
-        if (mb >= 1) return String.format(Locale.US, mb < 100 ? "%.1f ميجا" : "%.0f ميجا", mb);
-        return String.format(Locale.US, "%.0f كيلو", kb);
+        if (gb >= 1) return String.format(Locale.US, L.t("%.1f جيجا"), gb);
+        if (mb >= 1) return String.format(Locale.US, mb < 100 ? L.t("%.1f ميجا") : L.t("%.0f ميجا"), mb);
+        return String.format(Locale.US, L.t("%.0f كيلو"), kb);
     }
 
     static String resolution(int w, int h) {
@@ -228,7 +225,7 @@ final class Ui {
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(a, 168), -2);
         lp.topMargin = dp(a, 20);
         col.addView(name, lp);
-        TextView ver = text(a, "الإصدار " + version(a), 13, TEXT_2, REGULAR);
+        TextView ver = text(a, L.t("الإصدار ") + version(a), 13, TEXT_2, REGULAR);
         LinearLayout.LayoutParams vp = new LinearLayout.LayoutParams(-2, -2);
         vp.topMargin = dp(a, 12);
         col.addView(ver, vp);
@@ -243,7 +240,7 @@ final class Ui {
         LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(-2, -2);
         cp.topMargin = dp(a, 6);
         col.addView(c1, cp);
-        TextView lic = text(a, "رخص المكتبات المستخدمة", 13, TEXT_2, MEDIUM);
+        TextView lic = text(a, L.t("رخص المكتبات المستخدمة"), 13, TEXT_2, MEDIUM);
         lic.setPadding(dp(a, 16), dp(a, 9), dp(a, 16), dp(a, 9));
         lic.setBackground(ripple(stroke(SURFACE_2, LEAD, dp(a, 1), dp(a, 18)), dp(a, 18)));
         lic.setOnClickListener(v -> licenses(a));
@@ -255,7 +252,7 @@ final class Ui {
     }
 
     private static void licenses(Activity a) {
-        Sheet s = new Sheet(a, "رخص المكتبات المستخدمة");
+        Sheet s = new Sheet(a, L.t("رخص المكتبات المستخدمة"));
         TextView t = text(a, "", 11.5f, TEXT_2, Typeface.MONOSPACE);
         t.setTextDirection(View.TEXT_DIRECTION_LTR);
         t.setTextIsSelectable(true);
