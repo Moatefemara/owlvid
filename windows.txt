@@ -1,0 +1,95 @@
+== prepare
+Microsoft Windows Server 2025 Datacenter 10.0.26100.0
+Microsoft Hyper-V Video
+display 0 -> 1920x1080
+small disk: True
+== installer
+PASS the installer opens  [[(196630, 'OWLVID')]]
+PASS installs without an administrator, into the user's own folder  [C:\Users\runneradmin\AppData\Local\Programs\OWLVID]
+PASS Start menu shortcut
+PASS the program opens from the last page  [[(393282, 'OWLVID')]]
+PASS desktop icon
+PASS file types registered  ["C:\Users\runneradmin\AppData\Local\Programs\OWLVID\OWLVID.exe" "%1"]
+PASS the language picked in the installer is the program's
+PASS offered in Default apps
+PASS listed under Open with for mp4, mkv and avi  [.mp4: Windows Media Player Legacy|OWLVID|Firefox|Paint|Notepad|Microsoft Visual Studio Version Selector ; .mkv: Windows Media Player Legacy|OWLVID|Firefox|Paint|Notepad|Microsoft Visual Studio Version Selector ; .avi: Windows Media Player Legacy|OWLVID|Firefox|Paint|Notepad|Microsoft Visual Studio Version Selector]
+== shipped
+PASS title bar  [[(393282, 'OWLVID')]]
+PASS a video opens through its file type
+PASS it goes to the open window, no second one  [[(393282, 'غروب على النيل')]]
+PASS F fills the screen  [(0, 0, 1920, 1080)]
+PASS Esc leaves full screen  [(362, 105, 1558, 904)]
+memory while playing: 231 MB, 35 threads
+PASS closes when asked
+PASS opens again from the Start menu
+PASS the X closes it
+== functions
+PASS the whole function check  [110 passed, 0 failed]
+== desktop
+drawing: GL_RENDERER='Gallium 0.4 on llvmpipe (LLVM 3.6, 128 bits)' GL_VERSION='3.0 Mesa 11.2.2'
+PASS space pauses
+PASS space plays
+PASS arrow keys move the time  [11.417 -> 17.333]
+PASS down arrow lowers the sound  [95]
+PASS M works while the keyboard is Arabic  [0x401]
+PASS F works while the keyboard is Arabic
+PASS the play key on the keyboard pauses
+PASS and plays
+PASS Windows media controls show the video  [OWLVID-test.exe | المسلسل - الحلقة 1 | Playing]
+PASS pause from Windows media controls
+PASS play from Windows media controls
+PASS next from Windows media controls  [المسلسل - الحلقة 2]
+PASS the wheel changes the sound  [95]
+PASS double click fills the screen
+PASS a click on the button in the taskbar picture pauses
+PASS on the taskbar  [[['OWLVID - 1 running window', '1183', '1056\r']]]
+PASS a file dragged from Explorer plays  [[['صباح أسوان 2', '242', '219']]]
+PASS delete goes to the Recycle Bin  [محجوز
+اسم جديد؟
+اسم جديد؟ (2)
+للحذف]
+in front: True
+PASS F2 asks for the new name
+PASS typing and Enter renames  [['abc.mp4', 'desktop.ini', 'OWLVID', 'أفلام', 'تجارب الصيغ', 'رحلة أسوان']]
+PASS Delete asks first
+PASS and then it goes to the Recycle Bin
+PASS killed in the middle of a move: the video is whole, the half copy is cleaned  [['.owlvid-1798708165337.part'] -> []]
+PASS plays on beside the clock with the window hidden  [3.1860939050099244]
+PASS opening it again brings the window back
+PASS keeps the screen on while playing  [DISPLAY: [PROCESS] \Device\HarddiskVolume3\Users\runneradmin\AppData\Local\Programs\OWLVID\OWLVID-test.exe  SYSTEM: [PROCESS] \Device\HarddiskVolume3\Users\runneradmin\AppData\Local\Programs\OWLVID\OWLVID-test.exe  AWAYMODE: None.  EXECUTION: None.  PERFBOOST: None.  ACTIVELOCKSCREEN: None.]
+PASS two files at once become the list  [2]
+PASS closes cleanly while playing
+PASS remembers the place after closing  [19]
+PASS opens straight into a video
+PASS the whole window is inside the screen  [(142, 29, 1928, 1040)]
+== removal
+PASS installing over an open copy closes and replaces it
+PASS removal takes the program away
+PASS and its registry entries
+PASS the videos stay
+== upgrade
+PASS 1.0.0 is on the machine  [1.0.0]
+PASS the new one installs over it while it is open  [2.2.0]
+PASS and opens
+PASS still in Arabic
+PASS lists, places and settings are kept  [{"lists": [{"id": "l1", "name": "سهرة قديمة", "items": ["C:/Users/runneradmin/Videos/رحلة أسوان/غروب على النيل.mp4", "C:/Users/runneradmin/Videos/أفلام/ليلة القمر.mp4"]}], "positions": {"C:/Users/runneradmin/Videos/رحلة أسوان/غروب على النيل.mp4": {"d": 96.02321995464852, "p": 11.5, "t": 1798708214}}]
+== upgrade2
+PASS 2.0.0 is on the machine  [2.0.0]
+PASS the new one installs over it while it is open  [2.2.0]
+PASS and opens
+PASS still in Arabic
+PASS lists, places and settings are kept  [{"lists": [{"id": "l1", "name": "سهرة قديمة", "items": ["C:/Users/runneradmin/Videos/رحلة أسوان/غروب على النيل.mp4", "C:/Users/runneradmin/Videos/أفلام/ليلة القمر.mp4"]}], "marks": {}, "positions": {"C:/Users/runneradmin/Videos/رحلة أسوان/غروب على النيل.mp4": {"d": 96.02321995464852, "p": 11.4166666]
+== upgrade3
+PASS 2.1.0 is on the machine  [2.1.0]
+PASS the new one installs over it while it is open  [2.2.0]
+PASS and opens
+PASS still in Arabic
+PASS lists, places and settings are kept  [{"lists": [{"id": "l1", "name": "سهرة قديمة", "items": ["C:/Users/runneradmin/Videos/رحلة أسوان/غروب على النيل.mp4", "C:/Users/runneradmin/Videos/أفلام/ليلة القمر.mp4"]}], "marks": {}, "positions": {"C:/Users/runneradmin/Videos/رحلة أسوان/غروب على النيل.mp4": {"d": 96.02321995464852, "p": 11.4166666]
+== english
+PASS the language goes away with the program
+PASS the installer turns to English  [(2949668, 'OWLVID Setup')]
+PASS and the program with it  [Video]
+PASS an update keeps English
+PASS removing it speaks English too  [[(3146276, 'Uninstall OWLVID ')]]
+PASS Windows recorded no crash
+WINDOWS: 74 passed, 0 failed

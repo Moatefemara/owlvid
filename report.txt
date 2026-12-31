@@ -1,0 +1,113 @@
+version 2.2.0
+windows True
+PASS library finds the videos  [18]
+PASS a code file ending in .ts is not taken as a video
+PASS lengths are read  [985.5318000000002]
+PASS folders  [4]
+PASS search without hamza finds folder and name  [2]
+PASS names sort like numbers (2 before 10)
+PASS plays صيغة HEVC.mkv  [1280x720 0.4s]
+PASS plays قديم XviD.avi  [1280x720 0.4s]
+PASS plays من النت.webm  [1280x720 0.4s]
+PASS plays فيديو ويندوز.wmv  [1280x720 0.5s]
+PASS plays تسجيل دش.ts  [1280x720 0.5s]
+PASS plays فلاش.flv  [1280x720 0.5s]
+PASS plays صيغة AV1.mp4  [1280x720 0.5s]
+PASS plays فيديو 4K.mkv  [3840x2160 0.4s]
+PASS a broken file says so
+PASS sound files play
+PASS a phone video stands upright  [1280]
+PASS old Arabic subtitle (Windows-1256) loads by itself
+PASS two subtitles and two sounds inside one file
+PASS the Arabic subtitle is chosen  [[{"external":false,"extra":"","id":1,"label":"إنجليزي","second":false,"selected":false},{"external":false,"extra":"","id":2,"label":"عربي","second":false,"selected":true}]]
+PASS switch sound
+PASS subtitle timing
+PASS next subtitle turns it off
+PASS add a subtitle file
+PASS the queue is the series, in order  [4]
+PASS jump to the middle  [48.0185]
+PASS 10 seconds forward  [58.019]
+PASS pause
+PASS pause holds still
+PASS one frame forward  [0.08399999999999608]
+PASS speed 1.25
+PASS hold for double speed
+PASS and back
+PASS volume  [70]
+PASS mute
+PASS repeat a part
+PASS it stays inside the part  [20.583]
+PASS plays on with equalizer, bass, boost and balance
+PASS owl eye dims
+PASS picture over the time bar
+PASS lock stops the keys
+PASS small window  [400x225]
+PASS back to the big one  [1180]
+PASS full screen  [5]
+PASS leaves full screen  [2]
+PASS sound goes on while minimised
+PASS picture comes back
+PASS snapshot is saved
+PASS goes on in the corner of the library
+PASS continues where it stopped  [33.75]
+PASS a card says what comes next  [المسلسل - الحلقة 2]
+PASS next one starts by itself after the count  [المسلسل - الحلقة 2]
+PASS 'stay here' stops the count
+PASS repeat one  [1.6669999999999998]
+PASS the finished one starts over next time
+PASS shuffle keeps every item
+PASS and gives the order back
+PASS two subtitles together
+PASS sound timing
+PASS two marks  [[{"n":"","t":20.5},{"n":"","t":40.5}]]
+PASS marks are kept
+PASS a mark can be taken off
+PASS clip tools open
+PASS the clip repeats
+PASS the clip is saved
+PASS in the videos folder  [['C:/Users/runneradmin/Videos/OWLVID/مقطع من المسلسل - الحلقة 1.mp4']]
+PASS the clip plays, right length  [7.016]
+PASS the clip's sound is saved
+PASS right length too  [5.0416326530612245]
+PASS plays on with night sound
+PASS sleep timer counts  [899.879]
+PASS sleep at the end stops there  [المسلسل - الحلقة 1]
+PASS one series, four episodes  [[{"count":4,"cover":"C:/Users/runneradmin/Videos/أفلام/المسلسل - الحلقة 3.mkv","id":"المسلسل","index":2,"label":"شغّل الحلقة 3","name":"المسلسل","next":"C:/Users/runneradmin/Videos/أفلام/المسلسل - الحلقة 3.mkv","seen":2}]]
+PASS episodes in order
+PASS finished ones are marked  [2]
+PASS mark as seen by hand
+PASS the continue strip  [1]
+PASS list has three
+PASS list order
+PASS list sorts by length
+PASS MP3 comes out
+PASS its size fits 192 kbps  [2305924]
+PASS the MP3 plays, right length  [96.05224489795918]
+PASS a video with no sound leaves no file behind
+PASS English at once, and the page turns around  [956 -> 0]
+PASS the names of the tracks change with it  [[{"external":false,"extra":"","id":1,"label":"English","second":false,"selected":false},{"external":false,"extra":"","id":2,"label":"Arabic","second":false,"selected":true}]]
+PASS it is written down
+PASS nothing of the program's own is left in Arabic  [[]]
+PASS back to Arabic
+PASS rename  [['اسم جديد؟.ar.srt', 'اسم جديد؟.mp4', 'محجوز.mp4']]
+PASS its subtitle too
+PASS nothing inside changed
+PASS the open video, its place, marks and list follow  [C:/Users/runneradmin/Videos/للتجربة/اسم جديد؟.mp4]
+PASS it goes on playing  [32.916666666666664]
+PASS a taken name is refused, nothing lost
+PASS move to a new folder with its subtitle
+PASS still playing after the move
+PASS undo a move
+PASS copy several
+PASS a copy never replaces a file  [['اسم جديد؟ (2).mp4', 'اسم جديد؟.ar.srt', 'اسم جديد؟.mp4', 'محجوز.mp4']]
+PASS move to another disk, byte for byte  [['اسم جديد؟.mp4']]
+PASS no half copies left
+PASS the player goes on from the new place  [D:/owl-test/اسم جديد؟.mp4 40.75]
+PASS marks came along
+PASS stopping leaves the video where it was  [['اسم جديد؟.mp4']]
+PASS a full disk is said at once  [المساحة الفاضية هناك مش كفاية]
+PASS a file another program holds is left alone  [الفيديو مفتوح في برنامج تاني، اقفله وجرّب تاني]
+PASS a name Windows forbids is mended  [['CON_.mp4']]
+PASS select a range
+PASS delete several  [[]]
+110 passed, 0 failed
