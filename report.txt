@@ -1,0 +1,59 @@
+PASS  the old version has a list and a place to go back to
+PASS  installs over the version he has  (Performing Streamed Install
+Success
+)
+PASS  his things are still there  ([])
+PASS  the update does not ask for the videos again
+PASS  he can go on from where he stopped
+PASS  his list is there
+PASS  the app is still in Arabic after the update
+PASS  the version installed  (versionCode=9 versionName=2.2.1)
+PASS  folders
+PASS  a code file is not taken for a video
+PASS  sliding moves to the series
+PASS  episodes are counted
+PASS  the back arrow points right  (at the right, head 4 on the left and 28 on the right)
+PASS  episodes in order
+PASS  sliding a row marks it as seen
+PASS  there is a place to keep  ([('18', '10833')] uid=0(root) gid=0(root) groups=0(root),1004(input),1007(log) <?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <int name="tab" value="1" />
+    <string name="lists">[{&quot;id&quot;:1798725046975,&quot;name&quot;:&quot;قايمة 1&quot;,&quot;items)
+PASS  rename  (Moon night.mp4
+Moon night.srt
+المسلسل - الحلقة 1.mkv
+المسلسل - الحلقة 10.mkv
+المسلسل - الحلقة 2.mkv
+المسلسل - الحلقة 3.mkv
+)
+PASS  its subtitles are renamed with it
+PASS  the place is kept after renaming  (18 10833 [('18', '10833')])
+PASS  the playlist follows the new name  ([{&quot;id&quot;:1798725046975,&quot;name&quot;:&quot;قايمة 1&quot;,&quot;items&quot;:[{&quot;id&quot;:18,&quot;uri&quot;:&quot;content:\/\/media\/external\/video\/media\/18&quot;,&quot;name&quot;:&quot;Moon night.mp4&quot;,&quot;folder&quot;:&quot;أفلام&quot;,&quot;dur&quot;:96023,&quot;size&quot;:)
+PASS  a taken name is refused
+PASS  move to a new folder, subtitles too
+PASS  the place is kept after moving
+PASS  undo brings it back  (/sdcard/Movies/Trips:
+
+/storage/emulated/0/Movies/أفلام/:
+Moon night.mp4
+Moon night.srt
+Taken.mp4
+المسلسل - الحلقة 1.mkv
+المسلسل - الحلقة 10.mkv
+المسلسل - الحلقة 2.mkv
+المسلسل - الحلقة 3.mkv
+)
+PASS  two are picked
+PASS  copy several
+PASS  a copy never replaces a file  (Moon night.mp4
+Moon night.srt
+Taken (2).mp4
+Taken.mp4
+)
+PASS  deleting says what happens
+PASS  delete
+PASS  goes on after renaming  (state 3 movement 3.38)
+PASS  the player shows the new name
+PASS  goes on after moving  (state 3 movement 3.40)
+PASS  deleting it closes the player  (mResumedActivity: ActivityRecord{e242205 u0 com.android.launcher3/.Launcher t2} ResumedActivity: ActivityRecord{e242205 )
+PASS  no crash
