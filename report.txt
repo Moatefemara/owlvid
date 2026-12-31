@@ -1,0 +1,30 @@
+PASS  the old version has a list and a place to go back to
+PASS  installs over the version he has  (Serving...
+Performing Incremental Install
+Success
+Install command complete in 370 ms
+)
+PASS  his things are still there  ([])
+PASS  the update does not ask for the videos again
+PASS  he can go on from where he stopped
+PASS  his list is there
+PASS  the app is still in Arabic after the update
+PASS  the version installed  (versionCode=9 versionName=2.2.1)
+PASS  folders
+PASS  a code file is not taken for a video
+PASS  sliding moves to the series
+PASS  episodes are counted
+PASS  the back arrow points right  (at the right, head 4 on the left and 28 on the right)
+PASS  episodes in order
+PASS  sliding a row marks it as seen
+PASS  the video's sheet
+PASS  dragging a row changes the order
+PASS  the clip is saved  (total 188
+-rwxrwx--- 1 u0_a140 media_rw 185969 2026-12-31 13:54 مقطع من ليلة القمر.mp4)
+PASS  a picture from the video is saved  (total 108
+-rwxrwx--- 1 u0_a140 media_rw 104275 2026-12-31 13:54 ليلة القمر 00-00-04.png)
+PASS  MP3 is saved  (total 2256
+-rwxrwx--- 1 u0_a140 media_rw 2305923 2026-12-31 13:55 ليلة القمر.mp3)
+PASS  the licenses
+PASS  going on is offered
+PASS  no crash

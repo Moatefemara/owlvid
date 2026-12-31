@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <long name="pos:content://media/external/video/media/1000000038" value="9325" />
+    <string name="lists">[{&quot;id&quot;:1798724992523,&quot;name&quot;:&quot;قايمة 1&quot;,&quot;items&quot;:[{&quot;id&quot;:1000000038,&quot;uri&quot;:&quot;content:\/\/media\/external\/video\/media\/1000000038&quot;,&quot;name&quot;:&quot;ليلة القمر.mp4&quot;,&quot;folder&quot;:&quot;أفلام&quot;,&quot;dur&quot;:96023,&quot;size&quot;:1645409,&quot;date&quot;:1798724952,&quot;w&quot;:1280,&quot;h&quot;:720}]}]</string>
+    <string name="last.uri">content://media/external/video/media/1000000038</string>
+    <string name="last.name">ليلة القمر.mp4</string>
+    <long name="last.dur" value="96023" />
+    <long name="last.pos" value="9325" />
+</map>
