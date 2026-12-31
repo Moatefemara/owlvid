@@ -100,13 +100,13 @@ def prepare():
 
 def installer():
     subprocess.Popen([built + "\\OWLVID-Setup.exe"])
-    h = until(lambda: windows("OWLVID-Setup.exe"), 30); ok("the installer opens", h, h); time.sleep(1); h = h[0][0]; front(h); shot("01-setup")
+    h = until(lambda: windows("OWLVID-Setup.exe"), 30); ok("the installer opens", h, h); time.sleep(1); h = h[0][0]; front(h); shot("00-setup-language"); key(0x0D); time.sleep(2); h = until(lambda: windows("OWLVID-Setup.exe"), 10)[0][0]; front(h); shot("01-setup")
     key(0x0D); time.sleep(.8); shot("02-setup-copying")
     done = until(lambda: reg(UN, "EstimatedSize") and os.path.exists(START), 60); time.sleep(1.5); shot("03-setup-done")
     ok("installs without an administrator, into the user's own folder", done and os.path.exists(EXE), reg(UN, "InstallLocation")); ok("Start menu shortcut", os.path.exists(START))
     key(0x0D); w = until(lambda: windows("OWLVID.exe"), 40); ok("the program opens from the last page", w, w); time.sleep(6); shot("04-first-open")
     ok("desktop icon", os.path.exists(DESK)); ok("file types registered", reg(r"Software\Classes\OWLVID.Video\shell\open\command") == '"%s" "%%1"' % EXE, reg(r"Software\Classes\OWLVID.Video\shell\open\command"))
-    ok("offered in Default apps", reg(r"Software\RegisteredApplications", "OWLVID"))
+    ok("the language picked in the installer is the program's", reg(r"Software\OWLVID", "Lang") == "ar"); ok("offered in Default apps", reg(r"Software\RegisteredApplications", "OWLVID"))
     a = ps(r'''Add-Type @"
 using System;using System.Collections.Generic;using System.Runtime.InteropServices;
 [ComImport,Guid("F04061AC-1659-4a3f-A954-775AA57FC083"),InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]public interface IH{[PreserveSig]int GetName([MarshalAs(UnmanagedType.LPWStr)]out string n);[PreserveSig]int GetUIName([MarshalAs(UnmanagedType.LPWStr)]out string n);}
@@ -218,14 +218,26 @@ def upgrade(v="1.0.0"):
     subprocess.Popen([EXE]); until(lambda: windows("OWLVID.exe"), 30); time.sleep(3)
     subprocess.Popen([built + "\\OWLVID-Setup.exe", "/S"]).wait(120); ok("the new one installs over it while it is open", reg(UN, "DisplayVersion") not in (None, v), reg(UN, "DisplayVersion"))
     subprocess.Popen([EXE]); ok("and opens", until(lambda: windows("OWLVID.exe"), 30)); time.sleep(8); shot("31-new-" + v); subprocess.run([EXE, "--quit"], timeout=20); until(lambda: not running("OWLVID.exe"), 12); time.sleep(1)
-    n = json.load(open(D, encoding="utf-8")); ok("lists, places and settings are kept", before and all(k in n["positions"] for k in before) and n["lists"][0]["name"] == "سهرة قديمة" and len(n["lists"][0]["items"]) == 2 and n["settings"]["volume"] == 64, json.dumps(n, ensure_ascii=False)[:300])
+    n = json.load(open(D, encoding="utf-8")); ok("still in Arabic", reg(r"Software\OWLVID", "Lang") == "ar"); ok("lists, places and settings are kept", before and all(k in n["positions"] for k in before) and n["lists"][0]["name"] == "سهرة قديمة" and len(n["lists"][0]["items"]) == 2 and n["settings"]["volume"] == 64, json.dumps(n, ensure_ascii=False)[:300])
 
-def upgrade2(): subprocess.Popen([INST + "\\uninstall.exe", "/S"]); until(lambda: not os.path.exists(EXE), 30); time.sleep(2); upgrade("2.0.0")
+def clean(): subprocess.Popen([INST + "\\uninstall.exe", "/S"]); until(lambda: not os.path.exists(EXE), 30); time.sleep(2)
+def upgrade2(): clean(); upgrade("2.0.0")
+def upgrade3(): clean(); upgrade("2.1.0")
+
+def english():
+    """The installer in English, the program following it, and both staying English."""
+    clean(); ok("the language goes away with the program", reg(r"Software\OWLVID", "Lang") is None); shutil.rmtree(os.environ["APPDATA"] + "\\OWLVID", ignore_errors=True)
+    subprocess.Popen([built + "\\OWLVID-Setup.exe"]); h = until(lambda: windows("OWLVID-Setup.exe"), 30)[0][0]; time.sleep(1); front(h); key(0x28); time.sleep(.4); shot("40-language"); key(0x0D); time.sleep(2)
+    h = until(lambda: windows("OWLVID-Setup.exe"), 10)[0]; front(h[0]); shot("41-setup-english"); ok("the installer turns to English", "Setup" in h[1], h); key(0x0D); until(lambda: reg(UN, "EstimatedSize") and os.path.exists(START), 60); time.sleep(1.5); shot("42-done-english"); key(0x0D)
+    until(lambda: windows("OWLVID.exe"), 40); time.sleep(6); shot("43-program-english"); ok("and the program with it", reg(r"Software\OWLVID", "Lang") == "en" and reg(r"Software\Classes\OWLVID.Video") == "Video", reg(r"Software\Classes\OWLVID.Video"))
+    subprocess.run([EXE, "--quit"], timeout=20); until(lambda: not running("OWLVID.exe"), 12); subprocess.Popen([built + "\\OWLVID-Setup.exe", "/S"]).wait(120); ok("an update keeps English", reg(r"Software\OWLVID", "Lang") == "en"); subprocess.Popen([EXE]); until(lambda: windows("OWLVID.exe"), 40); time.sleep(5); shot("44-english-after-update"); subprocess.run([EXE, "--quit"], timeout=20)
+    subprocess.Popen([INST + "\\uninstall.exe"]); g = until(lambda: [x for e in ("Un.exe", "Un_A.exe", "uninstall.exe", "Au_.exe") for x in windows(e)], 20); time.sleep(1); shot("45-uninstall-english"); ok("removing it speaks English too", g and "Uninstall" in g[0][1], g)
+    if g: u.PostMessageW(g[0][0], 0x10, 0, 0); time.sleep(1); clean()
 
 def too_long(name):
     shot("stuck-" + name); say("FAIL %s got stuck" % name); say("WINDOWS: %d passed, %d failed" % (passed, failed + 1)); os._exit(1)
 try:
-    for step in (prepare, installer, shipped, functions, desktop, removal, upgrade, upgrade2):
+    for step in (prepare, installer, shipped, functions, desktop, removal, upgrade, upgrade2, upgrade3, english):
         say("== " + step.__name__)
         w = threading.Timer(600, too_long, [step.__name__]); w.daemon = True; w.start()
         try: step()

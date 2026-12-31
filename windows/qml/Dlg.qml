@@ -5,7 +5,7 @@ Popup {
     id: d
     property string title
     property string message
-    property string okText: "تمام"
+    property string okText: T.tr("تمام")
     property bool ask: false
     property bool danger: false
     property string bad // سبب الرفض، تحت الخانة
@@ -34,11 +34,11 @@ Popup {
     }
 
     contentItem: Column {
-        LayoutMirroring.enabled: true
+        LayoutMirroring.enabled: T.ar
         LayoutMirroring.childrenInherit: true
         spacing: 14
         Txt { text: d.title; font.pixelSize: 18; font.weight: Font.DemiBold; width: parent.width; wrapMode: Text.WordWrap }
-        Txt { visible: d.message; text: d.message; color: T.text2; width: parent.width; wrapMode: Text.WordWrap; lineHeight: 1.2 }
+        Txt { visible: d.message; text: (T.ar ? "\u200f" : "\u200e") + d.message; color: T.text2; width: parent.width; wrapMode: Text.WordWrap; lineHeight: 1.2 }
         Rectangle {
             visible: d.ask
             width: parent.width; height: 44; radius: 12
@@ -65,7 +65,7 @@ Popup {
             spacing: 10
             topPadding: 6
             Btn { text: d.okText; primary: true; onClicked: d.accept() }
-            Btn { visible: !!d.done; text: "إلغاء"; onClicked: d.close() }
+            Btn { visible: !!d.done; text: T.tr("إلغاء"); onClicked: d.close() }
         }
     }
 }

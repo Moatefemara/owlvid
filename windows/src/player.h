@@ -58,6 +58,7 @@ public:
     ~Player() override;
     mpv_handle *handle() const { return m_mpv; }
     void shutdown();
+    void relabel();
 
     QString path() const { return m_path; }
     QString name() const;

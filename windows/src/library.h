@@ -76,6 +76,7 @@ public:
     double viewDuration() const { return m_viewDuration; }
     double viewSize() const { return m_viewSize; }
 
+    void relabel(); // اللغة اتغيّرت
     Q_INVOKABLE void show(const QString &section, const QString &key = {});
     Q_INVOKABLE void addRoot(const QString &path);
     Q_INVOKABLE void removeRoot(const QString &path);

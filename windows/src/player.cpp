@@ -1,4 +1,5 @@
 #include "player.h"
+#include "lang.h"
 #include "store.h"
 #include <QCollator>
 #include <QCoreApplication>
@@ -160,8 +161,8 @@ void Player::onEvents()
             if (f->reason == MPV_END_FILE_REASON_ERROR) {
                 m_loading = false;
                 m_hasVideo = false;
-                m_error = QFileInfo::exists(m_path) ? QStringLiteral("مش قادر أشغّل الملف ده\nممكن يكون بايظ أو مش فيديو")
-                                                    : QStringLiteral("الملف ده مش موجود في مكانه\nممكن يكون اتنقل أو اتمسح");
+                m_error = QFileInfo::exists(m_path) ? Ar("مش قادر أشغّل الملف ده\nممكن يكون بايظ أو مش فيديو")
+                                                    : Ar("الملف ده مش موجود في مكانه\nممكن يكون اتنقل أو اتمسح");
                 emit stateChanged();
             }
             break;
@@ -217,7 +218,16 @@ static QString languageName(const QString &code)
         {"ru", "روسي"}, {"rus", "روسي"}, {"hi", "هندي"}, {"hin", "هندي"}, {"fa", "فارسي"}, {"per", "فارسي"}, {"fas", "فارسي"}, {"ur", "أردو"}, {"urd", "أردو"},
         {"pt", "برتغالي"}, {"por", "برتغالي"}, {"nl", "هولندي"}, {"dut", "هولندي"}, {"nld", "هولندي"}, {"pl", "بولندي"}, {"pol", "بولندي"},
         {"sv", "سويدي"}, {"swe", "سويدي"}, {"el", "يوناني"}, {"gre", "يوناني"}, {"ell", "يوناني"}, {"id", "إندونيسي"}, {"ind", "إندونيسي"}};
-    return names.value(code.section('-', 0, 0).toLower());
+    const QString n = names.value(code.section('-', 0, 0).toLower());
+    return n.isEmpty() ? n : Ar(n);
+}
+
+/** اللغة اتغيّرت: أسامي اللغات والفصول بتتكتب من جديد. */
+void Player::relabel()
+{
+    mpv_node n;
+    if (mpv_get_property(m_mpv, "track-list", MPV_FORMAT_NODE, &n) >= 0) { readTracks(&n); mpv_free_node_contents(&n); }
+    if (mpv_get_property(m_mpv, "chapter-list", MPV_FORMAT_NODE, &n) >= 0) { readChapters(&n); mpv_free_node_contents(&n); }
 }
 
 void Player::readTracks(const mpv_node *n)
@@ -243,9 +253,9 @@ void Player::readTracks(const mpv_node *n)
             QString label = m["external"].toBool() ? QFileInfo(m["external-filename"].toString()).fileName()
                                                    : (!lang.isEmpty() ? lang : (!title.isEmpty() ? title : m["lang"].toString()));
             QString extra = !m["external"].toBool() && !lang.isEmpty() ? title : QString();
-            if (label.isEmpty()) label = (type == "sub" ? QStringLiteral("ترجمة ") : QStringLiteral("صوت ")) + QString::number(out.size() + 1);
+            if (label.isEmpty()) label = (type == "sub" ? Ar("ترجمة ") : Ar("صوت ")) + QString::number(out.size() + 1);
             if (type == "audio" && extra.isEmpty())
-                if (int ch = m["demux-channel-count"].toInt()) extra = ch == 1 ? QStringLiteral("مونو") : ch == 2 ? QStringLiteral("ستيريو") : ch == 6 ? "5.1" : ch == 8 ? "7.1" : QString::number(ch);
+                if (int ch = m["demux-channel-count"].toInt()) extra = ch == 1 ? Ar("مونو") : ch == 2 ? Ar("ستيريو") : ch == 6 ? "5.1" : ch == 8 ? "7.1" : QString::number(ch);
             out << QVariantMap{{"id", m["id"]}, {"label", label}, {"extra", extra}, {"selected", m["selected"].toBool() && m["main-selection"].toInt() == 0}, {"second", m["selected"].toBool() && m["main-selection"].toInt() == 1}, {"external", m["external"].toBool()}};
         }
     if (!m_expectSub.isEmpty() && subs.size() > m_subs.size()) {
@@ -275,7 +285,7 @@ void Player::readChapters(const mpv_node *n)
                 if (!qstrcmp(c.u.list->keys[k], "time") && v.format == MPV_FORMAT_DOUBLE) t = v.u.double_;
                 if (!qstrcmp(c.u.list->keys[k], "title") && v.format == MPV_FORMAT_STRING) name = QString::fromUtf8(v.u.string);
             }
-            m_chapters << QVariantMap{{"t", t}, {"n", name.isEmpty() ? QStringLiteral("فصل ") + QString::number(i + 1) : name}};
+            m_chapters << QVariantMap{{"t", t}, {"n", name.isEmpty() ? Ar("فصل ") + QString::number(i + 1) : name}};
         }
     emit marksChanged();
 }

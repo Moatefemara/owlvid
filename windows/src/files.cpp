@@ -1,4 +1,5 @@
 #include "files.h"
+#include "lang.h"
 #include "library.h"
 #include "store.h"
 #include <QCoreApplication>
@@ -74,10 +75,10 @@ static bool erasePatiently(const QString &path)
 static QString why(Err e)
 {
     switch (e) {
-    case Exists: return QStringLiteral("فيه ملف بنفس الاسم هناك");
-    case Open: return QStringLiteral("الفيديو مفتوح في برنامج تاني، اقفله وجرّب تاني");
-    case Gone: return QStringLiteral("الفيديو ده مبقاش في مكانه");
-    default: return QStringLiteral("ويندوز رفض التعديل على الملف ده");
+    case Exists: return Ar("فيه ملف بنفس الاسم هناك");
+    case Open: return Ar("الفيديو مفتوح في برنامج تاني، اقفله وجرّب تاني");
+    case Gone: return Ar("الفيديو ده مبقاش في مكانه");
+    default: return Ar("ويندوز رفض التعديل على الملف ده");
     }
 }
 
@@ -196,11 +197,11 @@ void Mover::rename(const QString &path, const QString &base)
     run({}, [=, this]() -> QVariantMap {
         QVariantMap r{{"kind", "rename"}, {"path", path}};
         const QString b = cleaned(base), to = QDir(QFileInfo(path).absolutePath()).filePath(b + suffix(path));
-        if (b.isEmpty()) { r["why"] = QStringLiteral("اكتب اسم للفيديو"); return r; }
+        if (b.isEmpty()) { r["why"] = Ar("اكتب اسم للفيديو"); return r; }
         if (to == path) { r["same"] = true; return r; }
         const bool letters = !to.compare(path, Qt::CaseInsensitive); // حروف كبيرة وصغيرة بس
         if (!QFileInfo::exists(path)) { r["why"] = why(Gone); return r; }
-        if (!letters && QFileInfo::exists(to)) { r["why"] = QStringLiteral("فيه فيديو تاني بالاسم ده في نفس الفولدر"); r["clash"] = true; return r; }
+        if (!letters && QFileInfo::exists(to)) { r["why"] = Ar("فيه فيديو تاني بالاسم ده في نفس الفولدر"); r["clash"] = true; return r; }
         const auto subs = beside(path);
         const bool both = shared(path);
         if (Err e = shiftPatiently(path, to); e != Fine) { r["why"] = why(e); return r; }
@@ -220,7 +221,7 @@ void Mover::rename(const QString &path, const QString &base)
 void Mover::transfer(const QStringList &paths, const QString &dir, bool move)
 {
     const QString d = QDir::cleanPath(dir), leaf = QFileInfo(d).fileName().isEmpty() ? QDir::toNativeSeparators(d) : QFileInfo(d).fileName();
-    run((move ? QStringLiteral("بينقل لـ ") : QStringLiteral("بينسخ لـ ")) + leaf, [=, this]() -> QVariantMap {
+    run((move ? Ar("بينقل لـ ") : Ar("بينسخ لـ ")) + leaf, [=, this]() -> QVariantMap {
         QVariantMap r{{"kind", move ? "move" : "copy"}, {"dir", d}, {"leaf", leaf}, {"asked", int(paths.size())}, {"renamed", 0}, {"crossed", false}};
         QVariantList done;
         double all = 0, gone = 0;
@@ -247,7 +248,7 @@ QString Mover::one(const QString &from, const QString &dir, bool move, double a,
 {
     const QFileInfo f(from);
     if (!f.exists()) return why(Gone);
-    if (!QDir().mkpath(dir)) return QStringLiteral("مش قادر أعمل الفولدر ده");
+    if (!QDir().mkpath(dir)) return Ar("مش قادر أعمل الفولدر ده");
     if (move && QDir(dir) == QDir(f.absolutePath())) return {};
     const auto subs = beside(from);
     const bool both = !move || shared(from);
@@ -273,20 +274,20 @@ QString Mover::one(const QString &from, const QString &dir, bool move, double a,
         r["crossed"] = true;
     }
     QStorageInfo disk(dir);
-    if (disk.isValid() && disk.bytesAvailable() < f.size() + (8 << 20)) return QStringLiteral("المساحة الفاضية هناك مش كفاية");
+    if (disk.isValid() && disk.bytesAvailable() < f.size() + (8 << 20)) return Ar("المساحة الفاضية هناك مش كفاية");
     const QString part = QDir(dir).filePath(".owlvid-" + QString::number(QDateTime::currentMSecsSinceEpoch()) + ".part");
     notePart(part);
     QString e = duplicate(from, part, a, b);
     if (e.isEmpty()) {
         to = freeName(dir, f.fileName());
-        if (shiftPatiently(part, to) != Fine) e = QStringLiteral("ويندوز رفض الكتابة في الفولدر ده");
+        if (shiftPatiently(part, to) != Fine) e = Ar("ويندوز رفض الكتابة في الفولدر ده");
     }
     if (!e.isEmpty()) { erasePatiently(part); notePart({}); return e; }
     notePart({});
     if (QFileInfo(to).fileName() != f.fileName()) r["renamed"] = r["renamed"].toInt() + 1;
     if (move) {
         tell(from, to, true); // اللي شغّال بيفتح النسخة الجديدة ويسيب القديمة
-        if (!erasePatiently(from)) { takeSubs(); return QStringLiteral("النسخة الجديدة اتعملت، والأصلي فضل مكانه لأنه مفتوح في برنامج تاني"); }
+        if (!erasePatiently(from)) { takeSubs(); return Ar("النسخة الجديدة اتعملت، والأصلي فضل مكانه لأنه مفتوح في برنامج تاني"); }
     }
     takeSubs();
     return {};
@@ -297,19 +298,19 @@ QString Mover::duplicate(const QString &from, const QString &to, double a, doubl
 {
     QFile in(from), out(to);
     if (!in.open(QIODevice::ReadOnly)) return why(Open);
-    if (!out.open(QIODevice::WriteOnly | QIODevice::NewOnly)) return QStringLiteral("ويندوز رفض الكتابة في الفولدر ده");
+    if (!out.open(QIODevice::WriteOnly | QIODevice::NewOnly)) return Ar("ويندوز رفض الكتابة في الفولدر ده");
     QCryptographicHash x(QCryptographicHash::Md5), y(QCryptographicHash::Md5);
     const double size = std::max<qint64>(1, in.size());
     QByteArray buf(4 << 20, Qt::Uninitialized);
     qint64 n = 0, k;
     while ((k = in.read(buf.data(), buf.size())) > 0) {
         if (m_cancel) return "stop";
-        if (out.write(buf.constData(), k) != k) return QStringLiteral("المساحة خلصت في النص، والفيديو الأصلي سليم مكانه");
+        if (out.write(buf.constData(), k) != k) return Ar("المساحة خلصت في النص، والفيديو الأصلي سليم مكانه");
         x.addData(buf.constData(), k);
         n += k;
         step(a + (b - a) * .7 * n / size);
     }
-    if (k < 0 || n != in.size()) return QStringLiteral("القراية وقفت في النص، والفيديو الأصلي سليم مكانه");
+    if (k < 0 || n != in.size()) return Ar("القراية وقفت في النص، والفيديو الأصلي سليم مكانه");
     bool ok = out.flush();
 #ifdef Q_OS_WIN
     ok = ok && FlushFileBuffers(reinterpret_cast<HANDLE>(_get_osfhandle(out.handle())));
@@ -318,7 +319,7 @@ QString Mover::duplicate(const QString &from, const QString &to, double a, doubl
 #endif
     out.setFileTime(QFileInfo(from).lastModified(), QFileDevice::FileModificationTime);
     out.close();
-    if (!ok || out.error() != QFileDevice::NoError || !out.open(QIODevice::ReadOnly)) return QStringLiteral("النسخ وقف في النص، والفيديو الأصلي سليم مكانه");
+    if (!ok || out.error() != QFileDevice::NoError || !out.open(QIODevice::ReadOnly)) return Ar("النسخ وقف في النص، والفيديو الأصلي سليم مكانه");
     n = 0;
     while ((k = out.read(buf.data(), buf.size())) > 0) {
         if (m_cancel) return "stop";
@@ -326,7 +327,7 @@ QString Mover::duplicate(const QString &from, const QString &to, double a, doubl
         n += k;
         step(a + (b - a) * (.7 + .3 * n / size));
     }
-    if (n != in.size() || x.result() != y.result()) return QStringLiteral("النسخة طلعت ناقصة فاتشالت، والأصلي سليم مكانه");
+    if (n != in.size() || x.result() != y.result()) return Ar("النسخة طلعت ناقصة فاتشالت، والأصلي سليم مكانه");
     return {};
 }
 

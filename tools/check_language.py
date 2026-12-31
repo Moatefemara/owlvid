@@ -68,14 +68,16 @@ def windows():
             bad.append(f'en.json: الترجمة فيها عربي: {v}')
         if sorted(re.findall(r'%\d', k)) != sorted(re.findall(r'%\d', v)):
             bad.append(f'en.json: الفراغات مختلفة: {k}')
-    skip = re.compile(r'QRegularExpression|\.replace\(|// عربي بس')
+    skip = re.compile(r'QRegularExpression|sub-file-paths|// عربي بس|return QStringLiteral\("\^|\(vid\|img')
     for f in sorted(src.glob('qml/*.qml')) + sorted(src.glob('src/*.cpp')) + sorted(src.glob('src/*.h')):
         s = f.read_text(encoding='utf8')
         for at, t in literals(s):
             if not AR.search(t):
                 continue
             line = s[s.rfind('\n', 0, at) + 1:s.find('\n', at)]
-            if skip.search(line):
+            if skip.search(line) or f.name == 'T.qml' and re.match(r'    (function (watched|left|picked|episodes)|    (if \(mb|if \(n|return n|return Math))', line):
+                continue
+            if re.search(r'\{"\w+", "$', s[:at + 1]) and f.name == 'player.cpp' and t in table:
                 continue
             where = f'{f.name}:{s.count(chr(10), 0, at) + 1}'
             if not re.search(r'(\btr|\bqsTr|\bAr)\($', s[:at]):

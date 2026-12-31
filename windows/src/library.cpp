@@ -1,4 +1,5 @@
 #include "library.h"
+#include "lang.h"
 #include "media.h"
 #include "series.h"
 #include "store.h"
@@ -41,15 +42,18 @@ bool Library::isVideo(const QString &path)
 bool Library::isAudio(const QString &path) { return kAudio.contains(QFileInfo(path).suffix().toLower()); }
 bool Library::isSubtitle(const QString &path) { return kSubs.contains(QFileInfo(path).suffix().toLower()); }
 
+static QCollator make(QLocale l)
+{
+    QCollator x{l};
+    x.setNumericMode(true);
+    x.setCaseSensitivity(Qt::CaseInsensitive);
+    return x;
+}
+
 static QCollator &collator()
 {
-    static thread_local QCollator c = [] {
-        QCollator x{QLocale(QLocale::Arabic, QLocale::Egypt)};
-        x.setNumericMode(true);
-        x.setCaseSensitivity(Qt::CaseInsensitive);
-        return x;
-    }();
-    return c;
+    static thread_local QCollator ar = make(QLocale(QLocale::Arabic, QLocale::Egypt)), en = make(QLocale(QLocale::English, QLocale::UnitedStates));
+    return Lang::ar() ? ar : en;
 }
 
 static Video fromInfo(const QFileInfo &i)
@@ -384,7 +388,7 @@ QVariantList Library::series() const
         if (!going) at = last + 1 < s.episodes.size() ? last + 1 : 0;
         const QString &next = s.episodes[at];
         out << QVariantMap{{"id", s.key}, {"name", s.title}, {"count", int(s.episodes.size())}, {"seen", seen}, {"cover", next}, {"next", next}, {"index", at},
-                           {"label", (going ? QStringLiteral("كمّل ") : QStringLiteral("شغّل ")) + parseEpisode(QFileInfo(next).completeBaseName()).label()}};
+                           {"label", (going ? Ar("كمّل ") : Ar("شغّل ")) + parseEpisode(QFileInfo(next).completeBaseName()).label()}};
     }
     return out;
 }
@@ -466,6 +470,12 @@ void Library::rebuildView()
     for (const Video &v : rows) { m_viewDuration += v.duration; m_viewSize += std::max<qint64>(0, v.size); }
     m_view.reset(rows);
     emit viewChanged();
+}
+
+void Library::relabel()
+{
+    rebuildView();
+    emit changed();
 }
 
 void Library::show(const QString &section, const QString &key)
@@ -781,7 +791,7 @@ void Cutter::start(const QString &in, double from, double to, bool soundOnly)
     emit changed();
     QString dir = QStandardPaths::writableLocation(soundOnly ? QStandardPaths::MusicLocation : QStandardPaths::MoviesLocation) + "/OWLVID";
     QDir().mkpath(dir);
-    QString base = dir + QStringLiteral("/مقطع من ") + QFileInfo(in).completeBaseName().left(80);
+    QString base = dir + Ar("/مقطع من ") + QFileInfo(in).completeBaseName().left(80);
     m_pool.start([this, in, base, from, to, soundOnly] {
         QString ext = soundOnly ? QStringLiteral("mp3") : clipKind(in), out = base + "." + ext;
         for (int i = 2; QFileInfo::exists(out); i++) out = base + " (" + QString::number(i) + ")." + ext;

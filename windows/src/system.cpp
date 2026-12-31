@@ -1,4 +1,5 @@
 #include "system.h"
+#include "lang.h"
 #include "library.h"
 #include "winmedia.h"
 #include <QAction>
@@ -205,21 +206,21 @@ static QString patterns(const QStringList &ext)
 QStringList System::pickFiles()
 {
     static QString last = QStandardPaths::writableLocation(QStandardPaths::MoviesLocation);
-    QStringList f = QFileDialog::getOpenFileNames(nullptr, QStringLiteral("افتح فيديو"), last,
-        QStringLiteral("فيديو وصوت (%1 %2);;كل الملفات (*)").arg(patterns(Library::videoExtensions()), patterns(Library::audioExtensions())));
+    QStringList f = QFileDialog::getOpenFileNames(nullptr, Ar("افتح فيديو"), last,
+        Ar("فيديو وصوت (%1 %2);;كل الملفات (*)").arg(patterns(Library::videoExtensions()), patterns(Library::audioExtensions())));
     if (!f.isEmpty()) last = QFileInfo(f[0]).absolutePath();
     return f;
 }
 
 QString System::pickFolder()
 {
-    return QFileDialog::getExistingDirectory(nullptr, QStringLiteral("اختار فولدر فيه فيديوهات"), QStandardPaths::writableLocation(QStandardPaths::MoviesLocation));
+    return QFileDialog::getExistingDirectory(nullptr, Ar("اختار فولدر فيه فيديوهات"), QStandardPaths::writableLocation(QStandardPaths::MoviesLocation));
 }
 
 QString System::pickSubtitle(const QString &beside)
 {
-    return QFileDialog::getOpenFileName(nullptr, QStringLiteral("اختار ملف الترجمة"), beside.isEmpty() ? QString() : QFileInfo(beside).absolutePath(),
-        QStringLiteral("ترجمة (*.srt *.vtt *.ass *.ssa *.sub *.smi *.sup);;كل الملفات (*)"));
+    return QFileDialog::getOpenFileName(nullptr, Ar("اختار ملف الترجمة"), beside.isEmpty() ? QString() : QFileInfo(beside).absolutePath(),
+        Ar("ترجمة (*.srt *.vtt *.ass *.ssa *.sub *.smi *.sup);;كل الملفات (*)"));
 }
 
 void System::reveal(const QString &path)
@@ -251,7 +252,7 @@ bool System::erase(const QString &path) { return QFile::remove(path); }
 
 QString System::pickTarget(const QString &start)
 {
-    return QFileDialog::getExistingDirectory(nullptr, QStringLiteral("اختار المكان"), start.isEmpty() ? QStandardPaths::writableLocation(QStandardPaths::MoviesLocation) : start);
+    return QFileDialog::getExistingDirectory(nullptr, Ar("اختار المكان"), start.isEmpty() ? QStandardPaths::writableLocation(QStandardPaths::MoviesLocation) : start);
 }
 
 void System::openLicenses() { QDesktopServices::openUrl(QUrl::fromLocalFile(QCoreApplication::applicationDirPath() + "/licenses")); }
@@ -282,10 +283,10 @@ void System::registerTypes(bool on)
             c.setValue(id + "/shell/open/FriendlyAppName", "OWLVID");
             c.setValue(id + "/DefaultIcon/Default", "\"" + exe + "\",0");
         }
-        c.setValue("OWLVID.Video/Default", QStringLiteral("فيديو"));
+        c.setValue("OWLVID.Video/Default", Ar("فيديو"));
         QSettings cap("HKEY_CURRENT_USER\\Software\\OWLVID\\Capabilities", QSettings::NativeFormat);
         cap.setValue("ApplicationName", "OWLVID");
-        cap.setValue("ApplicationDescription", QStringLiteral("مشغّل فيديو بهوية البومة"));
+        cap.setValue("ApplicationDescription", Ar("مشغّل فيديو بهوية البومة"));
         cap.setValue("ApplicationIcon", "\"" + exe + "\",0");
         for (const QString &e : exts) {
             c.setValue("Applications/OWLVID.exe/SupportedTypes/." + e, "");
@@ -335,16 +336,16 @@ void System::setTray(bool on)
 {
     if (on && !m_tray) {
         m_menu = new QMenu;
-        m_menu->setLayoutDirection(Qt::RightToLeft);
+        m_menu->setLayoutDirection(Lang::ar() ? Qt::RightToLeft : Qt::LeftToRight);
         m_trayTitle = m_menu->addAction(QString());
         m_trayTitle->setEnabled(false);
         m_menu->addSeparator();
-        m_trayPlay = m_menu->addAction(QStringLiteral("إيقاف مؤقت"));
-        m_trayNext = m_menu->addAction(QStringLiteral("التالي"));
-        m_trayPrev = m_menu->addAction(QStringLiteral("السابق"));
+        m_trayPlay = m_menu->addAction(Ar("إيقاف مؤقت"));
+        m_trayNext = m_menu->addAction(Ar("التالي"));
+        m_trayPrev = m_menu->addAction(Ar("السابق"));
         m_menu->addSeparator();
-        QAction *show = m_menu->addAction(QStringLiteral("افتح البرنامج"));
-        QAction *quit = m_menu->addAction(QStringLiteral("اقفل البرنامج"));
+        QAction *show = m_menu->addAction(Ar("افتح البرنامج"));
+        QAction *quit = m_menu->addAction(Ar("اقفل البرنامج"));
         connect(m_trayPlay, &QAction::triggered, this, [this] { emit mediaButton("toggle"); });
         connect(m_trayNext, &QAction::triggered, this, [this] { emit mediaButton("next"); });
         connect(m_trayPrev, &QAction::triggered, this, [this] { emit mediaButton("prev"); });
@@ -361,12 +362,26 @@ void System::setTray(bool on)
     emit trayChanged();
 }
 
+void System::relabel()
+{
+    registerTypes(true);
+    if (m_media) m_media->relabel();
+    if (!m_tray) return;
+    // القايمة بتتعمل من جديد أول ما نحتاجها
+    const bool on = m_tray->isVisible();
+    delete m_tray;
+    delete m_menu;
+    m_tray = nullptr;
+    m_menu = nullptr;
+    if (on) setTray(true);
+}
+
 void System::media(const QString &title, bool active, bool playing, bool hasPrev, bool hasNext)
 {
     if (m_tray) {
         m_trayTitle->setText(title.left(60));
         m_tray->setToolTip(title.isEmpty() ? QStringLiteral("OWLVID") : title.left(100));
-        m_trayPlay->setText(playing ? QStringLiteral("إيقاف مؤقت") : QStringLiteral("تشغيل"));
+        m_trayPlay->setText(playing ? Ar("إيقاف مؤقت") : Ar("تشغيل"));
         m_trayNext->setEnabled(hasNext);
         m_trayPrev->setEnabled(hasPrev);
     }

@@ -23,6 +23,7 @@ public:
     void listen();
     void attach(QQuickWindow *w);
     static void registerTypes(bool on);
+    void relabel(); // اللغة اتغيّرت
 
     QString version() const;
     bool windows() const;

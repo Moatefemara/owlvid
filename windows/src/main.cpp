@@ -1,4 +1,5 @@
 #include "files.h"
+#include "lang.h"
 #include "library.h"
 #include "player.h"
 #include "store.h"
@@ -65,7 +66,8 @@ int main(int argc, char **argv)
     QQuickWindow::setGraphicsApi(QSGRendererInterface::OpenGL);
     QApplication app(argc, argv);
     app.setQuitOnLastWindowClosed(false);
-    app.setLayoutDirection(Qt::RightToLeft);
+    Lang::load();
+    app.setLayoutDirection(Lang::ar() ? Qt::RightToLeft : Qt::LeftToRight);
     QLocale::setDefault(QLocale::c());
 
     QStringList files;
@@ -90,6 +92,7 @@ int main(int argc, char **argv)
     int code = 0;
     {
         Store store;
+        Lang lang;
         System system;
         system.listen();
         Library library(&store);
@@ -112,6 +115,14 @@ int main(int argc, char **argv)
             engine.addImageProvider("thumb", new ThumbProvider(&library));
             engine.addImageProvider("preview", new PreviewProvider(&preview));
             QQmlContext *c = engine.rootContext();
+            c->setContextProperty("lang", &lang);
+            QObject::connect(&lang, &Lang::changed, &app, [&] {
+                store.set("lang", Lang::ar() ? "ar" : "en");
+                app.setLayoutDirection(Lang::ar() ? Qt::RightToLeft : Qt::LeftToRight);
+                library.relabel();
+                player.relabel();
+                system.relabel();
+            });
             c->setContextProperty("store", &store);
             c->setContextProperty("sys", &system);
             c->setContextProperty("library", &library);

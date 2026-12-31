@@ -11,6 +11,7 @@ public:
     WinMedia(struct HWND__ *h, QObject *parent);
     ~WinMedia() override;
     void update(const QString &title, bool active, bool playing, bool hasPrev, bool hasNext);
+    void relabel(); // اللغة اتغيّرت
     bool hasControls() const;
     bool nativeEventFilter(const QByteArray &type, void *message, qintptr *result) override;
 private:
@@ -20,6 +21,7 @@ private:
     Private *d;
 #else
     void update(const QString &, bool, bool, bool, bool) {}
+    void relabel() {}
     bool nativeEventFilter(const QByteArray &, void *, qintptr *) override { return false; }
 #endif
 signals:

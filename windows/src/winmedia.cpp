@@ -1,4 +1,5 @@
 #include "winmedia.h"
+#include "lang.h"
 #ifdef Q_OS_WIN
 #include "ui.h"
 #include <QCoreApplication>
@@ -188,17 +189,19 @@ void WinMedia::taskbar(bool create)
     THUMBBUTTON b[3] = {};
     const HICON ic[] = {d->prev, d->playing ? d->pause : d->play, d->next};
     const bool on[] = {d->active && d->hasPrev, d->active, d->active && d->hasNext};
-    const wchar_t *tip[] = {L"السابق", d->playing ? L"إيقاف مؤقت" : L"تشغيل", L"التالي"};
+    const std::wstring tip[] = {Ar("السابق").toStdWString(), (d->playing ? Ar("إيقاف مؤقت") : Ar("تشغيل")).toStdWString(), Ar("التالي").toStdWString()};
     for (int i = 0; i < 3; i++) {
         b[i].dwMask = THUMBBUTTONMASK(THB_ICON | THB_TOOLTIP | THB_FLAGS);
         b[i].iId = UINT(100 + i);
         b[i].hIcon = ic[i];
-        wcscpy_s(b[i].szTip, 40, tip[i]);
+        wcscpy_s(b[i].szTip, 40, tip[i].c_str());
         b[i].dwFlags = on[i] ? THBF_ENABLED : THBF_DISABLED;
     }
     if (create) d->buttons = SUCCEEDED(d->bar->ThumbBarAddButtons(d->hwnd, 3, b));
     else d->bar->ThumbBarUpdateButtons(d->hwnd, 3, b);
 }
+
+void WinMedia::relabel() { taskbar(false); }
 
 bool WinMedia::hasControls() const { return d->controls && d->active; }
 

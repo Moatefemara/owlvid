@@ -40,7 +40,7 @@ Popup {
         contentHeight: col.height
         clip: true
         boundsBehavior: Flickable.StopAtBounds
-        LayoutMirroring.enabled: true
+        LayoutMirroring.enabled: T.ar
         LayoutMirroring.childrenInherit: true
         ScrollBar.vertical: Bar { }
         Column {

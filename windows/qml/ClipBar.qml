@@ -13,7 +13,7 @@ Rectangle {
     radius: 18
     color: "#F0141517"
     border.color: T.leadLight
-    LayoutMirroring.enabled: true
+    LayoutMirroring.enabled: T.ar
     LayoutMirroring.childrenInherit: true
     MouseArea { anchors.fill: parent; hoverEnabled: true; onWheel: function(w) { w.accepted = true } }
 
@@ -35,16 +35,16 @@ Rectangle {
     Row {
         anchors { left: parent.left; leftMargin: 12; verticalCenter: parent.verticalCenter }
         spacing: 6
-        IconBtn { size: 38; iconSize: 20; icon: "edgea"; tip: "ابدأ من هنا"; onClicked: c.put(true, player.position) }
-        IconBtn { size: 38; iconSize: 20; icon: "edgeb"; tip: "اقف هنا"; onClicked: c.put(false, player.position) }
-        IconBtn { size: 38; iconSize: 20; icon: "repeat"; on: c.looping; tip: "كرّره عشان تسمعه"; onClicked: c.loop() }
+        IconBtn { size: 38; iconSize: 20; icon: "edgea"; tip: T.tr("ابدأ من هنا"); onClicked: c.put(true, player.position) }
+        IconBtn { size: 38; iconSize: 20; icon: "edgeb"; tip: T.tr("اقف هنا"); onClicked: c.put(false, player.position) }
+        IconBtn { size: 38; iconSize: 20; icon: "repeat"; on: c.looping; tip: T.tr("كرّره عشان تسمعه"); onClicked: c.loop() }
         Txt { anchors.verticalCenter: parent.verticalCenter; leftPadding: 8; rightPadding: 8; font.pixelSize: 14; font.weight: Font.Medium; text: "\u200E" + T.time(c.a) + "  -  " + T.time(c.b) }
     }
     Row {
         anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
         spacing: 8
-        Btn { small: true; primary: true; icon: "save"; text: "احفظه فيديو"; anchors.verticalCenter: parent.verticalCenter; enabled: !cutter.busy; onClicked: c.save(false) }
-        Btn { small: true; icon: "music"; text: "صوت بس"; anchors.verticalCenter: parent.verticalCenter; enabled: !cutter.busy; onClicked: c.save(true) }
-        IconBtn { size: 36; iconSize: 17; icon: "close"; dim: true; tip: "اقفل القص"; anchors.verticalCenter: parent.verticalCenter; onClicked: c.stop() }
+        Btn { small: true; primary: true; icon: "save"; text: T.tr("احفظه فيديو"); anchors.verticalCenter: parent.verticalCenter; enabled: !cutter.busy; onClicked: c.save(false) }
+        Btn { small: true; icon: "music"; text: T.tr("صوت بس"); anchors.verticalCenter: parent.verticalCenter; enabled: !cutter.busy; onClicked: c.save(true) }
+        IconBtn { size: 36; iconSize: 17; icon: "close"; dim: true; tip: T.tr("اقفل القص"); anchors.verticalCenter: parent.verticalCenter; onClicked: c.stop() }
     }
 }

@@ -16,12 +16,12 @@ Popup {
     Overlay.modal: Rectangle { color: "#A0000000" }
     background: Rectangle { color: T.surface; radius: 18; border.color: T.lead }
     contentItem: Column {
-        LayoutMirroring.enabled: true
+        LayoutMirroring.enabled: T.ar
         LayoutMirroring.childrenInherit: true
         spacing: 10
         Txt { text: i.d.name || ""; font.pixelSize: 17; font.weight: Font.DemiBold; width: parent.width; wrapMode: Text.Wrap; maximumLineCount: 3; elide: Text.ElideRight; bottomPadding: 6 }
         Repeater {
-            model: [["المدة", i.d.duration ? T.time(i.d.duration) : "مش معروفة"], ["المقاس", i.d.w ? "\u200e" + i.d.w + " × " + i.d.h : "مش معروف"], ["الحجم", T.size(i.d.size)], ["التاريخ", i.d.date || ""], ["اسم الملف", i.d.file || ""], ["المكان", i.d.folder || ""]]
+            model: [[T.tr("المدة"), i.d.duration ? T.time(i.d.duration) : T.tr("مش معروفة")], [T.tr("المقاس"), i.d.w ? "\u200e" + i.d.w + " × " + i.d.h : T.tr("مش معروف")], [T.tr("الحجم"), T.size(i.d.size)], [T.tr("التاريخ"), i.d.date || ""], [T.tr("اسم الملف"), i.d.file || ""], [T.tr("المكان"), i.d.folder || ""]]
             Item {
                 id: r
                 required property var modelData
@@ -32,8 +32,8 @@ Popup {
             }
         }
         Row { anchors.left: parent.left; spacing: 10; topPadding: 8
-            Btn { small: true; text: "تمام"; primary: true; onClicked: i.close() }
-            Btn { small: true; text: "انسخ المكان"; onClicked: { sys.copy(i.d.path); i.close(); win.toast("المكان اتنسخ", "check") } }
+            Btn { small: true; text: T.tr("تمام"); primary: true; onClicked: i.close() }
+            Btn { small: true; text: T.tr("انسخ المكان"); onClicked: { sys.copy(i.d.path); i.close(); win.toast(T.tr("المكان اتنسخ"), "check") } }
         }
     }
 }

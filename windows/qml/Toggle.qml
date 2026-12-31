@@ -23,7 +23,7 @@ Item {
         Rectangle {
             width: 16; height: 16; radius: 8
             y: 4
-            x: t.on ? 4 : 22
+            x: t.on === T.ar ? 4 : 22 // شغّال: ناحية آخر السطر
             color: t.on ? T.bg : T.grey
             Behavior on x { NumberAnimation { duration: 130; easing.type: Easing.OutCubic } }
         }

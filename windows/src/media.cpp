@@ -1,4 +1,5 @@
 #include "media.h"
+#include "lang.h"
 #include <QByteArray>
 #include <QFile>
 #include <QTransform>
@@ -217,7 +218,7 @@ QString extractMp3(const QString &in, const QString &out, const std::atomic_bool
                    const std::function<void(double)> &progress, double from, double to)
 {
     AVFormatContext *src = openInput(in), *dst = nullptr;
-    if (!src) return QStringLiteral("مش قادر أفتح الفيديو ده");
+    if (!src) return Ar("مش قادر أفتح الفيديو ده");
     AVCodecContext *dec = nullptr, *enc = nullptr;
     SwrContext *swr = nullptr;
     AVAudioFifo *fifo = nullptr;
@@ -229,7 +230,7 @@ QString extractMp3(const QString &in, const QString &out, const std::atomic_bool
     AVStream *is = nullptr, *os = nullptr;
     int64_t pts = 0;
     bool header = false;
-    auto fail = [&](const char *t) { err = QString::fromUtf8(t); };
+    auto fail = [&](const QString &t) { err = t; };
 
     auto writeOut = [&](AVFrame *f) {
         if (avcodec_send_frame(enc, f) < 0) return false;
@@ -271,13 +272,13 @@ QString extractMp3(const QString &in, const QString &out, const std::atomic_bool
     };
 
     do {
-        if (a < 0 || !dc) { fail("الفيديو ده مفيهوش صوت"); break; }
+        if (a < 0 || !dc) { fail(Ar("الفيديو ده مفيهوش صوت")); break; }
         is = src->streams[a];
         for (unsigned i = 0; i < src->nb_streams; i++) src->streams[i]->discard = int(i) == a ? AVDISCARD_DEFAULT : AVDISCARD_ALL;
         dec = avcodec_alloc_context3(dc);
         avcodec_parameters_to_context(dec, is->codecpar);
         dec->pkt_timebase = is->time_base;
-        if (avcodec_open2(dec, dc, nullptr) < 0) { fail("مش قادر أقرا صوت الفيديو ده"); break; }
+        if (avcodec_open2(dec, dc, nullptr) < 0) { fail(Ar("مش قادر أقرا صوت الفيديو ده")); break; }
         if (dec->ch_layout.order == AV_CHANNEL_ORDER_UNSPEC) av_channel_layout_default(&dec->ch_layout, dec->ch_layout.nb_channels);
 
         const AVCodec *ec = avcodec_find_encoder_by_name("libmp3lame");
@@ -287,17 +288,17 @@ QString extractMp3(const QString &in, const QString &out, const std::atomic_bool
         av_channel_layout_default(&enc->ch_layout, 2);
         enc->bit_rate = 192000;
         enc->time_base = {1, enc->sample_rate};
-        if (!ec || avcodec_open2(enc, ec, nullptr) < 0) { fail("مش قادر أجهّز ملف الصوت"); break; }
+        if (!ec || avcodec_open2(enc, ec, nullptr) < 0) { fail(Ar("مش قادر أجهّز ملف الصوت")); break; }
         if (swr_alloc_set_opts2(&swr, &enc->ch_layout, enc->sample_fmt, enc->sample_rate, &dec->ch_layout, dec->sample_fmt,
-                                dec->sample_rate, 0, nullptr) < 0 || swr_init(swr) < 0) { fail("مش قادر أحوّل الصوت ده"); break; }
+                                dec->sample_rate, 0, nullptr) < 0 || swr_init(swr) < 0) { fail(Ar("مش قادر أحوّل الصوت ده")); break; }
         fifo = av_audio_fifo_alloc(enc->sample_fmt, 2, enc->frame_size * 4);
 
         avformat_alloc_output_context2(&dst, nullptr, "mp3", nullptr);
         os = avformat_new_stream(dst, nullptr);
         avcodec_parameters_from_context(os->codecpar, enc);
         os->time_base = enc->time_base;
-        if (avio_open(&dst->pb, url(out).constData(), AVIO_FLAG_WRITE) < 0) { fail("مش قادر أكتب الملف في فولدر الموسيقى"); break; }
-        if (avformat_write_header(dst, nullptr) < 0) { fail("مش قادر أكتب ملف الصوت"); break; }
+        if (avio_open(&dst->pb, url(out).constData(), AVIO_FLAG_WRITE) < 0) { fail(Ar("مش قادر أكتب الملف في فولدر الموسيقى")); break; }
+        if (avformat_write_header(dst, nullptr) < 0) { fail(Ar("مش قادر أكتب ملف الصوت")); break; }
         header = true;
 
         double total = src->duration > 0 ? src->duration / double(AV_TIME_BASE) : 0, shown = -1;
@@ -335,8 +336,8 @@ QString extractMp3(const QString &in, const QString &out, const std::atomic_bool
             ok = ok && convert(nullptr) && drain(true) && writeOut(nullptr);
         }
         if (av_write_trailer(dst) < 0) ok = false;
-        if (!ok) fail("حصلت مشكلة وأنا بكتب ملف الصوت، اتأكد إن فيه مساحة فاضية");
-        else if (pts == 0) fail("الفيديو ده مفيهوش صوت");
+        if (!ok) fail(Ar("حصلت مشكلة وأنا بكتب ملف الصوت، اتأكد إن فيه مساحة فاضية"));
+        else if (pts == 0) fail(Ar("الفيديو ده مفيهوش صوت"));
     } while (false);
     Q_UNUSED(header)
 
@@ -370,7 +371,7 @@ QString saveClip(const QString &in, const QString &out, double from, double to, 
                  const std::function<void(double)> &progress)
 {
     AVFormatContext *src = openInput(in);
-    if (!src) return QStringLiteral("مش قادر أفتح الفيديو ده");
+    if (!src) return Ar("مش قادر أفتح الفيديو ده");
     struct State { const std::atomic_bool *cancel; const std::function<void(double)> *progress; volatile int stop; } st{&cancel, &progress, 0};
     int r = owl_cut(src, nullptr, url(out).constData(), out.endsWith(".mkv") ? "mkv" : "mp4", from, to, &st.stop, [](void *u, double f) {
         auto *s = static_cast<State *>(u);
@@ -380,6 +381,6 @@ QString saveClip(const QString &in, const QString &out, double from, double to, 
     avformat_close_input(&src);
     if (r == OWL_CUT_OK) return {};
     QFile::remove(out);
-    return r == OWL_CUT_EMPTY ? QStringLiteral("المكان ده مفيهوش صورة ولا صوت")
-         : r == OWL_CUT_WRITE ? QStringLiteral("المقطع متكتبش، اتأكد إن فيه مساحة فاضية") : QStringLiteral("مقدرتش أقص الفيديو ده");
+    return r == OWL_CUT_EMPTY ? Ar("المكان ده مفيهوش صورة ولا صوت")
+         : r == OWL_CUT_WRITE ? Ar("المقطع متكتبش، اتأكد إن فيه مساحة فاضية") : Ar("مقدرتش أقص الفيديو ده");
 }

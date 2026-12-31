@@ -85,7 +85,7 @@ Item {
         }
         Txt {
             anchors { left: nm.left; right: nm.right; top: nm.bottom; topMargin: 1 }
-            text: c.missing ? "الملف مش في مكانه" : c.editing || library.section === "folder" ? T.size(c.size) : c.folder
+            text: c.missing ? T.tr("الملف مش في مكانه") : c.editing || library.section === "folder" ? T.size(c.size) : c.folder
             color: T.text3
             font.pixelSize: 12
             elide: Text.ElideRight
@@ -107,7 +107,7 @@ Item {
             anchors { right: parent.right; rightMargin: 4; top: th.bottom; topMargin: 5 }
             visible: !c.picking
             icon: "more"; size: 32; iconSize: 18; dim: true
-            tip: "المزيد"
+            tip: T.tr("المزيد")
             onClicked: { var p = mapToItem(null, 0, height); c.menu(p.x, p.y) }
         }
         // خانة الاختيار: بتبان لما تقف على الفيديو
@@ -123,16 +123,16 @@ Item {
             scale: c.picked ? 1.06 : 1
             Behavior on scale { NumberAnimation { duration: 160; easing.type: Easing.OutBack } }
             Icon { visible: c.picked; anchors.centerIn: parent; name: "check"; size: 18; color: T.bg }
-            MouseArea { id: tick; anchors { fill: parent; margins: -5 } hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: function(e) { c.pick(!!(e.modifiers & Qt.ShiftModifier)) } Accessible.role: Accessible.CheckBox; Accessible.name: "اختار " + c.name; Accessible.checked: c.picked }
-            Tip { on: tick.containsMouse; text: c.picked ? "شيله من الاختيار" : "اختاره" }
+            MouseArea { id: tick; anchors { fill: parent; margins: -5 } hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: function(e) { c.pick(!!(e.modifiers & Qt.ShiftModifier)) } Accessible.role: Accessible.CheckBox; Accessible.name: T.tr("اختار ") + c.name; Accessible.checked: c.picked }
+            Tip { on: tick.containsMouse; text: c.picked ? T.tr("شيله من الاختيار") : T.tr("اختاره") }
         }
         Row {
             visible: c.editing && !c.picking && (m.containsMouse || up.hovered || down.hovered || del.hovered)
             anchors { right: th.right; top: th.top; margins: 6 }
             spacing: 4
-            Rectangle { width: 32; height: 32; radius: 16; color: "#D90C0D0E"; IconBtn { id: up; size: 32; iconSize: 17; icon: "up"; tip: "طلّعه لفوق"; onClicked: c.move(c.index - 1) } }
-            Rectangle { width: 32; height: 32; radius: 16; color: "#D90C0D0E"; IconBtn { id: down; size: 32; iconSize: 17; icon: "down"; tip: "نزّله لتحت"; onClicked: c.move(c.index + 1) } }
-            Rectangle { width: 32; height: 32; radius: 16; color: "#D90C0D0E"; IconBtn { id: del; size: 32; iconSize: 17; icon: "close"; tip: "شيله من القايمة"; onClicked: c.drop() } }
+            Rectangle { width: 32; height: 32; radius: 16; color: "#D90C0D0E"; IconBtn { id: up; size: 32; iconSize: 17; icon: "up"; tip: T.tr("طلّعه لفوق"); onClicked: c.move(c.index - 1) } }
+            Rectangle { width: 32; height: 32; radius: 16; color: "#D90C0D0E"; IconBtn { id: down; size: 32; iconSize: 17; icon: "down"; tip: T.tr("نزّله لتحت"); onClicked: c.move(c.index + 1) } }
+            Rectangle { width: 32; height: 32; radius: 16; color: "#D90C0D0E"; IconBtn { id: del; size: 32; iconSize: 17; icon: "close"; tip: T.tr("شيله من القايمة"); onClicked: c.drop() } }
         }
     }
 }

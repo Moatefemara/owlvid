@@ -5,7 +5,7 @@ import QtQuick.Controls
 Item {
     id: c
     property var items: store.unfinished
-    Txt { id: tt; text: "كمّل المشاهدة"; color: T.text2; font.pixelSize: 13; font.weight: Font.Medium; anchors { left: parent.left; top: parent.top; topMargin: 18 } }
+    Txt { id: tt; text: T.tr("كمّل المشاهدة"); color: T.text2; font.pixelSize: 13; font.weight: Font.Medium; anchors { left: parent.left; top: parent.top; topMargin: 18 } }
     ListView {
         id: l
         anchors { left: parent.left; right: parent.right; top: tt.bottom; bottom: parent.bottom; topMargin: 8 }
@@ -31,7 +31,7 @@ Item {
                     Behavior on color { ColorAnimation { duration: 120 } }
                     Icon { anchors.centerIn: parent; name: "play"; size: 23; color: m.containsMouse ? T.bg : T.text } }
                 Rectangle { LayoutMirroring.enabled: false; anchors { left: parent.left; bottom: parent.bottom; margins: 9; bottomMargin: 14 } width: lt.width + 12; height: 20; radius: 6; color: "#CC0B0B0C"
-                    Txt { id: lt; anchors.centerIn: parent; text: "فاضل " + T.time(d.modelData.dur - d.modelData.pos); font.pixelSize: 11; font.weight: Font.Medium } }
+                    Txt { id: lt; anchors.centerIn: parent; text: T.left(d.modelData.dur - d.modelData.pos); font.pixelSize: 11; font.weight: Font.Medium } }
                 Rectangle { LayoutMirroring.enabled: false; LayoutMirroring.childrenInherit: true; anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 8; bottomMargin: 6 } height: 3; radius: 2; color: "#66FFFFFF"
                     Rectangle { height: 3; radius: 2; color: T.text; width: parent.width * Math.min(1, d.modelData.pos / Math.max(1, d.modelData.dur)) } }
             }
@@ -43,7 +43,7 @@ Item {
                 acceptedButtons: Qt.LeftButton | Qt.RightButton
                 cursorShape: Qt.PointingHandCursor
                 onClicked: function(e) {
-                    if (e.button === Qt.RightButton) { var p = mapToItem(null, e.x, e.y); menu.show([{title: d.modelData.name}, {t: "كمّل", icon: "play", act: function() { win.playFile(d.modelData.path) }}, {t: "شيله من هنا", icon: "close", act: function() { store.forget(d.modelData.path) }}], p.x, p.y) }
+                    if (e.button === Qt.RightButton) { var p = mapToItem(null, e.x, e.y); menu.show([{title: d.modelData.name}, {t: T.tr("كمّل"), icon: "play", act: function() { win.playFile(d.modelData.path) }}, {t: T.tr("شيله من هنا"), icon: "close", act: function() { store.forget(d.modelData.path) }}], p.x, p.y) }
                     else win.playFile(d.modelData.path)
                 }
             }

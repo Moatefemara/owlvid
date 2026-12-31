@@ -125,6 +125,38 @@ ok("its size fits 192 kbps", os.path.exists(m) and 2.0e6 < os.path.getsize(m) < 
 play(m); ok("the MP3 plays, right length", until(playing + " && Math.abs(player.duration-96)<1"), js("player.duration")); js("closePlayer()")
 js("extractor.start(%s)" % q(X + "فيديو 4K.mkv")); time.sleep(1.5); shot("no-sound"); ok("a video with no sound leaves no file behind", not os.path.exists(home + "/Music/OWLVID/فيديو 4K.mp3"))
 js("open('settings')"); shot("settings"); js("help()"); shot("shortcuts"); js("helpBox.close()"); js("info.show(library.details(%s))" % q(F + "ليلة القمر.mp4")); shot("details"); js("info.close()")
+# الإنجليزي: كل كلمة بتبان، واتجاه الشاشة، من غير ما يتساب عربي من كلام البرنامج
+import re
+names = {x for d in ("Videos", "Downloads", "Music", "Pictures") for r, ds, fs in os.walk(home + "/" + d) for x in ds + fs + [os.path.splitext(y)[0] for y in fs]} | {"المسلسل", "سهرة الخميس", "أول مشهد", "العربية"}
+names = sorted((x for x in names if re.search("[\u0600-\u06ff]", x)), key=len, reverse=True); left = []
+WALK = """(function(){ var out=[], seen=[]; function go(i,d){ if(!i||d>60||i.visible===false||i.opacity===0) return;
+ if(typeof i.text==='string'&&i.text) out.push(i.text); if(typeof i.tip==='string'&&i.tip) out.push(i.tip); var c=i.children||[]; for(var k=0;k<c.length;k++) go(c[k],d+1); }
+ var top=win.contentItem; while(top.parent) top=top.parent; go(top,0); return JSON.stringify(out) })()"""
+def english(name):
+    shot("en-" + name); bad = []
+    for t in json.loads(js(WALK.replace("\n", " "))):
+        u = t
+        for x in names: u = u.replace(x, "")
+        if re.search("[\u0600-\u06ff«»]", u): bad.append(t)
+    if bad: left.append((name, sorted(set(bad)))); say("  Arabic on %s: %s" % (name, sorted(set(bad))))
+play(F + "المسلسل - الحلقة 1.mkv"); until(playing); js("player.setPaused(true); inPlayer=false; open('settings')"); shot("settings-arabic"); a = js("sideBar.x")
+js("lang.set(false)"); time.sleep(.5); ok("English at once, and the page turns around", js("T.tr('المجلدات')") == "Folders" and a > 400 and js("sideBar.x") == 0, "%s -> %s" % (a, js("sideBar.x"))); english("settings")
+ok("the names of the tracks change with it", until("player.subTracks.filter(function(t){return t.selected})[0].label === 'Arabic'"), js("JSON.stringify(player.subTracks)")); ok("it is written down", until("store.get('lang','') === 'en'", 3))
+for w in ("folders", "series", "lists", "all"): js("open('%s')" % w); time.sleep(.5); english(w)
+js("library.show('series',library.series[0].id); page='library'"); english("episodes"); js("library.show('list',store.lists[0].id); page='library'"); english("list"); js("open('recent')"); english("recent"); js("open('all')")
+js("videoMenu(library.viewPaths()[1],1,false,430,150)"); english("menu"); js("menu.close(); menu.at(sideBar,[],200); menu.close()")
+js("rename(library.viewPaths()[1])"); english("rename"); js("dialog.close(); remove([library.viewPaths()[1]])"); english("delete"); js("dialog.close(); help()"); english("shortcuts"); js("helpBox.close(); info.show(library.details(%s))" % q(F + "ليلة القمر.mp4")); english("details"); js("info.close()")
+js("[0,2,5].forEach(function(i) { pickOne(library.viewPaths()[i],i,false) })"); english("picked"); js("placesMenu(picked,true,300,500)"); english("places"); js("menu.close(); endPick()")
+js("library.query='zzzz'"); english("nothing-found"); js("library.query=''")
+js("showPlayer(); player.setPaused(true)"); english("player")
+for k in ("queue", "tune", "subs", "marks"): js("pl.panel='%s'" % k); time.sleep(.3); english("panel-" + k)
+js("pl.panel=''"); js("playerMenu(400,200,pl)"); english("player-menu"); js("menu.close(); act('clip',0)"); time.sleep(.3); english("clip"); js("act('clip',0)")
+for c in ("speed", "aspect", "repeat", "night", "nightsound", "sleep", "mute", "subs", "ontop", "mark", "seek"): js("act('%s',%d)" % (c, 10 if c == "seek" else 1 if c == "speed" else 0)); english("say-" + c); js("act('%s',0)" % c) if c in ("nightsound", "mute", "subs", "ontop", "mark", "speed") else None
+js("dim=0; sleepIn(0); player.repeat=0; player.aspect=0")
+play(X + "ملف بايظ.mp4"); until("player.error !== ''", 10); english("broken"); js("closePlayer()")
+js("open('all')"); js("extractor.start(%s)" % q(X + "فيديو 4K.mkv")); time.sleep(1.5); english("error-toast")
+ok("nothing of the program's own is left in Arabic", not left, str(left)[:900])
+js("lang.set(true)"); time.sleep(.4); ok("back to Arabic", js("T.tr('المجلدات')") == "المجلدات" and js("sideBar.x") == a); shot("arabic-again")
 # صور الدليل
 js("open('all')"); time.sleep(6); js("videoMenu(library.viewPaths()[1],1,false,430,150)"); time.sleep(.5); shot("guide-menu"); js("menu.close()")
 js("[0,2,5].forEach(function(i) { pickOne(library.viewPaths()[i],i,false) })"); time.sleep(.6); shot("guide-pick"); js("endPick()"); time.sleep(.3)

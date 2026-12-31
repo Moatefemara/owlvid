@@ -83,7 +83,7 @@ Item {
         }
         onClicked: function(e) {
             if (moved) return
-            if (p.locked) { win.hud("lock", "المشغّل مقفول، دوس على القفل الأول"); return }
+            if (p.locked) { win.hud("lock", T.tr("المشغّل مقفول، دوس على القفل الأول")); return }
             if (e.button === Qt.RightButton) { if (p.mode !== "dock") win.playerMenu(e.x, e.y, p); return }
             if (e.button === Qt.MiddleButton) { win.act("mute", 0); return }
             if (p.mode === "dock") { win.showPlayer(); return }
@@ -111,13 +111,15 @@ Item {
     // فوق
     Item {
         id: topBar
+        LayoutMirroring.enabled: !T.ar // الرجوع ناحية أول الكلام
+        LayoutMirroring.childrenInherit: true
         width: Math.min(parent.width, side.x); height: 84
         opacity: p.controls ? 1 : 0
         visible: opacity > 0
         Behavior on opacity { NumberAnimation { duration: 170 } }
         Rectangle { anchors.fill: parent; anchors.bottomMargin: -26; gradient: Gradient { GradientStop { position: 0; color: "#C8000000" } GradientStop { position: 1; color: "#00000000" } } }
         HoverHandler { id: topHover }
-        IconBtn { id: bk; overVideo: true; icon: "back"; size: 44; iconSize: 25; tip: "رجوع للمكتبة"; anchors { right: parent.right; top: parent.top; margins: 12 } onClicked: win.act("back", 0) }
+        IconBtn { id: bk; overVideo: true; icon: "back"; size: 44; iconSize: 25; tip: T.tr("رجوع للمكتبة"); anchors { right: parent.right; top: parent.top; margins: 12 } onClicked: win.act("back", 0) }
         Txt {
             text: player.name
             font.pixelSize: 17; font.weight: Font.Medium
@@ -129,18 +131,18 @@ Item {
             id: tl
             anchors { left: parent.left; top: parent.top; margins: 12 }
             spacing: 2
-            IconBtn { overVideo: true; size: 42; icon: "lock"; tip: "اقفل الأزرار والكيبورد"; onClicked: win.act("lock", 0) }
-            IconBtn { overVideo: true; size: 42; icon: "pin"; on: win.onTop; tip: win.onTop ? "مبقاش فوق كل الشبابيك" : "خليه فوق كل الشبابيك"; onClicked: win.act("ontop", 0) }
-            IconBtn { overVideo: true; size: 42; icon: "headphones"; tip: "صوت بس في الخلفية"; onClicked: win.goBackground() }
+            IconBtn { overVideo: true; size: 42; icon: "lock"; tip: T.tr("اقفل الأزرار والكيبورد"); onClicked: win.act("lock", 0) }
+            IconBtn { overVideo: true; size: 42; icon: "pin"; on: win.onTop; tip: win.onTop ? T.tr("مبقاش فوق كل الشبابيك") : T.tr("خليه فوق كل الشبابيك"); onClicked: win.act("ontop", 0) }
+            IconBtn { overVideo: true; size: 42; icon: "headphones"; tip: T.tr("صوت بس في الخلفية"); onClicked: win.goBackground() }
             Rectangle {
                 id: slp
                 visible: player.sleepLeft !== 0
                 width: slr.width + 22; height: 30; radius: 15
                 anchors.verticalCenter: parent.verticalCenter
                 color: T.silver
-                Row { id: slr; anchors.centerIn: parent; spacing: 6; Icon { name: "timer"; size: 16; color: T.bg; anchors.verticalCenter: parent.verticalCenter } Txt { text: player.sleepLeft < 0 ? "آخر الفيديو" : T.time(player.sleepLeft); color: T.bg; font.pixelSize: 13; font.weight: Font.Medium; anchors.verticalCenter: parent.verticalCenter } }
+                Row { id: slr; anchors.centerIn: parent; spacing: 6; Icon { name: "timer"; size: 16; color: T.bg; anchors.verticalCenter: parent.verticalCenter } Txt { text: player.sleepLeft < 0 ? T.tr("آخر الفيديو") : T.time(player.sleepLeft); color: T.bg; font.pixelSize: 13; font.weight: Font.Medium; anchors.verticalCenter: parent.verticalCenter } }
                 MouseArea { id: slm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: menu.at(slp, win.sleepItems(), 210) }
-                Tip { on: slm.containsMouse; text: "مؤقت النوم" }
+                Tip { on: slm.containsMouse; text: T.tr("مؤقت النوم") }
             }
         }
     }
@@ -160,11 +162,11 @@ Item {
         Row {
             anchors { left: parent.left; leftMargin: 14; bottom: parent.bottom; bottomMargin: 10 }
             spacing: 2
-            IconBtn { overVideo: true; size: 46; iconSize: 29; icon: player.ended ? "replay" : player.paused ? "play" : "pause"; tip: player.ended ? "من الأول" : player.paused ? "تشغيل" : "إيقاف مؤقت"; onClicked: win.act("toggle", 0) }
-            IconBtn { overVideo: true; size: 42; anchors.verticalCenter: parent.verticalCenter; icon: "prev"; enabled: player.active; tip: "السابق"; onClicked: win.act("prev", 0) }
-            IconBtn { overVideo: true; size: 42; anchors.verticalCenter: parent.verticalCenter; icon: "next"; enabled: player.hasNext; tip: "التالي"; onClicked: win.act("next", 0) }
-            IconBtn { visible: bottomBar.width > 740; overVideo: true; size: 42; iconSize: 25; anchors.verticalCenter: parent.verticalCenter; icon: "back10"; tip: "رجوع 10 ثواني"; onClicked: win.act("seek", -10) }
-            IconBtn { visible: bottomBar.width > 740; overVideo: true; size: 42; iconSize: 25; anchors.verticalCenter: parent.verticalCenter; icon: "fwd10"; tip: "قدّام 10 ثواني"; onClicked: win.act("seek", 10) }
+            IconBtn { overVideo: true; size: 46; iconSize: 29; icon: player.ended ? "replay" : player.paused ? "play" : "pause"; tip: player.ended ? T.tr("من الأول") : player.paused ? T.tr("تشغيل") : T.tr("إيقاف مؤقت"); onClicked: win.act("toggle", 0) }
+            IconBtn { overVideo: true; size: 42; anchors.verticalCenter: parent.verticalCenter; icon: "prev"; enabled: player.active; tip: T.tr("السابق"); onClicked: win.act("prev", 0) }
+            IconBtn { overVideo: true; size: 42; anchors.verticalCenter: parent.verticalCenter; icon: "next"; enabled: player.hasNext; tip: T.tr("التالي"); onClicked: win.act("next", 0) }
+            IconBtn { visible: bottomBar.width > 740; overVideo: true; size: 42; iconSize: 25; anchors.verticalCenter: parent.verticalCenter; icon: "back10"; tip: T.tr("رجوع 10 ثواني"); onClicked: win.act("seek", -10) }
+            IconBtn { visible: bottomBar.width > 740; overVideo: true; size: 42; iconSize: 25; anchors.verticalCenter: parent.verticalCenter; icon: "fwd10"; tip: T.tr("قدّام 10 ثواني"); onClicked: win.act("seek", 10) }
             Item {
                 id: vol
                 anchors.verticalCenter: parent.verticalCenter
@@ -174,7 +176,7 @@ Item {
                 Behavior on width { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
                 clip: true
                 HoverHandler { id: vh }
-                IconBtn { overVideo: true; size: 42; icon: player.muted || player.volume === 0 ? "mute" : player.volume < 50 ? "volume1" : "volume"; tip: player.muted ? "رجّع الصوت" : "اكتم الصوت"; onClicked: win.act("mute", 0) }
+                IconBtn { overVideo: true; size: 42; icon: player.muted || player.volume === 0 ? "mute" : player.volume < 50 ? "volume1" : "volume"; tip: player.muted ? T.tr("رجّع الصوت") : T.tr("اكتم الصوت"); onClicked: win.act("mute", 0) }
                 Item {
                     x: 46; width: 88; height: parent.height
                     Rectangle { anchors.verticalCenter: parent.verticalCenter; width: parent.width; height: 4; radius: 2; color: "#50FFFFFF"; Rectangle { height: 4; radius: 2; color: "white"; width: parent.width * (player.muted ? 0 : player.volume / 100) } }
@@ -199,17 +201,17 @@ Item {
                 color: player.speed !== 1 && !p.held ? T.silver : spm.containsMouse ? "#40FFFFFF" : "#22FFFFFF"
                 Txt { id: stx; anchors.centerIn: parent; text: T.speed(p.held ? 1 : player.speed); font.pixelSize: 13; font.weight: Font.Medium; color: player.speed !== 1 && !p.held ? T.bg : T.text }
                 MouseArea { id: spm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: menu.at(spd, win.speedItems(), 170); onWheel: function(w) { win.act("speed", w.angleDelta.y > 0 ? 1 : -1) } }
-                Tip { on: spm.containsMouse; text: "سرعة التشغيل" }
+                Tip { on: spm.containsMouse; text: T.tr("سرعة التشغيل") }
             }
-            IconBtn { id: mkb; visible: bottomBar.width > 840; overVideo: true; size: 42; icon: "mark"; on: side.kind === "marks"; tip: "حط علامة هنا، وكليك يمين يفتح العلامات"; onClicked: win.act("mark", 0); TapHandler { acceptedButtons: Qt.RightButton; onTapped: side.kind = side.kind === "marks" ? "" : "marks" } }
-            IconBtn { visible: bottomBar.width > 840; overVideo: true; size: 42; icon: "cut"; on: clipBar.on; tip: "قص مقطع"; onClicked: win.act("clip", 0) }
-            IconBtn { visible: bottomBar.width > 480; overVideo: true; size: 42; icon: "subs"; on: side.kind === "subs"; tip: "الترجمة"; onClicked: side.kind = side.kind === "subs" ? "" : "subs" }
-            IconBtn { id: aub; visible: player.audioTracks.length > 1; overVideo: true; size: 42; icon: "music"; tip: "لغة الصوت"; onClicked: menu.at(aub, win.audioItems(), 220) }
-            IconBtn { id: asb; visible: bottomBar.width > 640; overVideo: true; size: 42; icon: "aspect"; on: player.aspect !== 0; tip: "أبعاد الصورة"; onClicked: menu.at(asb, win.aspectItems(), 190) }
-            IconBtn { overVideo: true; size: 42; icon: "tune"; on: side.kind === "tune"; tip: "الصوت والصورة"; onClicked: side.kind = side.kind === "tune" ? "" : "tune" }
-            IconBtn { overVideo: true; size: 42; icon: "queue"; on: side.kind === "queue"; tip: "القايمة"; onClicked: side.kind = side.kind === "queue" ? "" : "queue" }
-            IconBtn { overVideo: true; size: 42; icon: "pip"; tip: "شباك صغير فوق شغلك"; onClicked: win.act("mini", 0) }
-            IconBtn { overVideo: true; size: 42; icon: win.visibility === Window.FullScreen ? "unfull" : "full"; tip: win.visibility === Window.FullScreen ? "اخرج من ملء الشاشة" : "ملء الشاشة"; onClicked: win.act("full", 0) }
+            IconBtn { id: mkb; visible: bottomBar.width > 840; overVideo: true; size: 42; icon: "mark"; on: side.kind === "marks"; tip: T.tr("حط علامة هنا، وكليك يمين يفتح العلامات"); onClicked: win.act("mark", 0); TapHandler { acceptedButtons: Qt.RightButton; onTapped: side.kind = side.kind === "marks" ? "" : "marks" } }
+            IconBtn { visible: bottomBar.width > 840; overVideo: true; size: 42; icon: "cut"; on: clipBar.on; tip: T.tr("قص مقطع"); onClicked: win.act("clip", 0) }
+            IconBtn { visible: bottomBar.width > 480; overVideo: true; size: 42; icon: "subs"; on: side.kind === "subs"; tip: T.tr("الترجمة"); onClicked: side.kind = side.kind === "subs" ? "" : "subs" }
+            IconBtn { id: aub; visible: player.audioTracks.length > 1; overVideo: true; size: 42; icon: "music"; tip: T.tr("لغة الصوت"); onClicked: menu.at(aub, win.audioItems(), 220) }
+            IconBtn { id: asb; visible: bottomBar.width > 640; overVideo: true; size: 42; icon: "aspect"; on: player.aspect !== 0; tip: T.tr("أبعاد الصورة"); onClicked: menu.at(asb, win.aspectItems(), 190) }
+            IconBtn { overVideo: true; size: 42; icon: "tune"; on: side.kind === "tune"; tip: T.tr("الصوت والصورة"); onClicked: side.kind = side.kind === "tune" ? "" : "tune" }
+            IconBtn { overVideo: true; size: 42; icon: "queue"; on: side.kind === "queue"; tip: T.tr("القايمة"); onClicked: side.kind = side.kind === "queue" ? "" : "queue" }
+            IconBtn { overVideo: true; size: 42; icon: "pip"; tip: T.tr("شباك صغير فوق شغلك"); onClicked: win.act("mini", 0) }
+            IconBtn { overVideo: true; size: 42; icon: win.visibility === Window.FullScreen ? "unfull" : "full"; tip: win.visibility === Window.FullScreen ? T.tr("اخرج من ملء الشاشة") : T.tr("ملء الشاشة"); onClicked: win.act("full", 0) }
         }
     }
 
@@ -235,19 +237,19 @@ Item {
         Behavior on anchors.bottomMargin { NumberAnimation { duration: 320; easing.type: Easing.OutBack } }
         width: 400; height: 176; radius: 22
         color: "#F2121415"; border.color: T.leadLight
-        LayoutMirroring.enabled: true
+        LayoutMirroring.enabled: T.ar
         LayoutMirroring.childrenInherit: true
         MouseArea { anchors.fill: parent; hoverEnabled: true }
         property string path: shown && player.index + 1 < player.queue.length ? player.queue[player.index + 1] : ""
         Thumb { id: nth; path: next.path; radius: 12; width: 144; height: 81; anchors { left: parent.left; top: parent.top; margins: 18 } }
-        Txt { id: nl; text: "اللي بعده"; color: T.text2; font.pixelSize: 13; anchors { left: nth.right; leftMargin: 14; top: nth.top; topMargin: 4 } }
+        Txt { id: nl; text: T.tr("اللي بعده"); color: T.text2; font.pixelSize: 13; anchors { left: nth.right; leftMargin: 14; top: nth.top; topMargin: 4 } }
         Txt { text: player.upNext; font.pixelSize: 15; font.weight: Font.Medium; wrapMode: Text.Wrap; maximumLineCount: 2; elide: Text.ElideRight; anchors { left: nl.left; right: parent.right; rightMargin: 16; top: nl.bottom; topMargin: 3 } }
         Rectangle { LayoutMirroring.enabled: false; LayoutMirroring.childrenInherit: true; anchors { left: parent.left; right: parent.right; margins: 18; top: nth.bottom; topMargin: 11 } height: 4; radius: 2; color: T.lead
             Rectangle { id: nbar; height: 4; radius: 2; color: T.text; width: 0 } }
         NumberAnimation { target: nbar; property: "width"; from: 0; to: next.width - 36; duration: 5000; running: next.shown; onFinished: if (next.shown) player.goNext() }
         Row { anchors { left: parent.left; bottom: parent.bottom; margins: 16; bottomMargin: 14 } spacing: 9
-            Btn { small: true; primary: true; icon: "play"; text: "شغّله دلوقتي"; onClicked: player.goNext() }
-            Btn { small: true; text: "خليني هنا"; onClicked: { player.stayHere(); p.poke() } } }
+            Btn { small: true; primary: true; icon: "play"; text: T.tr("شغّله دلوقتي"); onClicked: player.goNext() }
+            Btn { small: true; text: T.tr("خليني هنا"); onClicked: { player.stayHere(); p.poke() } } }
     }
 
     // كمّلت من مكان ما وقفت
@@ -263,12 +265,12 @@ Item {
         color: cma.containsMouse ? "#F0282C30" : "#E617191B"; border.color: T.leadLight
         Row {
             id: cr
-            LayoutMirroring.enabled: true
+            LayoutMirroring.enabled: T.ar
             LayoutMirroring.childrenInherit: true
             anchors.centerIn: parent
             spacing: 10
-            Txt { text: "كمّلت من " + T.time(chip.sec); color: T.text2; font.pixelSize: 14; anchors.verticalCenter: parent.verticalCenter }
-            Txt { text: "ابدأ من الأول"; font.weight: Font.Medium; font.pixelSize: 14; anchors.verticalCenter: parent.verticalCenter }
+            Txt { text: T.tr("كمّلت من ") + T.time(chip.sec); color: T.text2; font.pixelSize: 14; anchors.verticalCenter: parent.verticalCenter }
+            Txt { text: T.tr("ابدأ من الأول"); font.weight: Font.Medium; font.pixelSize: 14; anchors.verticalCenter: parent.verticalCenter }
         }
         MouseArea { id: cma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { player.seek(0); chip.on = false } }
         Timer { id: chipT; interval: 6000; onTriggered: cma.containsMouse ? restart() : chip.on = false }
@@ -285,8 +287,8 @@ Item {
         Row {
             anchors.horizontalCenter: parent.horizontalCenter
             spacing: 10
-            Btn { visible: player.hasNext; text: "شغّل اللي بعده"; primary: true; onClicked: player.next() }
-            Btn { text: "رجوع للمكتبة"; onClicked: win.closePlayer() }
+            Btn { visible: player.hasNext; text: T.tr("شغّل اللي بعده"); primary: true; onClicked: player.next() }
+            Btn { text: T.tr("رجوع للمكتبة"); onClicked: win.closePlayer() }
         }
     }
 
@@ -304,7 +306,7 @@ Item {
             Behavior on opacity { NumberAnimation { duration: 170 } }
             Icon { anchors.centerIn: parent; name: "lock"; size: 26; color: lm.containsMouse ? T.bg : T.text }
             MouseArea { id: lm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onPositionChanged: p.poke(); onClicked: win.act("lock", 0) }
-            Tip { on: lm.containsMouse; text: "افتح القفل" }
+            Tip { on: lm.containsMouse; text: T.tr("افتح القفل") }
         }
     }
 
@@ -326,8 +328,8 @@ Item {
                 IconBtn { overVideo: true; size: 52; iconSize: 32; icon: player.ended ? "replay" : player.paused ? "play" : "pause"; onClicked: player.togglePause() }
                 IconBtn { overVideo: true; size: 40; icon: "fwd10"; onClicked: player.seekBy(10); anchors.verticalCenter: parent.verticalCenter }
             }
-            IconBtn { overVideo: true; size: 34; iconSize: 18; icon: "close"; tip: "اقفل الفيديو"; anchors { right: parent.right; top: parent.top; margins: 6 } onClicked: win.closePlayer() }
-            IconBtn { overVideo: true; size: 34; iconSize: 19; icon: "full"; tip: "كبّره"; anchors { left: parent.left; top: parent.top; margins: 6 } onClicked: p.mode === "mini" ? win.mini(false) : win.showPlayer() }
+            IconBtn { overVideo: true; size: 34; iconSize: 18; icon: "close"; tip: T.tr("اقفل الفيديو"); anchors { right: parent.right; top: parent.top; margins: 6 } onClicked: win.closePlayer() }
+            IconBtn { overVideo: true; size: 34; iconSize: 19; icon: "full"; tip: T.tr("كبّره"); anchors { left: parent.left; top: parent.top; margins: 6 } onClicked: p.mode === "mini" ? win.mini(false) : win.showPlayer() }
         }
         Rectangle {
             anchors { left: parent.left; right: parent.right; bottom: parent.bottom }

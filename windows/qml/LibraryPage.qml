@@ -8,8 +8,8 @@ Item {
     readonly property bool inFolder: mode === "library" && library.section === "folder" && !library.query
     readonly property bool inSeries: mode === "library" && library.section === "series" && !library.query
     readonly property var show: inSeries ? library.series.filter(function(s) { return s.id === library.key })[0] : null
-    readonly property string heading: library.query ? "نتيجة البحث" : mode === "folders" ? "المجلدات" : mode === "lists" ? "قوايم التشغيل" : mode === "series" ? "المسلسلات" : inSeries ? (show ? show.name : "")
-        : inFolder ? win.leaf(library.key) : inList ? store.listName(library.key) : library.section === "recent" ? "شوفتها قريب" : "كل الفيديوهات"
+    readonly property string heading: library.query ? T.tr("نتيجة البحث") : mode === "folders" ? T.tr("المجلدات") : mode === "lists" ? T.tr("قوايم التشغيل") : mode === "series" ? T.tr("المسلسلات") : inSeries ? (show ? show.name : "")
+        : inFolder ? win.leaf(library.key) : inList ? store.listName(library.key) : library.section === "recent" ? T.tr("شوفتها قريب") : T.tr("كل الفيديوهات")
     readonly property int cols: Math.max(1, Math.floor((width - 40) / 222))
     readonly property real cell: Math.floor((width - 40) / cols)
 
@@ -21,7 +21,7 @@ Item {
         id: head
         anchors { left: parent.left; right: parent.right; top: parent.top; leftMargin: 28; rightMargin: 24; topMargin: 18 }
         height: 52
-        IconBtn { id: bk; visible: p.inFolder || p.inList || p.inSeries; icon: "back"; tip: "رجوع"; rotation: 0; anchors { left: parent.left; leftMargin: -8; verticalCenter: parent.verticalCenter } onClicked: win.up() }
+        IconBtn { id: bk; visible: p.inFolder || p.inList || p.inSeries; icon: "back"; tip: T.tr("رجوع"); rotation: 0; anchors { left: parent.left; leftMargin: -8; verticalCenter: parent.verticalCenter } onClicked: win.up() }
         Column {
             anchors { left: bk.visible ? bk.right : parent.left; leftMargin: bk.visible ? 6 : 0; right: tools.left; rightMargin: 16; verticalCenter: parent.verticalCenter }
             Txt { text: p.heading; font.pixelSize: 23; font.weight: Font.DemiBold; width: parent.width; elide: Text.ElideRight }
@@ -29,9 +29,9 @@ Item {
                 color: T.text3
                 width: parent.width
                 font.pixelSize: 13
-                text: library.scanning && library.total === 0 ? "بدوّر على فيديوهاتك…"
+                text: library.scanning && library.total === 0 ? T.tr("بدوّر على فيديوهاتك…")
                     : p.mode !== "library" ? ""
-                    : p.inSeries && p.show ? T.episodes(p.show.count) + (p.show.seen ? "  ·  شفت " + p.show.seen : "")
+                    : p.inSeries && p.show ? T.episodes(p.show.count) + (p.show.seen ? "  ·  " + T.watched(p.show.seen) : "")
                     : T.videos(library.videos.count) + (library.viewDuration > 0 ? "  ·  " + win.span(library.viewDuration) : "")
                 visible: text !== ""
             }
@@ -48,7 +48,7 @@ Item {
             }
             Btn {
                 visible: (p.inList || p.inFolder) && library.videos.count > 0
-                small: true; icon: "play"; text: "شغّل الكل"
+                small: true; icon: "play"; text: T.tr("شغّل الكل")
                 anchors.verticalCenter: parent.verticalCenter
                 onClicked: win.play(library.viewPaths(), 0)
             }
@@ -69,31 +69,31 @@ Item {
                     clip: true
                     onTextChanged: { if (text && win.page !== "library") win.page = "library"; library.query = text }
                     Keys.onReturnPressed: if (library.videos.count > 0 && text) win.play(library.viewPaths(), 0)
-                    Txt { visible: !field.text; text: "دوّر على فيديو"; color: T.text3; anchors { left: parent.left; verticalCenter: parent.verticalCenter } }
+                    Txt { visible: !field.text; text: T.tr("دوّر على فيديو"); color: T.text3; anchors { left: parent.left; verticalCenter: parent.verticalCenter } }
                     Connections { target: library; function onViewChanged() { if (!library.query && field.text) field.text = "" } }
                 }
-                IconBtn { id: clr; size: 30; iconSize: 15; icon: "close"; visible: field.text !== ""; tip: "امسح البحث"; anchors { right: parent.right; rightMargin: 4; verticalCenter: parent.verticalCenter } onClicked: p.clearSearch() }
+                IconBtn { id: clr; size: 30; iconSize: 15; icon: "close"; visible: field.text !== ""; tip: T.tr("امسح البحث"); anchors { right: parent.right; rightMargin: 4; verticalCenter: parent.verticalCenter } onClicked: p.clearSearch() }
             }
             IconBtn {
                 visible: p.mode === "library" && library.videos.count > 0
-                icon: "select"; tip: "اختار أكتر من فيديو"; on: win.picking
+                icon: "select"; tip: T.tr("اختار أكتر من فيديو"); on: win.picking
                 anchors.verticalCenter: parent.verticalCenter
                 onClicked: win.picking ? win.endPick() : win.picking = true
             }
             IconBtn {
                 id: sortBtn
                 visible: p.mode === "library" && !p.inSeries && (library.section !== "recent" || library.query)
-                icon: "sort"; tip: "الترتيب"
+                icon: "sort"; tip: T.tr("الترتيب")
                 anchors.verticalCenter: parent.verticalCenter
                 onClicked: p.inList ? menu.at(sortBtn, [
-                    {title: "رتّب القايمة"},
-                    {t: "بالاسم من الأول", act: function() { library.sortList(library.key, 0) }}, {t: "بالاسم من الآخر", act: function() { library.sortList(library.key, 1) }},
-                    {t: "الأقصر الأول", act: function() { library.sortList(library.key, 2) }}, {t: "الأطول الأول", act: function() { library.sortList(library.key, 3) }},
-                    {t: "اعكس الترتيب", act: function() { library.sortList(library.key, 4) }}, {t: "لخبط الترتيب", icon: "shuffle", act: function() { library.sortList(library.key, 5) }}
-                ], 210) : menu.at(sortBtn, [{title: "رتّب حسب"}].concat(["الأحدث", "الاسم", "الحجم", "المدة"].map(function(t, i) { return {t: t, on: library.sort === i, act: function() { library.sort = i }} })), 180)
+                    {title: T.tr("رتّب القايمة")},
+                    {t: T.tr("بالاسم من الأول"), act: function() { library.sortList(library.key, 0) }}, {t: T.tr("بالاسم من الآخر"), act: function() { library.sortList(library.key, 1) }},
+                    {t: T.tr("الأقصر الأول"), act: function() { library.sortList(library.key, 2) }}, {t: T.tr("الأطول الأول"), act: function() { library.sortList(library.key, 3) }},
+                    {t: T.tr("اعكس الترتيب"), act: function() { library.sortList(library.key, 4) }}, {t: T.tr("لخبط الترتيب"), icon: "shuffle", act: function() { library.sortList(library.key, 5) }}
+                ], 210) : menu.at(sortBtn, [{title: T.tr("رتّب حسب")}].concat([T.tr("الأحدث"), T.tr("الاسم"), T.tr("الحجم"), T.tr("المدة")].map(function(t, i) { return {t: t, on: library.sort === i, act: function() { library.sort = i }} })), 180)
             }
-            IconBtn { id: histBtn; visible: p.mode === "library" && library.section === "recent" && !library.query && library.videos.count > 0; icon: "trash"; tip: "امسح السجل"; anchors.verticalCenter: parent.verticalCenter
-                onClicked: dialog.confirm("تمسح السجل؟", "هننسى إنت وقفت فين في كل فيديو. الفيديوهات نفسها مش هتتمسح.", "امسح", function() { store.clearHistory() }) }
+            IconBtn { id: histBtn; visible: p.mode === "library" && library.section === "recent" && !library.query && library.videos.count > 0; icon: "trash"; tip: T.tr("امسح السجل"); anchors.verticalCenter: parent.verticalCenter
+                onClicked: dialog.confirm(T.tr("تمسح السجل؟"), T.tr("هننسى إنت وقفت فين في كل فيديو. الفيديوهات نفسها مش هتتمسح."), T.tr("امسح"), function() { store.clearHistory() }) }
         }
     }
 
@@ -149,7 +149,7 @@ Item {
             GroupCard {
                 visible: p.mode === "lists"
                 width: p.cell; height: Math.round((p.cell - 28) * 9 / 16 + 78)
-                add: true; name: "قايمة جديدة"
+                add: true; name: T.tr("قايمة جديدة")
                 onOpen: win.newList([])
             }
             Repeater {
@@ -158,7 +158,7 @@ Item {
                     required property var modelData
                     width: p.cell; height: Math.round((p.cell - 28) * 9 / 16 + (p.mode === "series" ? 120 : 78))
                     name: modelData.name
-                    note: p.mode === "series" ? T.episodes(modelData.count) + (modelData.seen ? "  ·  شفت " + modelData.seen : "") : T.videos(modelData.count) + (modelData.size ? "  ·  " + T.size(modelData.size) : "")
+                    note: p.mode === "series" ? T.episodes(modelData.count) + (modelData.seen ? "  ·  " + T.watched(modelData.seen) : "") : T.videos(modelData.count) + (modelData.size ? "  ·  " + T.size(modelData.size) : "")
                     action: p.mode === "series" ? modelData.label : ""
                     done: p.mode === "series" ? modelData.seen / modelData.count : 0
                     onGo: { library.show("series", modelData.id); win.play(library.viewPaths(), modelData.index) }
@@ -185,12 +185,12 @@ Item {
             color: T.text2
             font.pixelSize: 15
             lineHeight: 1.25
-            text: library.scanning ? "بدوّر على فيديوهاتك…" : p.mode === "series" ? "لسه مفيش مسلسلات\nأول ما يكون عندك حلقتين من نفس المسلسل هيتجمّعوا هنا لوحدهم" : library.query ? "مفيش فيديو بالاسم ده"
-                : p.inList ? "القايمة فاضية\nكليك يمين على أي فيديو عشان تضيفه هنا، أو اسحبه وسيبه هنا"
-                : library.section === "recent" ? "لسه مشوفتش حاجة هنا\nأي فيديو تشغّله هتلاقيه في المكان ده"
-                : p.inFolder ? "مفيش فيديوهات في الفولدر ده"
-                : "مفيش فيديوهات في الفولدرات دي لسه\nزوّد فولدر، أو اسحب أي فيديو وسيبه هنا"
+            text: library.scanning ? T.tr("بدوّر على فيديوهاتك…") : p.mode === "series" ? T.tr("لسه مفيش مسلسلات\nأول ما يكون عندك حلقتين من نفس المسلسل هيتجمّعوا هنا لوحدهم") : library.query ? T.tr("مفيش فيديو بالاسم ده")
+                : p.inList ? T.tr("القايمة فاضية\nكليك يمين على أي فيديو عشان تضيفه هنا، أو اسحبه وسيبه هنا")
+                : library.section === "recent" ? T.tr("لسه مشوفتش حاجة هنا\nأي فيديو تشغّله هتلاقيه في المكان ده")
+                : p.inFolder ? T.tr("مفيش فيديوهات في الفولدر ده")
+                : T.tr("مفيش فيديوهات في الفولدرات دي لسه\nزوّد فولدر، أو اسحب أي فيديو وسيبه هنا")
         }
-        Btn { visible: !library.scanning && !library.query && library.section !== "recent" && !p.inList && !p.inFolder && p.mode !== "series"; anchors.horizontalCenter: parent.horizontalCenter; text: "زوّد فولدر"; icon: "folder"; primary: true; onClicked: win.addFolder() }
+        Btn { visible: !library.scanning && !library.query && library.section !== "recent" && !p.inList && !p.inFolder && p.mode !== "series"; anchors.horizontalCenter: parent.horizontalCenter; text: T.tr("زوّد فولدر"); icon: "folder"; primary: true; onClicked: win.addFolder() }
     }
 }

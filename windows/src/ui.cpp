@@ -113,6 +113,7 @@ static const QHash<QString, const char *> &icons()
         {"camera", "<path class='s' d='M8.4 7l1.2-2.2h4.8L15.6 7h3.2A1.8 1.8 0 0 1 20.600 8.800v8.400A1.800 1.800 0 0 1 18.800 19H5.200a1.800 1.800 0 0 1-1.800-1.800V8.800A1.800 1.800 0 0 1 5.200 7z'/><circle class='s' cx='12' cy='12.8' r='3.3'/>"},
         {"clock", "<circle class='s' cx='12' cy='12' r='8.6'/><path class='s' d='M12 7v5.200l3.400 2'/>"},
         {"grid", "<rect class='f' x='4' y='4.400' width='7' height='7' rx='1.700'/><rect class='f' x='13' y='4.400' width='7' height='7' rx='1.700'/><rect class='f' x='4' y='13.400' width='7' height='6.600' rx='1.700'/><rect class='f' x='13' y='13.400' width='7' height='6.600' rx='1.700'/>"},
+        {"language", "<circle class='s' cx='12' cy='12' r='8.6'/><path class='s' d='M3.400 12h17.200M12 3.400c5 5 5 12.200 0 17.200M12 3.400c-5 5-5 12.200 0 17.200'/>"},
         {"keyboard", "<rect class='s' x='2.800' y='6' width='18.400' height='12' rx='2.200'/><path class='s' d='M6.600 10h.1M10.200 10h.1M13.800 10h.1M17.400 10h.1M8 14.400h8'/>"},
         {"pin", "<path class='s' d='M8.600 4.400h6.800M9.600 4.400v5.200L7 13h10l-2.600-3.400V4.400M12 13v6.600'/>"},
         {"loop", "<path class='s' d='M8.600 7.400H7a4.600 4.600 0 0 0 0 9.200h1.600M15.400 7.400H17a4.600 4.600 0 0 1 0 9.200h-1.600'/><path class='s' d='M9.600 12h4.800'/>"},
