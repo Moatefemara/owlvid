@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <long name="pos:content://media/external/video/media/1000000038" value="10250" />
+    <long name="when:content://media/external/video/media/1000000038" value="1798725056648" />
+    <int name="tab" value="1" />
+    <string name="lists">[{&quot;id&quot;:1798725040643,&quot;name&quot;:&quot;قايمة 1&quot;,&quot;items&quot;:[{&quot;id&quot;:1000000038,&quot;uri&quot;:&quot;content:\/\/media\/external\/video\/media\/1000000038&quot;,&quot;name&quot;:&quot;ليلة القمر.mp4&quot;,&quot;folder&quot;:&quot;أفلام&quot;,&quot;dur&quot;:96023,&quot;size&quot;:1645409,&quot;date&quot;:1798724963,&quot;w&quot;:1280,&quot;h&quot;:720}]}]</string>
+    <string name="subfile:content://media/external/video/media/1000000038">file:///storage/emulated/0/Movies/%D8%A3%D9%81%D9%84%D8%A7%D9%85/%D9%84%D9%8A%D9%84%D8%A9%20%D8%A7%D9%84%D9%82%D9%85%D8%B1.srt</string>
+    <string name="last.uri">content://media/external/video/media/1000000038</string>
+    <string name="last.name">ليلة القمر.mp4</string>
+    <long name="last.dur" value="96000" />
+    <long name="last.pos" value="10250" />
+</map>

@@ -1,0 +1,27 @@
+PASS  the old version has a list and a place to go back to
+PASS  installs over the version he has  (Serving...
+Performing Incremental Install
+Success
+Install command complete in 468 ms
+)
+PASS  his things are still there  ([])
+PASS  the update does not ask for the videos again
+PASS  he can go on from where he stopped
+PASS  his list is there
+PASS  the app is still in Arabic after the update
+PASS  the version installed  (versionCode=9 versionName=2.2.1)
+PASS  plays المسلسل - الحلقة 1.mkv  (state 3, light 191, detail 34, movement 4.8)
+PASS  plays تسجيل دش.ts  (state 3, light 139, detail 35, movement 6.2)
+PASS  plays صيغة AV1.mp4  (state 3, light 54, detail 52, movement 3.5)
+PASS  plays صيغة HEVC.mkv  (state 3, light 191, detail 34, movement 4.8)
+PASS  plays فلاش.flv  (state 3, light 190, detail 34, movement 4.8)
+PASS  plays فيديو 4K.mkv  (state 3, light 2, detail 19, movement 109.8)
+PASS  plays فيديو ويندوز.wmv  (state 3, light 47, detail 34, movement 4.6)
+PASS  plays قديم XviD.avi  (state 3, light 139, detail 35, movement 6.0)
+PASS  plays ليلة القمر.mp4  (state 3, light 54, detail 52, movement 3.3)
+PASS  plays من النت.webm  (state 3, light 54, detail 52, movement 3.6)
+PASS  a broken file says so
+PASS  the file's own subtitles are listed
+PASS  the time bar
+PASS  the next episode starts by itself  (state 3)
+PASS  no crash
