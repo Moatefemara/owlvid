@@ -160,6 +160,7 @@ js("lang.set(true)"); time.sleep(.4); ok("back to Arabic", js("T.tr('المجل�
 # صور الدليل
 js("open('all')"); time.sleep(6); js("videoMenu(library.viewPaths()[1],1,false,430,150)"); time.sleep(.5); shot("guide-menu"); js("menu.close()")
 js("[0,2,5].forEach(function(i) { pickOne(library.viewPaths()[i],i,false) })"); time.sleep(.6); shot("guide-pick"); js("endPick()"); time.sleep(.3)
+js("open('settings')"); time.sleep(4); shot("guide-settings"); js("lang.set(false); open('all')"); time.sleep(2); shot("guide-english"); js("lang.set(true)"); time.sleep(.5)
 # الملفات نفسها: اسم ونقل ونسخ ومسح
 import hashlib, shutil
 def md5(p): return hashlib.md5(open(p, "rb").read()).hexdigest()
