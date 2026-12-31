@@ -1129,6 +1129,7 @@ public class PlayerActivity extends Activity implements PlaybackService.Controll
         titleView.setSingleLine(true);
         titleView.setEllipsize(TextUtils.TruncateAt.MIDDLE);
         titleView.setTextDirection(View.TEXT_DIRECTION_FIRST_STRONG);
+        titleView.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START); // جنب زرار الرجوع، أيًا كانت لغة الاسم
         titleView.setPadding(dp(6), 0, dp(6), 0);
         topBar.addView(titleView, new LinearLayout.LayoutParams(0, -2, 1));
         sleepChip = Ui.text(this, "", 12.5f, Ui.BG, Ui.BOLD);

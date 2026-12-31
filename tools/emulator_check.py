@@ -368,7 +368,8 @@ def library():
     press("الترتيب والشكل"); shot("05-view-sheet"); press("شبكة صور"); time.sleep(3); shot("06-grid")
     press("الترتيب والشكل"); press("صفوف"); time.sleep(1)
     w, h = size()
-    sh("input swipe %d %d %d %d 250" % (w * .2, h * .6, w * .85, h * .6)); time.sleep(1.5); shot("07-series")
+    x, z = (.85, .2) if EN else (.2, .85)  # the pages follow the language
+    sh("input swipe %d %d %d %d 250" % (w * x, h * .6, w * z, h * .6)); time.sleep(1.5); shot("07-series")
     check("sliding moves to the series", bool(find(SHOW)))
     check("episodes are counted", bool(find("4 حلقات", wait=2)))
     press(SHOW, exact=True); time.sleep(1.5); shot("08-episodes")
@@ -581,12 +582,13 @@ def settings():
     play(MOON, 6, True); m, im = moving(); check("it plays that way", media()[0] == 3 and m > .25); time.sleep(4); sh("input keyevent 4"); time.sleep(3)
     open_settings(); b = seek_out("طريقة التشغيل", exact=True); tap(b); press("تلقائي", exact=True)
     press("كمّل كل فيديو من آخر مكان وقفت عنده", exact=True); check("going on is off", setting("resume") == "false")
-    home("كل الفيديوهات"); b = seek_out(MOON, exact=True, last=True); tap(b); time.sleep(3.5); a = media()[1]
+    home("كل الفيديوهات"); w, h = size(); sh("input swipe %d %d %d %d 500" % (w // 2, h * .7, w // 2, h * .35)); time.sleep(1)  # past "go on watching", which always goes on
+    b = seek_out(MOON, exact=True, last=True); tap(b); time.sleep(3.5); a = media()[1]
     check("a video starts from its beginning when it is off", media()[0] == 3 and a < 7500, "at %s" % a); time.sleep(5); sh("input keyevent 4"); time.sleep(3)
     home("كل الفيديوهات"); sheet_of(MOON); press("كمّل من"); time.sleep(3); b = media()[1]; check("and still goes on when asked to", b > 8000, "at %s" % b)
     sh("input keyevent 4"); time.sleep(2); open_settings(); press("كمّل كل فيديو من آخر مكان وقفت عنده", exact=True); check("and on again", setting("resume") == "true")
     sh("settings put system accelerometer_rotation 0; settings put system user_rotation 1"); time.sleep(3); shot("149-settings-wide")
-    check("the page turns with the phone", bool(find("الإعدادات", wait=4, exact=True))); sh("settings put system user_rotation 0"); time.sleep(2)
+    check("the page turns with the phone", bool(find("الإعدادات", wait=4, exact=True))); sh("settings put system user_rotation 0; settings put system accelerometer_rotation 1"); time.sleep(2)
 
 
 def english():
@@ -629,7 +631,7 @@ def arabic_again():
 
 def about():
     home(); press("المزيد", exact=True); time.sleep(.8); shot("62-library-more"); press("عن OWLVID"); time.sleep(1.6); shot("63-about")
-    press("رخص المكتبات المستخدمة"); time.sleep(1.2); shot("64-licenses"); back(2)
+    b = seek_out("رخص المكتبات المستخدمة"); check("the licenses", bool(b)); tap(b) if b else None; time.sleep(1.2); shot("64-licenses"); back(2)
     sh("input keyevent 3"); time.sleep(1); sh("input swipe 540 1900 540 500 300"); time.sleep(2); shot("65-app-icon")
 
 
